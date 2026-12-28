@@ -1,6 +1,8 @@
+import json
 from datetime import datetime, timezone
+from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Query
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import get_settings
@@ -58,3 +60,34 @@ def health_alias() -> dict:
 @app.get(f"{settings.api_v1_prefix}/health", tags=["system"])
 def health() -> dict:
     return _health_payload()
+
+
+RELEASE_FILE = Path(__file__).resolve().parents[2] / "release" / "release.json"
+
+
+def _load_release(platform: str) -> dict | None:
+    if not RELEASE_FILE.exists():
+        return None
+    try:
+        releases = json.loads(RELEASE_FILE.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    item = releases.get(platform)
+    if not isinstance(item, dict):
+        return None
+    return {
+        "platform": platform,
+        "version": item.get("version"),
+        "version_code": item.get("version_code", 0),
+        "download_url": item.get("download_url"),
+        "notes": item.get("notes", ""),
+        "published_at": item.get("published_at"),
+    }
+
+
+@app.get(f"{settings.api_v1_prefix}/updates/latest", tags=["system"])
+def latest_update(platform: str = Query(..., pattern="^(android|windows)$")) -> dict:
+    item = _load_release(platform)
+    if item is None:
+        return {"code": 404, "message": "未发布可用版本", "data": None}
+    return {"code": 0, "message": "ok", "data": item}

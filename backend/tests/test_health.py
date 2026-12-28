@@ -29,3 +29,19 @@ def test_health_alias() -> None:
     resp = client.get("/health")
     assert resp.status_code == 200
     assert resp.json()["data"]["status"] == "healthy"
+
+
+def test_latest_update_android() -> None:
+    resp = client.get("/api/v1/updates/latest", params={"platform": "android"})
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["code"] == 0
+    data = body["data"]
+    assert data["platform"] == "android"
+    assert data["version"] == "0.1.0"
+    assert data["download_url"].startswith("http")
+
+
+def test_latest_update_invalid_platform() -> None:
+    resp = client.get("/api/v1/updates/latest", params={"platform": "ios"})
+    assert resp.status_code == 422

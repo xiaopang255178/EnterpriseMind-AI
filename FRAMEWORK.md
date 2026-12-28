@@ -1,7 +1,7 @@
 # EnterpriseMind AI 项目框架
 
 > 企业级 RAG 知识库与智能问答平台 · UI 风格：Cohere（企业级 AI 控制台）
-> 文档版本：v0.3（技术架构、数据库表目录、前端页面目录均已对齐，未开始编码）
+> 文档版本：v0.4（阶段 1 完成：后端、Web、移动端、桌面端初始化）
 
 ## 1. 项目定位
 
@@ -28,6 +28,9 @@ EnterpriseMind AI 是面向企业组织的「知识库 + RAG 问答 + AI 模型�
 | AI 模型 | 在线模型 API、Ollama 本地模型 | Provider 抽象层：OpenAI 兼容在线 API + Ollama；Embedding 独立配置 |
 | 部署 | Docker、Docker Compose、Nginx | nginx + backend + postgres + redis + minio（可选 ollama）；Nginx 托管前端构建产物并反代 API |
 | 测试 | Pytest、前端组件测试、API 集成测试 | 后端 pytest；前端组件测试（如 Vitest + Testing Library）；API 集成测试覆盖权限隔离与 RAG 链路 |
+| 移动端（Android） | React、TypeScript、Vite、Tailwind CSS、Capacitor | mobile/ 手机适配界面（首页 / 设置）；mobile/android/ 为 Capacitor 生成的 Android 原生工程 |
+| PC 端（Windows） | React、TypeScript、Vite、Tailwind CSS、Electron | desktop/ 桌面宽屏界面（工作台 / 设置）；Electron 主进程 desktop/electron/main.cjs |
+| 版本更新 | release/release.json + /api/v1/updates/latest | 移动端 / 桌面端设置页「检查更新」；VPS 发布后填入下载地址 |
 
 ## 3. 目录结构
 
@@ -95,6 +98,15 @@ EnterpriseMind AI/
     │   ├── stores/               # 全局状态
     │   └── types/
     └── tests/                    # 前端组件测试
+├── mobile/                       # 安卓端（React + TS + Vite + Capacitor）
+│   ├── capacitor.config.ts
+│   ├── src/                      # 手机适配界面（首页 / 设置含检查更新）
+│   └── android/                  # Capacitor 生成的 Android 原生工程
+├── desktop/                      # PC 端（React + TS + Vite + Electron）
+│   ├── electron/main.cjs         # Electron 主进程
+│   └── src/                      # 桌面宽屏界面（工作台 / 设置含检查更新）
+└── release/
+    └── release.json              # 版本发布清单（下载地址 / 版本号 / 更新说明）
 ```
 
 ## 4. 数据库表设计目录（17 张表）
@@ -211,6 +223,8 @@ EnterpriseMind AI/
 | P6 | 工作台 + 分析 | 02、09 | 概览指标、趋势、活跃度、成功率、Token 用量；工作台仪表盘 + 数据分析页 |
 | P7 | Agent 扩展 | 10 | 工具调用、任务编排、业务系统连接器、执行记录（后续版本） |
 
+**进度 · 阶段 1 已完成**：环境检查 → Git 仓库初始化（首次提交）→ FastAPI 健康检查（/api/v1/health、/health）→ Web 前端（Vite + React + TS + Tailwind，5173 端口）→ 移动端（mobile/ + Capacitor Android 工程，5174 端口）→ 桌面端（desktop/ + Electron，5175 端口）→ 更新接口 /api/v1/updates/latest 与三端设置入口「检查更新」。
+
 建议 P1 先打通「登录 → 注册 → 组织 → 用户 → 角色权限」这一条纵向链路，后续每个模块都复用同一套认证与权限底座。
 
 ## 10. 工程约定
@@ -228,6 +242,7 @@ EnterpriseMind AI/
 - Nginx：托管前端构建产物 dist，`/api` 反代到 backend；SSE 流式接口需关闭代理缓冲（`proxy_buffering off`）。
 - TypeScript 开启 strict；前端 API 层统一处理 JWT 注入与 401 → refresh。
 - 测试：后端 Pytest（单元 + API 集成测试），前端组件测试（Vitest + Testing Library 默认）。
+- 版本更新：release/release.json 维护 android / windows 的 version、version_code、download_url、notes；客户端设置页调用 GET /api/v1/updates/latest?platform=android|windows；VPS 发布后替换 download_url。
 
 ## 11. 环境变量（deploy/.env.example 规划）
 

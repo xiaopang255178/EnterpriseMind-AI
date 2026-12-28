@@ -1,0 +1,16 @@
+{
+  "android": {
+    "version": "0.1.0",
+    "version_code": 1,
+    "download_url": "https://download.enterprisemind.example/enterprisemind/EnterpriseMind-AI-Android-v0.1.0.apk",
+    "notes": "阶段 1 初始化版本",
+    "published_at": "2026-12-28T00:00:00Z"
+  },
+  "windows": {
+    "version": "0.1.0",
+    "version_code": 1,
+    "download_url": "https://download.enterprisemind.example/enterprisemind/EnterpriseMind-AI-Windows-v0.1.0.zip",
+    "notes": "阶段 1 初始化版本",
+    "published_at": "2026-12-28T00:00:00Z"
+  }
+}
