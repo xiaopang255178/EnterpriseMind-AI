@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { AuthFlow } from './auth'
 
 type HealthData = {
   status: string
@@ -15,6 +16,7 @@ type ApiResponse<T> = {
 }
 
 function App() {
+  const [authed, setAuthed] = useState(false)
   const [health, setHealth] = useState<HealthData | null>(null)
   const [failed, setFailed] = useState(false)
 
@@ -36,6 +38,10 @@ function App() {
     }
   }, [])
 
+  if (!authed) {
+    return <AuthFlow onAuthenticated={() => setAuthed(true)} />
+  }
+
   return (
     <div className="min-h-screen bg-white text-ink">
       <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
@@ -43,9 +49,14 @@ function App() {
           <span className="inline-block h-2.5 w-2.5 rounded-full bg-coral" />
           <span className="text-[15px] font-medium tracking-tight">EnterpriseMind AI</span>
         </div>
-        <span className="hidden font-mono text-xs uppercase tracking-[0.28px] text-muted sm:inline">
-          Stage 1 · Project Initialization
-        </span>
+        <div className="flex items-center gap-4">
+          <span className="hidden font-mono text-xs uppercase tracking-[0.28px] text-muted sm:inline">
+            Stage 1 · Project Initialization
+          </span>
+          <button onClick={() => setAuthed(false)} className="text-sm text-ink/60 hover:text-ink">
+            退出登录
+          </button>
+        </div>
       </header>
 
       <main className="mx-auto max-w-6xl px-6 pb-24 pt-16">
@@ -88,12 +99,12 @@ function App() {
           <article className="rounded-card bg-pale-green p-8">
             <p className="font-mono text-xs uppercase tracking-[0.28px] text-muted">Frontend</p>
             <p className="mt-4 text-2xl leading-tight">React + TypeScript</p>
-            <p className="mt-3 text-sm text-ink/60">Vite · Tailwind CSS · Cohere 设计 token</p>
+            <p className="mt-6 text-sm text-ink/60">Vite · Tailwind CSS · Cohere 设计 token</p>
           </article>
           <article className="rounded-card bg-pale-blue p-8">
             <p className="font-mono text-xs uppercase tracking-[0.28px] text-muted">Next</p>
             <p className="mt-4 text-2xl leading-tight">P1 · 认证与组织</p>
-            <p className="mt-3 text-sm text-ink/60">登录 / 注册 · 组织管理 · RBAC 权限</p>
+            <p className="mt-6 text-sm text-ink/60">登录 / 注册 · 组织管理 · RBAC 权限</p>
           </article>
         </section>
       </main>

@@ -16,6 +16,20 @@
   --font-mono: "JetBrains Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
 
   --radius-card: 22px;
+
+  /* Apple style — auth screens */
+  --color-ap-primary: #0066cc;
+  --color-ap-focus: #0071e3;
+  --color-ap-ink: #1d1d1f;
+  --color-ap-muted: #7a7a7a;
+  --color-ap-parchment: #f5f5f7;
+  --color-ap-pearl: #fafafc;
+  --color-ap-hairline: #e0e0e0;
+  --color-ap-chip: #d2d2d7;
+  --color-ap-tile: #272729;
+  --color-ap-tile-2: #2a2a2c;
+  --color-ap-error: #d70015;
+  --font-ap: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif;
 }
 
 body {

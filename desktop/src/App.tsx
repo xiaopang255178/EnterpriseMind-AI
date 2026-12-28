@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { AuthFlow } from './auth'
 import { fetchLatestUpdate, type UpdateInfo } from './api'
 
 type PageId = 'workbench' | 'settings'
@@ -101,7 +102,12 @@ function SettingsPage() {
 }
 
 export default function App() {
+  const [authed, setAuthed] = useState(false)
   const [page, setPage] = useState<PageId>('workbench')
+
+  if (!authed) {
+    return <AuthFlow onAuthenticated={() => setAuthed(true)} />
+  }
 
   return (
     <div className="flex min-h-screen bg-white text-ink">
@@ -130,9 +136,17 @@ export default function App() {
           </button>
         </nav>
 
-        <p className="mt-auto font-mono text-[10px] uppercase tracking-[0.28px] text-muted">
-          Desktop v{APP_VERSION}
-        </p>
+        <div className="mt-auto flex flex-col gap-2">
+          <button
+            onClick={() => setAuthed(false)}
+            className="rounded-lg px-3 py-2 text-left text-sm text-ink/70 hover:bg-soft-stone/60"
+          >
+            退出登录
+          </button>
+          <p className="px-3 font-mono text-[10px] uppercase tracking-[0.28px] text-muted">
+            Desktop v{APP_VERSION}
+          </p>
+        </div>
       </aside>
 
       <main className="flex-1 px-10 py-10">

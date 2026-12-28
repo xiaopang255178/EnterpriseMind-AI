@@ -1,7 +1,7 @@
 # EnterpriseMind AI 项目框架
 
 > 企业级 RAG 知识库与智能问答平台 · UI 风格：Cohere（企业级 AI 控制台）
-> 文档版本：v0.5（阶段 1 完成并部署到 VPS，含 Android APK / Windows 便携版发布）
+> 文档版本：v0.6（阶段 1 登录界面：三端 Apple 风格认证流程）
 
 ## 1. 项目定位
 
@@ -191,6 +191,8 @@ EnterpriseMind AI/
 | 8 | 审计日志页 | /audit | AuditPage.tsx | 操作日志 / 登录日志 / 模型调用记录（筛选、分页） |
 | 9 | 数据分析页 | /analytics | AnalyticsPage.tsx | 用户活跃度 · 文档处理成功率 · 模型调用量与 Token 用量 · 问答反馈与检索效果 |
 | 10 | 系统设置页 | /settings | SettingsPage.tsx | 系统参数与运行状态 |
+
+> 认证界面风格：登录页 / 注册页 / 忘记密码 / 重置密码采用 Apple 设计规范（Action Blue #0066cc、胶囊按钮、parchment 画布、深色 tile、SF 字体栈），三端（Web / 移动端 / 桌面端）均通过 src/auth.tsx 实现；其余管理界面沿用 Cohere 风格。
 
 ## 7. 权限模型
 

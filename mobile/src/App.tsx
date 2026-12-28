@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { AuthFlow } from './auth'
 import { fetchLatestUpdate, type UpdateInfo } from './api'
 
 type TabId = 'home' | 'settings'
@@ -34,7 +35,7 @@ function HomeScreen() {
   )
 }
 
-function SettingsScreen() {
+function SettingsScreen({ onLogout }: { onLogout: () => void }) {
   const [loading, setLoading] = useState(false)
   const [update, setUpdate] = useState<UpdateInfo | null>(null)
   const [message, setMessage] = useState('')
@@ -91,12 +92,23 @@ function SettingsScreen() {
           )}
         </div>
       </div>
+
+      <div className="mt-4 rounded-card bg-soft-stone">
+        <button onClick={onLogout} className="w-full px-5 py-4 text-left text-sm text-[#d70015]">
+          退出登录
+        </button>
+      </div>
     </div>
   )
 }
 
 export default function App() {
+  const [authed, setAuthed] = useState(false)
   const [tab, setTab] = useState<TabId>('home')
+
+  if (!authed) {
+    return <AuthFlow onAuthenticated={() => setAuthed(true)} />
+  }
 
   return (
     <div className="mx-auto flex min-h-screen max-w-md flex-col bg-white text-ink">
@@ -111,7 +123,7 @@ export default function App() {
       </header>
 
       <main className="flex-1 px-5 pb-28 pt-6">
-        {tab === 'home' ? <HomeScreen /> : <SettingsScreen />}
+        {tab === 'home' ? <HomeScreen /> : <SettingsScreen onLogout={() => setAuthed(false)} />}
       </main>
 
       <nav className="fixed bottom-0 left-1/2 flex w-full max-w-md -translate-x-1/2 border-t border-hairline bg-white">
