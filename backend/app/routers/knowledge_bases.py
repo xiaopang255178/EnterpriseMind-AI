@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core.deps import get_current_user
+from app.core.deps import ensure_kb_access, get_current_user, require_permission
 from app.core.responses import ok
 from app.db.session import get_db
 from app.models import KnowledgeBase, KbMember, User
@@ -31,7 +31,7 @@ def list_kbs(db: Session = Depends(get_db), user: User = Depends(get_current_use
 
 
 @router.post("", status_code=status.HTTP_201_CREATED)
-def create_kb(body: KbCreate, db: Session = Depends(get_db), user: User = Depends(get_current_user)) -> dict:
+def create_kb(body: KbCreate, db: Session = Depends(get_db), user: User = Depends(require_permission("kb:manage"))) -> dict:
     kb = KnowledgeBase(
         org_id=user.org_id,
         name=body.name.strip(),

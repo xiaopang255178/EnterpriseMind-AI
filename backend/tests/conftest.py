@@ -4,6 +4,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
+import app.db.session as session_module
 from app.db.base import Base
 from app.db.seed import seed_default
 from app.db.session import get_db
@@ -21,10 +22,12 @@ def db_session():
     TestingSessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False, expire_on_commit=False)
     session = TestingSessionLocal()
     seed_default(session)
+    session_module.SessionLocal = TestingSessionLocal
     try:
         yield session
     finally:
         session.close()
+        session_module.SessionLocal = None
         engine.dispose()
 
 

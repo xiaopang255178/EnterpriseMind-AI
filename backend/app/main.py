@@ -10,7 +10,19 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.core.config import get_settings
-from app.routers import auth, documents, knowledge_bases, models, organizations, qa, roles, users
+from app.core.security import decode_token
+from app.routers import (
+    analytics,
+    audit,
+    auth,
+    documents,
+    knowledge_bases,
+    models,
+    organizations,
+    qa,
+    roles,
+    users,
+)
 
 settings = get_settings()
 
@@ -27,6 +39,56 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.middleware("http")
+async def audit_middleware(request: Request, call_next):
+    """记录写操作审计日志（POST/PUT/PATCH/DELETE，排除登录本身）。"""
+    response = await call_next(request)
+    method = request.method.upper()
+    path = request.url.path
+    if method in ("POST", "PUT", "PATCH", "DELETE") and path.startswith(settings.api_v1_prefix) and not path.endswith("/auth/login"):
+        try:
+            auth_header = request.headers.get("authorization", "")
+            token = auth_header.replace("Bearer ", "") if auth_header.startswith("Bearer ") else ""
+            payload = decode_token(token, "access") if token else None
+            user_id = int(payload["sub"]) if payload and "sub" in payload else None
+            org_id = None
+            if user_id:
+                from app.db.session import SessionLocal
+                from app.models import User as UserModel
+
+                db = SessionLocal()
+                try:
+                    u = db.get(UserModel, user_id)
+                    if u is not None:
+                        org_id = u.org_id
+                finally:
+                    db.close()
+            if org_id is not None:
+                from app.db.session import SessionLocal as _SL
+                from app.models import AuditLog
+                from datetime import datetime, timezone
+
+                _db = _SL()
+                try:
+                    _db.add(
+                        AuditLog(
+                            org_id=org_id,
+                            user_id=user_id,
+                            module=path.split("/")[3] if len(path.split("/")) > 3 else "system",
+                            action=f"{method.lower()}_{path}",
+                            target_type="request",
+                            target_id="",
+                            detail={"path": path, "status": response.status_code},
+                        )
+                    )
+                    _db.commit()
+                finally:
+                    _db.close()
+        except Exception:  # noqa: BLE001
+            pass
+    return response
 
 
 @app.exception_handler(StarletteHTTPException)
@@ -127,4 +189,6 @@ api_router.include_router(knowledge_bases.router)
 api_router.include_router(documents.router)
 api_router.include_router(qa.router)
 api_router.include_router(models.router)
+api_router.include_router(audit.router)
+api_router.include_router(analytics.router)
 app.include_router(api_router)

@@ -3,7 +3,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
-from app.core.deps import get_current_user
+from app.core.deps import get_current_user, require_permission
 from app.core.responses import ok
 from app.db.session import get_db
 from app.models import Document, DocumentChunk, ProcessingTask, User
@@ -54,7 +54,7 @@ async def upload_document(
     kb_id: int,
     file: UploadFile = File(...),
     db: Session = Depends(get_db),
-    user: User = Depends(get_current_user),
+    user: User = Depends(require_permission("doc:manage")),
 ) -> dict:
     from app.models import KnowledgeBase
 
