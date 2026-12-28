@@ -1,0 +1,282 @@
+# EnterpriseMind AI 项目框架
+
+> 企业级 RAG 知识库与智能问答平台 · UI 风格：Cohere（企业级 AI 控制台）
+> 文档版本：v0.3（技术架构、数据库表目录、前端页面目录均已对齐，未开始编码）
+
+## 1. 项目定位
+
+EnterpriseMind AI 是面向企业组织的「知识库 + RAG 问答 + AI 模型管理 + 企业治理」一体化平台：
+
+- 多租户组织隔离（所有业务数据带 `org_id`，查询强制过滤）
+- 知识库与文档全生命周期管理（上传 → 解析 → 切片 → 向量化 → 检索）
+- RAG 检索增强问答（含来源引用、拒答、多轮会话、用户反馈）
+- 统一 LLM / Embedding Provider 管理（在线 API + Ollama 本地模型）
+- RBAC 角色权限 + 知识库级成员权限
+- 审计日志与运营数据分析
+- v2 扩展：Agent 工具调用与任务编排
+
+## 2. 技术架构（已确认）
+
+| 层 | 选型 | 职责与落地 |
+|---|---|---|
+| 前端 | React、TypeScript、Tailwind CSS、shadcn/ui | SPA 管理后台（Vite 构建）；shadcn/ui 组件 + Tailwind 主题 token 按 Cohere DESIGN.md 映射 |
+| 后端 | Python、FastAPI、Pydantic、SQLAlchemy | REST API `/api/v1`；Pydantic 入参出参校验，SQLAlchemy 2.0 ORM |
+| 数据库 | PostgreSQL、pgvector、Alembic | 业务表 + 向量列；全部 schema 变更走 Alembic 迁移 |
+| 缓存与任务 | Redis；文档任务队列按需要引入 | Redis 作缓存 / 限流；文档处理任务写入 processing_tasks，执行队列按需引入 |
+| 文件存储 | MinIO（S3 兼容对象存储） | 原始文档与衍生文件入 MinIO，DB 只存 storage_key |
+| 文档解析 | PyMuPDF、python-docx、文本解析工具 | PDF 用 PyMuPDF，DOCX 用 python-docx，TXT 做编码探测读取 |
+| AI 模型 | 在线模型 API、Ollama 本地模型 | Provider 抽象层：OpenAI 兼容在线 API + Ollama；Embedding 独立配置 |
+| 部署 | Docker、Docker Compose、Nginx | nginx + backend + postgres + redis + minio（可选 ollama）；Nginx 托管前端构建产物并反代 API |
+| 测试 | Pytest、前端组件测试、API 集成测试 | 后端 pytest；前端组件测试（如 Vitest + Testing Library）；API 集成测试覆盖权限隔离与 RAG 链路 |
+
+## 3. 目录结构
+
+```
+EnterpriseMind AI/
+├── FRAMEWORK.md                  # 本框架文档
+├── README.md                     # 启动说明
+├── deploy/
+│   ├── docker-compose.yml        # nginx + backend + postgres + redis + minio（可选 ollama）
+│   ├── Dockerfile.backend
+│   ├── Dockerfile.frontend       # 前端构建 + Nginx 运行
+│   ├── nginx/
+│   │   └── nginx.conf            # 静态资源托管 + /api 反向代理
+│   └── .env.example
+├── backend/
+│   ├── pyproject.toml            # 后端依赖（或 requirements.txt）
+│   ├── alembic.ini
+│   ├── alembic/
+│   │   ├── env.py
+│   │   └── versions/             # 迁移脚本
+│   ├── app/
+│   │   ├── main.py               # FastAPI 入口：挂路由、CORS、异常处理
+│   │   ├── core/
+│   │   │   ├── config.py         # Pydantic Settings（读取 .env）
+│   │   │   ├── security.py       # 密码哈希、JWT 签发与校验
+│   │   │   ├── deps.py           # get_current_user / require_permission
+│   │   │   └── permissions.py    # 权限码与内置角色定义
+│   │   ├── db/
+│   │   │   ├── session.py        # engine / Session
+│   │   │   └── base.py           # Declarative Base
+│   │   ├── models/               # SQLAlchemy 模型（对应 17 张表）
+│   │   ├── schemas/              # Pydantic 请求 / 响应模型
+│   │   ├── routers/              # 按模块拆分的 API 路由
+│   │   ├── services/             # 业务与 AI 服务
+│   │   │   ├── storage.py        # MinIO 封装
+│   │   │   ├── parser.py         # PyMuPDF / python-docx / TXT
+│   │   │   ├── chunker.py        # 文本清洗与切片
+│   │   │   ├── embedding.py      # Embedding 调用与版本
+│   │   │   ├── retriever.py      # pgvector 相似度检索 + 权限过滤
+│   │   │   ├── llm.py            # 在线 API / Ollama 统一调用
+│   │   │   ├── prompt.py         # Prompt 模板与上下文组装
+│   │   │   └── audit.py          # 审计日志
+│   │   └── workers/              # 可选：文档处理任务执行器（按需）
+│   └── tests/
+│       ├── unit/
+│       └── integration/          # API 集成测试（权限隔离 / RAG）
+└── frontend/
+    ├── package.json
+    ├── vite.config.ts
+    ├── tsconfig.json
+    ├── tailwind.config.ts
+    ├── components.json           # shadcn/ui 配置
+    ├── index.html
+    ├── src/
+    │   ├── main.tsx
+    │   ├── App.tsx
+    │   ├── router.tsx            # React Router 路由
+    │   ├── index.css             # Tailwind + Cohere token 变量
+    │   ├── components/
+    │   │   ├── ui/               # shadcn/ui 基础组件
+    │   │   └── layout/           # AppShell / Sidebar / Topbar
+    │   ├── pages/                # 10 组前端页面（见第 6 节）
+    │   ├── lib/                  # api.ts / auth.ts / utils.ts
+    │   ├── hooks/
+    │   ├── stores/               # 全局状态
+    │   └── types/
+    └── tests/                    # 前端组件测试
+```
+
+## 4. 数据库表设计目录（17 张表）
+
+### 4.1 组织与权限（01 / 07）
+
+| # | 表 | 说明 | 核心字段 |
+|---|---|---|---|
+| 1 | organizations | 企业组织 | id, name, slug, status, created_at, updated_at |
+| 2 | users | 用户 | id, org_id, username, email, password_hash, display_name, status(active/disabled), last_login_at, created_at, updated_at |
+| 3 | roles | 角色 | id, org_id, code, name, description, is_system, created_at |
+| 4 | permissions | 权限 | id, code, name, module, description |
+| 5 | user_roles | 用户角色关联 | id, user_id, role_id, created_at（user_id + role_id 唯一） |
+| 6 | role_permissions | 角色权限关联 | role_id, permission_id |
+
+### 4.2 知识库与文档（03 / 04）
+
+| # | 表 | 说明 | 核心字段 |
+|---|---|---|---|
+| 7 | knowledge_bases | 知识库 | id, org_id, name, description, category, tags, status(active/archived), created_by, created_at, updated_at |
+| 8 | kb_members | 知识库成员 | id, kb_id, user_id, access_level(owner/editor/viewer), added_by, created_at |
+| 9 | documents | 文档 | id, org_id, kb_id, filename, file_type, file_size, file_hash, storage_key, version, status(pending/parsing/chunking/embedding/ready/failed), error_message, uploaded_by, created_at, updated_at, deleted_at |
+| 10 | document_chunks | 文档切片及向量 | id, document_id, kb_id, org_id, chunk_index, content, token_count, embedding vector, metadata(jsonb), created_at |
+| 15 | processing_tasks | 文档处理任务 | id, org_id, kb_id, document_id, task_type(parse/chunk/embed), status(pending/running/succeeded/failed), progress, error_message, attempts, started_at, finished_at, created_at |
+
+### 4.3 对话与反馈（05）
+
+| # | 表 | 说明 | 核心字段 |
+|---|---|---|---|
+| 11 | conversations | 对话会话 | id, org_id, user_id, kb_id, title, created_at, updated_at |
+| 12 | messages | 对话消息 | id, conversation_id, role(user/assistant/system), content, citations(jsonb), prompt_tokens, completion_tokens, latency_ms, created_at |
+| 17 | feedbacks | 回答反馈 | id, org_id, message_id, user_id, rating(up/down), comment, created_at |
+
+### 4.4 模型配置（06）
+
+| # | 表 | 说明 | 核心字段 |
+|---|---|---|---|
+| 13 | model_configs | 模型配置 | id, org_id, name, provider_type(openai_compatible/ollama), base_url, api_key_encrypted, model_name, timeout_seconds, is_default, enabled, created_by, created_at, updated_at |
+| 14 | embedding_configs | 向量模型配置 | id, org_id, name, provider_type, base_url, api_key_encrypted, model_name, dimension, version, is_active, created_by, created_at |
+
+### 4.5 审计（08）
+
+| # | 表 | 说明 | 核心字段 |
+|---|---|---|---|
+| 16 | audit_logs | 操作审计 | id, org_id, user_id, module, action, target_type, target_id, detail(jsonb), ip_address, user_agent, created_at |
+
+### 4.6 与功能的归并说明（不单独建表）
+
+- **Refresh Token**：不落库；Redis 保存 refresh token（可吊销），access token 无状态校验。
+- **文档版本**：`documents.version` 记录当前版本号，MinIO 对象键带版本号；历史版本保留策略编码时确认。
+- **模型调用记录 / 错误日志**：并入 `audit_logs`（module=model, action=model_call / model_call_error, detail 存 tokens、耗时、错误信息）。
+- **登录日志**：并入 `audit_logs`（module=auth, action=login / logout / login_failed）。
+- **系统参数**：走配置文件 / 环境变量，无独立表（系统设置页可改的项仅限少量运行参数）。
+- **Agent（10 · v2）**：后续版本再补表与页面。
+
+## 5. 后端 API 设计（前缀 /api/v1）
+
+| 模块 | 路由文件 | 关键接口 |
+|---|---|---|
+| 01 认证组织 | routers/auth.py, routers/orgs.py | POST /auth/login · POST /auth/register · POST /auth/refresh · POST /auth/logout · GET /auth/me · POST /orgs · POST /users/invite · PATCH /users/{id}/status |
+| 02 工作台 | routers/dashboard.py | GET /dashboard/overview · GET /dashboard/recent-documents · GET /dashboard/recent-activities · GET /dashboard/qa-trend |
+| 03 知识库 | routers/knowledge_bases.py | GET/POST /knowledge-bases · GET/PATCH/DELETE /knowledge-bases/{id} · POST /knowledge-bases/{id}/archive · GET/POST/DELETE /knowledge-bases/{id}/members |
+| 04 文档 | routers/documents.py | POST /knowledge-bases/{id}/documents · GET /documents · GET /documents/{id} · POST /documents/{id}/retry · DELETE /documents/{id} · GET /documents/{id}/chunks · GET /documents/{id}/tasks |
+| 05 问答 | routers/qa.py | POST /qa/ask · POST /qa/stream(SSE) · GET /conversations · GET /conversations/{id}/messages · POST /messages/{id}/feedback · DELETE /conversations/{id} |
+| 06 模型 | routers/models.py | GET/POST /models/configs · GET/PATCH/DELETE /models/configs/{id} · POST /models/configs/{id}/test · GET/POST /embedding-configs · PATCH/DELETE /embedding-configs/{id} · POST /embedding-configs/{id}/test |
+| 07 权限 | routers/roles.py, routers/users.py | GET/POST/PATCH/DELETE /roles · GET/POST/DELETE /role-permissions · GET /users · PUT /users/{id}/roles · GET /permissions |
+| 08 审计系统 | routers/audit.py, routers/system.py | GET /audit/logs · GET /audit/model-calls · GET /system/status · GET/PATCH /system/settings |
+| 09 分析 | routers/analytics.py | GET /analytics/active-users · GET /analytics/document-success-rate · GET /analytics/model-usage · GET /analytics/qa-feedback |
+| 10 Agent | routers/agents.py（v2） | GET/POST /agents · POST /agents/{id}/run · GET /agent-executions |
+
+## 6. 前端页面目录（10 组）
+
+| # | 页面 | 路由 | 页面文件 | 核心区块 |
+|---|---|---|---|---|
+| 1 | 登录页 / 注册页 | /login · /register | LoginPage.tsx · RegisterPage.tsx | 品牌左栏 + 表单右栏；登录、注册（加入组织 / 创建组织） |
+| 2 | 工作台仪表盘 | /dashboard | DashboardPage.tsx | KPI 指标行（知识库 / 文档 / 问答次数）· 最近上传文档 · 最近活动 · 问答趋势与使用统计 |
+| 3 | AI 智能问答页 | /chat | ChatPage.tsx | 三栏：知识库与会话 / 对话区 / 来源引用；含流式回答、反馈、新建会话 |
+| 4 | 知识库列表页 / 知识库详情页 | /knowledge · /knowledge/:id | KnowledgeListPage.tsx · KnowledgeDetailPage.tsx | 列表卡片、创建 / 编辑 / 归档 / 删除；详情含文档、成员与访问范围、描述 / 分类 / 标签 |
+| 5 | 文档管理页 / 文档处理详情页 | /documents · /documents/:id | DocumentsPage.tsx · DocumentDetailPage.tsx | 上传区、状态徽章、失败原因与重试、切片预览、处理任务进度、删除清理 |
+| 6 | 模型管理页 / 模型连接测试页 | /models · /models/test | ModelsPage.tsx · ModelTestPage.tsx | 在线 API 与 Ollama 配置、超时、默认模型；Embedding 配置与版本；连通性测试 |
+| 7 | 用户管理页 / 角色权限页 | /users · /roles | UsersPage.tsx · RolesPage.tsx | 邀请、启用 / 禁用、角色分配；角色与权限矩阵；知识库成员权限 |
+| 8 | 审计日志页 | /audit | AuditPage.tsx | 操作日志 / 登录日志 / 模型调用记录（筛选、分页） |
+| 9 | 数据分析页 | /analytics | AnalyticsPage.tsx | 用户活跃度 · 文档处理成功率 · 模型调用量与 Token 用量 · 问答反馈与检索效果 |
+| 10 | 系统设置页 | /settings | SettingsPage.tsx | 系统参数与运行状态 |
+
+## 7. 权限模型
+
+- **组织隔离**：全部业务表带 `org_id`，所有查询强制注入当前用户 `org_id`。
+- **RBAC**：内置角色 `owner / admin / member / viewer`（roles 可扩展）；用户与角色为多对多（user_roles）；权限码按模块定义，如 `kb:create`、`doc:delete`、`model:manage`、`audit:view`。
+- **知识库级权限**：`kb_members.access_level = owner / editor / viewer`，与组织角色取交集。
+- **后端校验**：FastAPI 依赖 `require_permission(code)` + `ensure_kb_access(kb_id, level)`。
+- **跨组织隔离测试**：pytest 集成测试覆盖不同 org 的用户不能读取 / 检索对方数据。
+
+## 8. RAG 处理链路
+
+**文档入库**：上传 → 类型 / 大小 / 哈希校验 → 写入 MinIO（获得 storage_key）→ 创建文档记录（pending）与 processing_task → 解析（PyMuPDF / python-docx / TXT）→ 文本清洗 → 切片（含 overlap）→ Embedding → 写入 document_chunks（pgvector）→ ready；失败写 error_message，可 retry；删除文档时清理 chunks、MinIO 对象与处理任务。
+
+**检索问答**：问题 → 权限解析（可访问 KB 列表）→ 预处理 + Query Embedding → pgvector 相似度检索 Top-K（强制 org_id / kb_id 过滤）→ 上下文组装 + Prompt 模板 → LLM 生成（在线 API / Ollama）→ 答案 + 来源引用 / 拒答 → 保存消息 → 写审计日志 → 用户反馈写入 feedbacks。
+
+**拒答条件**：检索命中低于阈值、无可用上下文、模型判断无法回答。
+
+**异步处理**：文档解析 / 切片 / Embedding 走后台任务并记录 processing_tasks；初期用 FastAPI 后台任务执行，任务队列就绪后迁入 Worker（Redis 队列）。
+
+## 9. 开发里程碑
+
+| 阶段 | 内容 | 模块 | 交付 |
+|---|---|---|---|
+| P0 | 项目骨架 | — | Vite + React + TS + Tailwind + shadcn/ui 初始化；FastAPI 骨架 + Alembic 初始迁移（17 张表）；docker-compose（nginx / postgres+pgvector / redis / minio，可选 ollama）；Cohere token 注入 Tailwind 主题 |
+| P1 | 认证与组织 + 基础 RBAC | 01、07 | 登录 / 注册 / 刷新 / JWT、组织管理、用户邀请与启停、角色权限、种子管理员；登录页 + 注册页 + 用户管理页 + 角色权限页 |
+| P2 | 知识库 + 文档处理 | 03、04 | KB CRUD、MinIO 上传、PyMuPDF / python-docx 解析、切片、Embedding、processing_tasks 状态与重试；知识库列表 / 详情页、文档管理 / 处理详情页 |
+| P3 | RAG 问答 | 05 | 检索、生成、引用、多轮会话、反馈；AI 智能问答三栏页 |
+| P4 | 模型管理 | 06 | model_configs / embedding_configs、在线 API 与 Ollama 连通性测试、Embedding 版本；模型管理页 + 连接测试页 |
+| P5 | 审计与系统 | 08 | 操作日志、登录日志、模型调用日志、系统参数与运行状态；审计日志页 + 系统设置页 |
+| P6 | 工作台 + 分析 | 02、09 | 概览指标、趋势、活跃度、成功率、Token 用量；工作台仪表盘 + 数据分析页 |
+| P7 | Agent 扩展 | 10 | 工具调用、任务编排、业务系统连接器、执行记录（后续版本） |
+
+建议 P1 先打通「登录 → 注册 → 组织 → 用户 → 角色权限」这一条纵向链路，后续每个模块都复用同一套认证与权限底座。
+
+## 10. 工程约定
+
+- 所有业务接口前缀 `/api/v1`，统一响应结构 `{ code, message, data }`。
+- 所有列表接口支持分页 `page / page_size`，返回 `{ items, total }`。
+- 时间统一 UTC ISO8601，前端按本地时区渲染。
+- 所有写操作写审计日志（模块 / 动作 / 目标 / 详情）。
+- 敏感配置（api_key）加密存储，接口返回时脱敏（只返回是否已配置与尾号）。
+- 前端按 Cohere 设计 token 定义 Tailwind 主题变量，并用 shadcn/ui 组件落地：白画布 + 近黑 pill CTA + 22px 媒体卡片 + 深绿产品带；不引入额外品牌色。
+- 数据库变更一律通过 Alembic 迁移；种子数据用独立 seed 脚本（默认组织 / 管理员 / 角色权限）。
+- 文件只存 MinIO，DB 保存 storage_key；桶默认 `enterprisemind`，对象键 `{org_id}/{kb_id}/{doc_id}/v{version}/{filename}`。
+- 上传限制：仅 PDF / DOCX / TXT，限制文件大小上限。
+- Redis：缓存与限流、refresh token 存储；文档任务队列按需引入，接入前用 FastAPI 后台任务实现异步。
+- Nginx：托管前端构建产物 dist，`/api` 反代到 backend；SSE 流式接口需关闭代理缓冲（`proxy_buffering off`）。
+- TypeScript 开启 strict；前端 API 层统一处理 JWT 注入与 401 → refresh。
+- 测试：后端 Pytest（单元 + API 集成测试），前端组件测试（Vitest + Testing Library 默认）。
+
+## 11. 环境变量（deploy/.env.example 规划）
+
+```
+# 数据库
+DATABASE_URL=postgresql+psycopg://em_user:em_pass@postgres:5432/enterprisemind
+
+# Redis
+REDIS_URL=redis://redis:6379/0
+
+# MinIO
+MINIO_ENDPOINT=minio:9000
+MINIO_ACCESS_KEY=minioadmin
+MINIO_SECRET_KEY=change-me
+MINIO_BUCKET=enterprisemind
+MINIO_SECURE=false
+
+# 认证
+JWT_SECRET_KEY=change-me
+ACCESS_TOKEN_EXPIRE_MINUTES=30
+REFRESH_TOKEN_EXPIRE_DAYS=14
+ENCRYPTION_KEY=change-me-32-bytes
+
+# 上传
+MAX_UPLOAD_SIZE_MB=50
+
+# AI
+OLLAMA_BASE_URL=http://ollama:11434
+```
+
+## 12. 种子数据（seed 脚本规划）
+
+- 默认组织：`EnterpriseMind Demo Org`
+- 默认管理员：`admin@enterprisemind.ai / Admin@123`（首次登录后建议修改）
+- 内置角色：`owner / admin / member / viewer`
+- 权限码与角色权限映射（写入 role_permissions）
+- 管理员通过 user_roles 关联 owner 角色
+
+## 13. 待确认 / 默认假设（编码前可调整）
+
+| 项 | 默认假设 | 说明 |
+|---|---|---|
+| 前端构建 | Vite | React + TS 社区标准 |
+| 路由 | React Router | 路径路由，不使用 Hash |
+| 前端状态管理 | Zustand / TanStack Query | 未在架构中指定，P1 前确认 |
+| 前端测试 | Vitest + Testing Library | 组件测试默认方案 |
+| 后端依赖管理 | requirements.txt 或 pyproject.toml（uv） | P0 时定 |
+| 文档任务队列 | 先 FastAPI 后台任务，P2 接 Redis 队列 | 具体用 Celery / ARQ / RQ 到 P2 再定 |
+| 登录态存储 | localStorage 存 access token，refresh token 经 httpOnly cookie 或 localStorage | P1 前确认 |
+| 注册策略 | 开放注册默认进入默认组织并赋予 member 角色 | 或仅凭邀请码注册 |
+
+> AI生成
