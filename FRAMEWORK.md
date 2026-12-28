@@ -1,7 +1,7 @@
 # EnterpriseMind AI 项目框架
 
 > 企业级 RAG 知识库与智能问答平台 · UI 风格：Cohere（企业级 AI 控制台）
-> 文档版本：v0.9（阶段 3 数据库与后端基础完成：PostgreSQL + pgvector、Alembic、JWT 认证、基础 CRUD API）
+> 文档版本：v0.10（阶段 4 知识库与文档管理完成：知识库 CRUD、文档上传、PDF/DOCX/TXT 解析、切片、处理任务与失败重试）
 
 ## 1. 项目定位
 
@@ -323,6 +323,18 @@ OLLAMA_BASE_URL=http://ollama:11434
 - 递增规则：新功能 / 新界面 +minor；修复 +patch；大版本 +major；version_code 每次 +1。
 - 发布顺序：bump → 三端构建 → deploy/scripts/build_apk.py 与 build_windows.py（输出带新版本号的文件名）→ 上传 release / frontend dist / backend → VPS 重建 backend 容器 → 验证 /api/v1/health 与 /api/v1/updates/latest 返回新版本。
 - 客户端检查更新：比较远端 version_code 与本地 APP_VERSION_CODE，大于本地才提示「发现新版本」，否则提示「当前已是最新版本 vX」。
-- 当前规则应用记录：0.1.0（阶段 1 初始化）→ 0.2.0（Apple 风格认证界面）→ 0.3.0（Apple 认证界面接入真实 JWT）→ 0.4.0（RAG 主链路 v1）。
+- 当前规则应用记录：0.1.0（阶段 1 初始化）→ 0.2.0（Apple 风格认证界面）→ 0.3.0（Apple 认证界面接入真实 JWT）→ 0.4.0（RAG 主链路 v1）→ 0.5.0（阶段 4 知识库与文档管理）。
+
+## 16. 版本—阶段对应表
+
+> 每个阶段完成后完整走一次闭环（bump → 三端构建 → 打包 → VPS 发布 → 验证 → GitHub 推送 → Release）。
+
+| 版本 | 阶段 | 完成内容 | 状态 |
+|---|---|---|---|
+| 0.1.0 | 阶段 1 | 项目骨架：FastAPI 健康检查、Vite + React + TS + Tailwind、Web/移动端/桌面端、更新接口 | 已上线 |
+| 0.2.0 | 阶段 1 | Apple 风格认证界面（登录/注册/忘记/重置） | 已上线 |
+| 0.3.0 | 阶段 2 | 前端 UI：设计规范、表单状态、主布局、工作台、知识库、AI 三栏问答 | 已上线 |
+| 0.4.0 | 阶段 3 | 数据库与后端基础：PostgreSQL+pgvector、Alembic、JWT 登录、基础 CRUD API | 已上线 |
+| 0.5.0 | 阶段 4 | 知识库与文档管理：知识库 CRUD、文档上传（存储抽象）、PDF/DOCX/TXT 解析清洗、切片、处理任务与失败重试 | 已上线（本次） |
 
 > AI生成
