@@ -10,7 +10,7 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.core.config import get_settings
-from app.routers import auth, organizations, roles, users
+from app.routers import auth, documents, knowledge_bases, organizations, roles, users
 
 settings = get_settings()
 
@@ -123,4 +123,6 @@ api_router.include_router(auth.router)
 api_router.include_router(organizations.router)
 api_router.include_router(users.router)
 api_router.include_router(roles.router)
+api_router.include_router(knowledge_bases.router)
+api_router.include_router(documents.router)
 app.include_router(api_router)

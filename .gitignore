@@ -23,6 +23,9 @@ npm-debug.log*
 
 # Storage / uploads
 storage/
+backend_data/
+.temp/
+backend/.temp/
 
 # IDE / OS
 .vscode/

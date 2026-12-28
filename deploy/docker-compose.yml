@@ -23,8 +23,15 @@ services:
       RELEASE_FILE: /app/release/release.json
       DATABASE_URL: postgresql+psycopg://em_user:em_pass@db:5432/enterprisemind
       JWT_SECRET_KEY: em-prod-secret-change-me-2026-at-least-32-bytes
+      STORAGE_BACKEND: local
+      MINIO_ENDPOINT: minio:9000
+      MINIO_ACCESS_KEY: minioadmin
+      MINIO_SECRET_KEY: change-me
+      MINIO_BUCKET: enterprisemind
+      MINIO_SECURE: "false"
     volumes:
       - ../release:/app/release:ro
+      - ../backend_data:/app/.temp/em-storage
     depends_on:
       db:
         condition: service_healthy

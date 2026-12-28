@@ -13,7 +13,7 @@ class Settings(BaseSettings):
     )
 
     app_name: str = "EnterpriseMind AI"
-    app_version: str = "0.4.0"
+    app_version: str = "0.5.0"
     environment: str = "development"
     api_v1_prefix: str = "/api/v1"
     cors_origins: list[str] = [
@@ -35,6 +35,19 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 30
     refresh_token_expire_days: int = 14
+
+    # 对象存储（MinIO / S3 兼容）
+    minio_endpoint: str = "localhost:9000"
+    minio_access_key: str = "minioadmin"
+    minio_secret_key: str = "change-me"
+    minio_bucket: str = "enterprisemind"
+    minio_secure: bool = False
+    # 开发/测试模式下使用本地文件系统替代 MinIO
+    storage_backend: str = "minio"
+
+    # 上传限制
+    max_upload_size_mb: int = 50
+    allowed_file_types: list[str] = ["pdf", "docx", "txt"]
 
 
 @lru_cache
