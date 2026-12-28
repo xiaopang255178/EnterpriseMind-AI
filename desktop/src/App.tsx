@@ -7,8 +7,8 @@ import { KnowledgePage } from './pages/KnowledgePage'
 import { PlaceholderPage } from './pages/PlaceholderPage'
 import { SettingsPage } from './pages/SettingsPage'
 
-const APP_VERSION = '0.6.0'
-const APP_VERSION_CODE = 6
+const APP_VERSION = '0.7.0'
+const APP_VERSION_CODE = 7
 
 const PAGE_META: Record<NavKey, { title: string; description: string }> = {
   dashboard: { title: '工作台', description: '概览与最近动态' },

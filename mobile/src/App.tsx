@@ -7,8 +7,8 @@ import { Settings } from './pages/Settings'
 
 type TabId = 'dashboard' | 'knowledge' | 'chat' | 'settings'
 
-const APP_VERSION = '0.6.0'
-const APP_VERSION_CODE = 6
+const APP_VERSION = '0.7.0'
+const APP_VERSION_CODE = 7
 
 const TABS: { id: TabId; label: string }[] = [
   { id: 'dashboard', label: '工作台' },

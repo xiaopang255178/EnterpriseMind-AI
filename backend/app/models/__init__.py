@@ -194,6 +194,42 @@ class Message(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
 
 
+class ModelConfig(Base):
+    __tablename__ = "model_configs"
+    __table_args__ = (UniqueConstraint("org_id", "name", name="uq_model_configs_org_name"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    org_id: Mapped[int] = mapped_column(ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False, index=True)
+    name: Mapped[str] = mapped_column(String(120), nullable=False)
+    provider_type: Mapped[str] = mapped_column(String(32), nullable=False, default="openai_compatible")
+    base_url: Mapped[str] = mapped_column(String(512), nullable=False, default="")
+    api_key_encrypted: Mapped[str] = mapped_column(String(512), nullable=False, default="")
+    model_name: Mapped[str] = mapped_column(String(120), nullable=False)
+    timeout_seconds: Mapped[int] = mapped_column(Integer, nullable=False, default=60)
+    is_default: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    created_by: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False)
+
+
+class EmbeddingConfig(Base):
+    __tablename__ = "embedding_configs"
+    __table_args__ = (UniqueConstraint("org_id", "name", name="uq_embedding_configs_org_name"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    org_id: Mapped[int] = mapped_column(ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False, index=True)
+    name: Mapped[str] = mapped_column(String(120), nullable=False)
+    provider_type: Mapped[str] = mapped_column(String(32), nullable=False, default="openai_compatible")
+    base_url: Mapped[str] = mapped_column(String(512), nullable=False, default="")
+    api_key_encrypted: Mapped[str] = mapped_column(String(512), nullable=False, default="")
+    model_name: Mapped[str] = mapped_column(String(120), nullable=False)
+    dimension: Mapped[int] = mapped_column(Integer, nullable=False, default=1536)
+    is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    created_by: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+
 __all__ = [
     "Organization",
     "User",
@@ -209,5 +245,7 @@ __all__ = [
     "Conversation",
     "Message",
     "Feedback",
+    "ModelConfig",
+    "EmbeddingConfig",
     "utcnow",
 ]

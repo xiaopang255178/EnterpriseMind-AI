@@ -7,6 +7,7 @@ from app.core.responses import ok
 from app.db.session import get_db
 from app.models import Conversation, Feedback, Message, User
 from app.schemas.qa import AskRequest, AskResponse, ConversationOut, FeedbackRequest, MessageOut
+from app.services.llm import get_default_model
 from app.services.rag import assemble_context, generate_answer, retrieve
 
 router = APIRouter(prefix="/qa", tags=["qa"])
@@ -23,7 +24,8 @@ def _get_owned_conversation(db: Session, conversation_id: int, user: User) -> Co
 def ask(body: AskRequest, db: Session = Depends(get_db), user: User = Depends(get_current_user)) -> AskResponse:
     hits = retrieve(db, body.question, user, kb_id=body.kb_id)
     context = assemble_context(body.question, hits)
-    result = generate_answer(body.question, context, hits)
+    model = get_default_model(db, user.org_id)
+    result = generate_answer(body.question, context, hits, model=model)
 
     conv = None
     if body.conversation_id is not None:

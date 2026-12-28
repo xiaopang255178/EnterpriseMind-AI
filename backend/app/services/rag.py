@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from app.core.config import get_settings
 from app.models import DocumentChunk, KbMember, KnowledgeBase, User
 from app.services.embedding import embed_text
+from app.services.llm import chat_completion
 
 settings = get_settings()
 TOP_K = 5
@@ -72,11 +73,8 @@ def assemble_context(question: str, hits: list[dict]) -> str:
     return "\n\n".join(blocks)
 
 
-def generate_answer(question: str, context: str, hits: list[dict]) -> dict:
-    """回答生成：命中为空则拒答；否则返回基于上下文的回答与来源引用。
-
-    生产环境可替换为 LLM 调用（阶段 6 接入在线 / Ollama 模型）。
-    """
+def generate_answer(question: str, context: str, hits: list[dict], model=None) -> dict:
+    """回答生成：命中为空则拒答；否则优先用 LLM（阶段 6 接入），无模型配置时回退模板。"""
     if not hits or not context.strip():
         return {
             "answer": "抱歉，知识库中没有找到能回答该问题的内容，建议补充相关文档后重试。",
@@ -88,6 +86,21 @@ def generate_answer(question: str, context: str, hits: list[dict]) -> dict:
         {"index": i, "document_id": h["document_id"], "source": h.get("source", ""), "snippet": h["content"][:120]}
         for i, h in enumerate(hits, 1)
     ]
+
+    if model is not None:
+        try:
+            result = chat_completion(
+                model,
+                [
+                    {"role": "system", "content": "你是企业知识库助手，仅基于提供的知识库内容回答，引用来源。"},
+                    {"role": "user", "content": f"上下文：\n{context}\n\n问题：{question}"},
+                ],
+            )
+            answer = result["answer"] or "（模型未返回内容）"
+            return {"answer": answer, "refused": False, "citations": citations}
+        except Exception:  # noqa: BLE001
+            pass
+
     answer = (
         f"根据知识库内容，回答如下：\n\n{context}\n\n"
         f"（以上内容来自检索到的 {len(hits)} 个相关片段，请以引用来源为准。）"
