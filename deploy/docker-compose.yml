@@ -1,4 +1,19 @@
 services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: em_user
+      POSTGRES_PASSWORD: em_pass
+      POSTGRES_DB: enterprisemind
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U em_user -d enterprisemind"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
   backend:
     build:
       context: ..
@@ -6,8 +21,17 @@ services:
     environment:
       ENVIRONMENT: production
       RELEASE_FILE: /app/release/release.json
+      DATABASE_URL: postgresql+psycopg://em_user:em_pass@db:5432/enterprisemind
+      JWT_SECRET_KEY: em-prod-secret-change-me-2026-at-least-32-bytes
     volumes:
       - ../release:/app/release:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    command:
+      - sh
+      - -c
+      - alembic upgrade head && python -m app.db.seed && uvicorn app.main:app --host 0.0.0.0 --port 8000
     restart: unless-stopped
     expose:
       - "8000"
@@ -23,3 +47,6 @@ services:
     depends_on:
       - backend
     restart: unless-stopped
+
+volumes:
+  pgdata:

@@ -1,8 +1,10 @@
 from fastapi.testclient import TestClient
 
+from app.core.config import get_settings
 from app.main import app
 
 client = TestClient(app)
+settings = get_settings()
 
 
 def test_root() -> None:
@@ -21,7 +23,7 @@ def test_health() -> None:
     data = body["data"]
     assert data["status"] == "healthy"
     assert data["service"] == "EnterpriseMind AI"
-    assert data["version"] == "0.1.0"
+    assert data["version"] == settings.app_version
     assert "timestamp" in data
 
 
@@ -38,7 +40,7 @@ def test_latest_update_android() -> None:
     assert body["code"] == 0
     data = body["data"]
     assert data["platform"] == "android"
-    assert data["version"] == "0.1.0"
+    assert data["version"] == settings.app_version
     assert data["download_url"].startswith("http")
 
 

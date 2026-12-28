@@ -2,10 +2,15 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
-from fastapi import FastAPI, Query
+from fastapi import APIRouter, FastAPI, Query, Request
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.core.config import get_settings
+from app.routers import auth, organizations, roles, users
 
 settings = get_settings()
 
@@ -22,6 +27,23 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.exception_handler(StarletteHTTPException)
+async def http_exception_handler(request: Request, exc: StarletteHTTPException) -> JSONResponse:
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={"code": exc.status_code, "message": str(exc.detail), "data": None},
+        headers=getattr(exc, "headers", None),
+    )
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_exception_handler(request: Request, exc: RequestValidationError) -> JSONResponse:
+    return JSONResponse(
+        status_code=422,
+        content={"code": 422, "message": "请求参数校验失败", "data": jsonable_encoder(exc.errors())},
+    )
 
 
 def _health_payload() -> dict:
@@ -94,3 +116,11 @@ def latest_update(platform: str = Query(..., pattern="^(android|windows)$")) -> 
     if item is None:
         return {"code": 404, "message": "未发布可用版本", "data": None}
     return {"code": 0, "message": "ok", "data": item}
+
+
+api_router = APIRouter(prefix=settings.api_v1_prefix)
+api_router.include_router(auth.router)
+api_router.include_router(organizations.router)
+api_router.include_router(users.router)
+api_router.include_router(roles.router)
+app.include_router(api_router)

@@ -13,7 +13,7 @@ class Settings(BaseSettings):
     )
 
     app_name: str = "EnterpriseMind AI"
-    app_version: str = "0.3.0"
+    app_version: str = "0.4.0"
     environment: str = "development"
     api_v1_prefix: str = "/api/v1"
     cors_origins: list[str] = [
@@ -30,6 +30,11 @@ class Settings(BaseSettings):
         "null",
     ]
     release_file: str = ""
+    database_url: str = "postgresql+psycopg://em_user:em_pass@localhost:5432/enterprisemind"
+    jwt_secret_key: str = "change-me-in-production-use-at-least-32-bytes"
+    jwt_algorithm: str = "HS256"
+    access_token_expire_minutes: int = 30
+    refresh_token_expire_days: int = 14
 
 
 @lru_cache
