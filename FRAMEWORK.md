@@ -1,7 +1,7 @@
 # EnterpriseMind AI 项目框架
 
 > 企业级 RAG 知识库与智能问答平台 · UI 风格：Cohere（企业级 AI 控制台）
-> 文档版本：v0.7（加入版本迭代规则：单一版本源 version.json + 自动同步脚本）
+> 文档版本：v0.8（阶段 2 前端 UI 原型完成：设计规范、主布局、工作台、知识库、AI 问答）
 
 ## 1. 项目定位
 
@@ -226,6 +226,8 @@ EnterpriseMind AI/
 | P7 | Agent 扩展 | 10 | 工具调用、任务编排、业务系统连接器、执行记录（后续版本） |
 
 **进度 · 阶段 1 已完成**：环境检查 → Git 仓库初始化（首次提交）→ FastAPI 健康检查（/api/v1/health、/health）→ Web 前端（Vite + React + TS + Tailwind，5173 端口）→ 移动端（mobile/ + Capacitor Android 工程，5174 端口）→ 桌面端（desktop/ + Electron，5175 端口）→ 更新接口 /api/v1/updates/latest 与三端设置入口「检查更新」。
+
+**进度 · 阶段 2 已完成（v0.3.0）**：设计规范（DESIGN_SYSTEM.md + 三端 tokens）、登录表单状态（loading / 错误 / 校验）、主布局 AppShell（侧边栏 + 顶栏）、工作台仪表盘（KPI + 趋势图 + 最近文档 + 活动）、知识库页、AI 三栏问答页（知识库范围 / 对话区 / 来源引用；Web 完整版 + 桌面端复用 + 移动端适配版）。
 
 建议 P1 先打通「登录 → 注册 → 组织 → 用户 → 角色权限」这一条纵向链路，后续每个模块都复用同一套认证与权限底座。
 

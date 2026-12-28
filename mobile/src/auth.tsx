@@ -82,14 +82,27 @@ function LoginScreen({
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({})
+  const [loading, setLoading] = useState(false)
+  const [formError, setFormError] = useState('')
 
   function submit(e: FormEvent) {
     e.preventDefault()
+    if (loading) return
     const next: { email?: string; password?: string } = {}
     if (!EMAIL_RE.test(email.trim())) next.email = '请输入有效的企业邮箱'
     if (password.length < 6) next.password = '密码至少 6 位'
     setErrors(next)
-    if (Object.keys(next).length === 0) onAuthenticated()
+    setFormError('')
+    if (Object.keys(next).length > 0) return
+    setLoading(true)
+    window.setTimeout(() => {
+      setLoading(false)
+      if (password === '000000') {
+        setFormError('邮箱或密码不正确，请重试')
+        return
+      }
+      onAuthenticated()
+    }, 450)
   }
 
   return (
@@ -124,8 +137,14 @@ function LoginScreen({
         </button>
       </div>
 
-      <button type="submit" className={`${primaryBtnCls} mt-6`}>
-        登录
+      {formError ? (
+        <p className="mt-4 rounded-[11px] bg-[#fdecec] px-4 py-3 text-[14px] text-ap-error" role="alert">
+          {formError}
+        </p>
+      ) : null}
+
+      <button type="submit" disabled={loading} className={`${primaryBtnCls} mt-6`}>
+        {loading ? '登录中…' : '登录'}
       </button>
 
       <p className="mt-6 text-center text-[14px] text-ap-muted">
@@ -151,9 +170,11 @@ function RegisterScreen({
   const [confirm, setConfirm] = useState('')
   const [agree, setAgree] = useState(false)
   const [errors, setErrors] = useState<Record<string, string>>({})
+  const [loading, setLoading] = useState(false)
 
   function submit(e: FormEvent) {
     e.preventDefault()
+    if (loading) return
     const next: Record<string, string> = {}
     if (!name.trim()) next.name = '请输入姓名'
     if (!EMAIL_RE.test(email.trim())) next.email = '请输入有效的企业邮箱'
@@ -161,7 +182,12 @@ function RegisterScreen({
     if (!confirm || confirm !== password) next.confirm = '两次输入的密码不一致'
     if (!agree) next.agree = '请阅读并同意服务条款'
     setErrors(next)
-    if (Object.keys(next).length === 0) onAuthenticated()
+    if (Object.keys(next).length > 0) return
+    setLoading(true)
+    window.setTimeout(() => {
+      setLoading(false)
+      onAuthenticated()
+    }, 450)
   }
 
   return (
@@ -190,8 +216,8 @@ function RegisterScreen({
       </label>
       {errors.agree ? <p className="mt-1.5 text-[13px] leading-[1.3] text-ap-error">{errors.agree}</p> : null}
 
-      <button type="submit" className={`${primaryBtnCls} mt-6`}>
-        创建账户
+      <button type="submit" disabled={loading} className={`${primaryBtnCls} mt-6`}>
+        {loading ? '创建中…' : '创建账户'}
       </button>
 
       <p className="mt-6 text-center text-[14px] text-ap-muted">
@@ -208,15 +234,21 @@ function ForgotScreen({ go }: { go: (screen: AuthScreen) => void }) {
   const [email, setEmail] = useState('')
   const [error, setError] = useState('')
   const [sent, setSent] = useState(false)
+  const [loading, setLoading] = useState(false)
 
   function submit(e: FormEvent) {
     e.preventDefault()
+    if (loading) return
     if (!EMAIL_RE.test(email.trim())) {
       setError('请输入有效的企业邮箱')
       return
     }
     setError('')
-    setSent(true)
+    setLoading(true)
+    window.setTimeout(() => {
+      setLoading(false)
+      setSent(true)
+    }, 450)
   }
 
   if (sent) {
@@ -248,8 +280,8 @@ function ForgotScreen({ go }: { go: (screen: AuthScreen) => void }) {
         <Field label="企业邮箱" type="email" value={email} onChange={setEmail} placeholder="name@company.com" autoComplete="email" error={error} />
       </div>
 
-      <button type="submit" className={`${primaryBtnCls} mt-6`}>
-        发送重置链接
+      <button type="submit" disabled={loading} className={`${primaryBtnCls} mt-6`}>
+        {loading ? '发送中…' : '发送重置链接'}
       </button>
 
       <p className="mt-6 text-center text-[14px]">
@@ -266,14 +298,21 @@ function ResetScreen({ go }: { go: (screen: AuthScreen) => void }) {
   const [confirm, setConfirm] = useState('')
   const [errors, setErrors] = useState<{ password?: string; confirm?: string }>({})
   const [done, setDone] = useState(false)
+  const [loading, setLoading] = useState(false)
 
   function submit(e: FormEvent) {
     e.preventDefault()
+    if (loading) return
     const next: { password?: string; confirm?: string } = {}
     if (password.length < 8) next.password = '密码至少 8 位'
     if (!confirm || confirm !== password) next.confirm = '两次输入的密码不一致'
     setErrors(next)
-    if (Object.keys(next).length === 0) setDone(true)
+    if (Object.keys(next).length > 0) return
+    setLoading(true)
+    window.setTimeout(() => {
+      setLoading(false)
+      setDone(true)
+    }, 450)
   }
 
   if (done) {
@@ -299,8 +338,8 @@ function ResetScreen({ go }: { go: (screen: AuthScreen) => void }) {
         <Field label="确认新密码" type="password" value={confirm} onChange={setConfirm} placeholder="再次输入新密码" autoComplete="new-password" error={errors.confirm} />
       </div>
 
-      <button type="submit" className={`${primaryBtnCls} mt-6`}>
-        保存新密码
+      <button type="submit" disabled={loading} className={`${primaryBtnCls} mt-6`}>
+        {loading ? '保存中…' : '保存新密码'}
       </button>
 
       <p className="mt-6 text-center text-[14px]">

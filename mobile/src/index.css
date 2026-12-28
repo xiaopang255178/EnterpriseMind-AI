@@ -1,8 +1,11 @@
 @import "tailwindcss";
 
 @theme {
+  /* ── Cohere — 管理端品牌与表面 ── */
   --color-primary: #17171c;
   --color-ink: #212121;
+  --color-deep-green: #003c33;
+  --color-dark-navy: #071829;
   --color-soft-stone: #eeece7;
   --color-pale-green: #edfce9;
   --color-pale-blue: #f1f5ff;
@@ -10,14 +13,24 @@
   --color-muted: #93939f;
   --color-coral: #ff7759;
   --color-action-blue: #1863dc;
+  --color-canvas: #ffffff;
+  --color-canvas-soft: #faf9f6;
+  --color-success: #1a7f37;
+  --color-warning: #b26a00;
+  --color-danger: #c0392b;
 
+  /* ── 字体 ── */
   --font-display: "Space Grotesk", "Inter", "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif;
   --font-body: "Inter", "Segoe UI", "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
 
+  /* ── 圆角 ── */
+  --radius-chip: 8px;
+  --radius-panel: 16px;
   --radius-card: 22px;
+  --radius-pill: 9999px;
 
-  /* Apple style — auth screens */
+  /* ── Apple — 认证界面 ── */
   --color-ap-primary: #0066cc;
   --color-ap-focus: #0071e3;
   --color-ap-ink: #1d1d1f;
