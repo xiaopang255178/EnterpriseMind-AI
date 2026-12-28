@@ -5,10 +5,16 @@ from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
 import app.db.session as session_module
+from app.core.config import get_settings
 from app.db.base import Base
 from app.db.seed import seed_default
 from app.db.session import get_db
 from app.main import app
+
+
+@pytest.fixture()
+def local_storage(monkeypatch):
+    monkeypatch.setattr(get_settings(), "storage_backend", "local")
 
 
 @pytest.fixture()
