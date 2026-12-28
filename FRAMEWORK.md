@@ -1,7 +1,7 @@
 # EnterpriseMind AI 项目框架
 
 > 企业级 RAG 知识库与智能问答平台 · UI 风格：Cohere（企业级 AI 控制台）
-> 文档版本：v0.11（阶段 5 RAG 核心引擎完成：Embedding 向量化、pgvector 写入、权限过滤 Top-K 检索、上下文组装、回答生成、拒答与引用、会话与反馈）
+> 文档版本：v0.12（阶段 6 双模型接入完成：统一 LLM Provider、OpenAI 兼容与 Ollama、密钥脱敏、超时错误处理、模型选择、连通性测试、Embedding 配置）
 
 ## 1. 项目定位
 
@@ -336,6 +336,7 @@ OLLAMA_BASE_URL=http://ollama:11434
 | 0.3.0 | 阶段 2 | 前端 UI：设计规范、表单状态、主布局、工作台、知识库、AI 三栏问答 | 已上线 |
 | 0.4.0 | 阶段 3 | 数据库与后端基础：PostgreSQL+pgvector、Alembic、JWT 登录、基础 CRUD API | 已上线 |
 | 0.5.0 | 阶段 4 | 知识库与文档管理：知识库 CRUD、文档上传（存储抽象）、PDF/DOCX/TXT 解析清洗、切片、处理任务与失败重试 | 已上线 |
-| 0.6.0 | 阶段 5 | RAG 核心引擎：Embedding 向量化、pgvector 写入、组织/知识库权限过滤的 Top-K 检索、上下文组装、回答生成、拒答与来源引用、会话与反馈 | 已上线（本次） |
+| 0.6.0 | 阶段 5 | RAG 核心引擎：Embedding 向量化、pgvector 写入、组织/知识库权限过滤的 Top-K 检索、上下文组装、回答生成、拒答与来源引用、会话与反馈 | 已上线 |
+| 0.7.0 | 阶段 6 | 双模型接入：统一 LLM Provider、OpenAI 兼容在线 API 与 Ollama 本地模型、密钥脱敏、超时与错误处理、模型选择、连通性测试、Embedding 配置 | 已上线（本次） |
 
 > AI生成
