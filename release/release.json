@@ -1,16 +1,16 @@
 {
   "android": {
-    "version": "0.1.0",
-    "version_code": 1,
-    "download_url": "http://VPS_HOST:8080/downloads/EnterpriseMind-AI-Android-v0.1.0.apk",
-    "notes": "阶段 1：Apple 风格登录 / 注册 / 忘记密码 / 重置密码界面（Android WebView 版）",
+    "version": "0.2.0",
+    "version_code": 2,
+    "download_url": "http://VPS_HOST:8080/downloads/EnterpriseMind-AI-Android-v0.2.0.apk",
+    "notes": "v0.2.0：Apple 风格登录 / 注册 / 忘记密码 / 重置密码界面（Android WebView 版）",
     "published_at": "2026-12-28T00:00:00Z"
   },
   "windows": {
-    "version": "0.1.0",
-    "version_code": 1,
-    "download_url": "http://VPS_HOST:8080/downloads/EnterpriseMind-AI-Windows-v0.1.0.zip",
-    "notes": "阶段 1：Apple 风格登录 / 注册 / 忘记密码 / 重置密码界面（Windows 桌面便携版）",
+    "version": "0.2.0",
+    "version_code": 2,
+    "download_url": "http://VPS_HOST:8080/downloads/EnterpriseMind-AI-Windows-v0.2.0.zip",
+    "notes": "v0.2.0：Apple 风格登录 / 注册 / 忘记密码 / 重置密码界面（Windows 桌面便携版）",
     "published_at": "2026-12-28T00:00:00Z"
   }
 }

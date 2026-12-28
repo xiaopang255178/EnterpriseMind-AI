@@ -4,7 +4,8 @@ import { fetchLatestUpdate, type UpdateInfo } from './api'
 
 type TabId = 'home' | 'settings'
 
-const APP_VERSION = '0.1.0'
+const APP_VERSION = '0.2.0'
+const APP_VERSION_CODE = 2
 
 function HomeScreen() {
   return (
@@ -45,9 +46,12 @@ function SettingsScreen({ onLogout }: { onLogout: () => void }) {
     setMessage('')
     try {
       const info = await fetchLatestUpdate('android')
-      if (info) {
+      if (info && info.version_code > APP_VERSION_CODE) {
         setUpdate(info)
         setMessage(`发现新版本 v${info.version}`)
+      } else if (info) {
+        setUpdate(null)
+        setMessage(`当前已是最新版本 v${APP_VERSION}`)
       } else {
         setUpdate(null)
         setMessage('当前已是最新版本，或服务端尚未发布版本')

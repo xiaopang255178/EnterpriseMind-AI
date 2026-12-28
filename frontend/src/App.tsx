@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { AuthFlow } from './auth'
 
+const APP_VERSION = '0.2.0'
+
 type HealthData = {
   status: string
   service: string
@@ -50,8 +52,8 @@ function App() {
           <span className="text-[15px] font-medium tracking-tight">EnterpriseMind AI</span>
         </div>
         <div className="flex items-center gap-4">
-          <span className="hidden font-mono text-xs uppercase tracking-[0.28px] text-muted sm:inline">
-            Stage 1 · Project Initialization
+          <span className="hidden font-mono text-xs tracking-[0.28px] text-muted sm:inline">
+            v{APP_VERSION}
           </span>
           <button onClick={() => setAuthed(false)} className="text-sm text-ink/60 hover:text-ink">
             退出登录

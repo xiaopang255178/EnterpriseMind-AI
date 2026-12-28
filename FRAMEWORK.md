@@ -1,7 +1,7 @@
 # EnterpriseMind AI 项目框架
 
 > 企业级 RAG 知识库与智能问答平台 · UI 风格：Cohere（企业级 AI 控制台）
-> 文档版本：v0.6（阶段 1 登录界面：三端 Apple 风格认证流程）
+> 文档版本：v0.7（加入版本迭代规则：单一版本源 version.json + 自动同步脚本）
 
 ## 1. 项目定位
 
@@ -308,5 +308,19 @@ OLLAMA_BASE_URL=http://ollama:11434
   - Windows 便携版：http://VPS_HOST:8080/downloads/EnterpriseMind-AI-Windows-v0.1.0.zip（Electron 45.8.2，158,589,788 字节）
 - 重新部署：deploy/docker-compose.yml + deploy/Dockerfile.backend + deploy/nginx.conf 上传到 /opt/enterprisemind-ai 后执行 docker compose -f deploy/docker-compose.yml up -d --build
 - 客户端打包：移动端 / 桌面端构建时注入 VITE_API_BASE_URL=http://VPS_HOST:8080；APK 外壳源码在 deploy/android-webview/（aapt2 / javac / d8 / zipalign / apksigner，build-tools 34.0.0 + JDK 17）
+
+## 15. 版本迭代规则
+
+- 单一版本源：根目录 version.json（version + version_code）。
+- 每次改动代码的步骤，先用 `python scripts/bump_version.py patch|minor|major`（或 `--set x.y.z`；`--show` 查看）迭代版本号；脚本自动同步：
+  - backend/app/core/config.py 的 app_version
+  - frontend / desktop / mobile 的 package.json version
+  - 三端 App.tsx 的 APP_VERSION（移动端 / 桌面端另有 APP_VERSION_CODE）
+  - deploy/android-webview/AndroidManifest.xml 的 versionCode / versionName
+  - release/release.json 的 version / version_code / download_url 文件名
+- 递增规则：新功能 / 新界面 +minor；修复 +patch；大版本 +major；version_code 每次 +1。
+- 发布顺序：bump → 三端构建 → deploy/scripts/build_apk.py 与 build_windows.py（输出带新版本号的文件名）→ 上传 release / frontend dist / backend → VPS 重建 backend 容器 → 验证 /api/v1/health 与 /api/v1/updates/latest 返回新版本。
+- 客户端检查更新：比较远端 version_code 与本地 APP_VERSION_CODE，大于本地才提示「发现新版本」，否则提示「当前已是最新版本 vX」。
+- 当前规则应用记录：0.1.0（阶段 1 初始化）→ 0.2.0（Apple 风格认证界面）→ 0.3.0（Apple 认证界面接入真实 JWT）→ 0.4.0（RAG 主链路 v1）。
 
 > AI生成
