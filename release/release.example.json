@@ -3,14 +3,14 @@
     "version": "0.4.0",
     "version_code": 4,
     "download_url": "http://VPS_HOST:8080/downloads/EnterpriseMind-AI-Android-v0.4.0.apk",
-    "notes": "v0.4.0：阶段 3 数据库与后端基础（PostgreSQL+pgvector、Alembic、JWT 登录、基础 CRUD API）· Android WebView 版",
+    "notes": "发布清单模板：将 VPS_HOST 替换为你的服务器地址（真实 release.json 不入库）",
     "published_at": "2026-12-28T00:00:00Z"
   },
   "windows": {
     "version": "0.4.0",
     "version_code": 4,
     "download_url": "http://VPS_HOST:8080/downloads/EnterpriseMind-AI-Windows-v0.4.0.zip",
-    "notes": "v0.4.0：阶段 3 数据库与后端基础（PostgreSQL+pgvector、Alembic、JWT 登录、基础 CRUD API）· Windows 桌面便携版",
+    "notes": "发布清单模板：将 VPS_HOST 替换为你的服务器地址（真实 release.json 不入库）",
     "published_at": "2026-12-28T00:00:00Z"
   }
 }

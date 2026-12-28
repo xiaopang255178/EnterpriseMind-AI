@@ -36,77 +36,74 @@ EnterpriseMind AI 是面向企业组织的「知识库 + RAG 问答 + AI 模型�
 
 ```
 EnterpriseMind AI/
-├── FRAMEWORK.md                  # 本框架文档
-├── README.md                     # 启动说明
+├── FRAMEWORK.md                  # 项目框架文档（模块 / 数据表 / API / 里程碑 / 版本规则）
+├── DESIGN_SYSTEM.md              # 设计规范（颜色 / 字体 / 间距 / 圆角 / 组件）
+├── README.md                     # 项目说明（目录结构与 FRAMEWORK.md 保持一致）
+├── LICENSE
+├── version.json                  # 单一版本源（version + version_code）
+├── .gitignore
+├── scripts/
+│   └── bump_version.py           # 版本号迭代 + 全位置同步脚本
 ├── deploy/
-│   ├── docker-compose.yml        # nginx + backend + postgres + redis + minio（可选 ollama）
+│   ├── docker-compose.yml        # db（pgvector）+ backend + nginx
 │   ├── Dockerfile.backend
-│   ├── Dockerfile.frontend       # 前端构建 + Nginx 运行
-│   ├── nginx/
-│   │   └── nginx.conf            # 静态资源托管 + /api 反向代理
-│   └── .env.example
+│   ├── nginx.conf                # 静态资源托管 + /api 反向代理 + /downloads
+│   ├── scripts/
+│   │   ├── build_apk.py          # 构建 Android WebView APK
+│   │   └── build_windows.py      # 打包 Electron 便携版 zip
+│   └── android-webview/          # APK 外壳源码（MainActivity.java / 清单 / 图标脚本）
 ├── backend/
-│   ├── pyproject.toml            # 后端依赖（或 requirements.txt）
+│   ├── requirements.txt
+│   ├── requirements-dev.txt
+│   ├── pytest.ini
 │   ├── alembic.ini
 │   ├── alembic/
 │   │   ├── env.py
-│   │   └── versions/             # 迁移脚本
+│   │   └── versions/0001_initial.py  # 初始迁移（6 张基础表 + pgvector 扩展）
 │   ├── app/
-│   │   ├── main.py               # FastAPI 入口：挂路由、CORS、异常处理
+│   │   ├── main.py               # FastAPI 入口：路由 / CORS / 统一异常响应
 │   │   ├── core/
-│   │   │   ├── config.py         # Pydantic Settings（读取 .env）
-│   │   │   ├── security.py       # 密码哈希、JWT 签发与校验
-│   │   │   ├── deps.py           # get_current_user / require_permission
-│   │   │   └── permissions.py    # 权限码与内置角色定义
+│   │   │   ├── config.py         # Pydantic Settings（.env / 环境变量）
+│   │   │   ├── security.py       # bcrypt 密码哈希、JWT 签发与校验
+│   │   │   ├── deps.py           # get_current_user / 角色权限查询
+│   │   │   └── responses.py      # 统一响应 {code, message, data}
 │   │   ├── db/
-│   │   │   ├── session.py        # engine / Session
-│   │   │   └── base.py           # Declarative Base
-│   │   ├── models/               # SQLAlchemy 模型（对应 17 张表）
-│   │   ├── schemas/              # Pydantic 请求 / 响应模型
-│   │   ├── routers/              # 按模块拆分的 API 路由
-│   │   ├── services/             # 业务与 AI 服务
-│   │   │   ├── storage.py        # MinIO 封装
-│   │   │   ├── parser.py         # PyMuPDF / python-docx / TXT
-│   │   │   ├── chunker.py        # 文本清洗与切片
-│   │   │   ├── embedding.py      # Embedding 调用与版本
-│   │   │   ├── retriever.py      # pgvector 相似度检索 + 权限过滤
-│   │   │   ├── llm.py            # 在线 API / Ollama 统一调用
-│   │   │   ├── prompt.py         # Prompt 模板与上下文组装
-│   │   │   └── audit.py          # 审计日志
-│   │   └── workers/              # 可选：文档处理任务执行器（按需）
-│   └── tests/
-│       ├── unit/
-│       └── integration/          # API 集成测试（权限隔离 / RAG）
-└── frontend/
-    ├── package.json
-    ├── vite.config.ts
-    ├── tsconfig.json
-    ├── tailwind.config.ts
-    ├── components.json           # shadcn/ui 配置
-    ├── index.html
-    ├── src/
-    │   ├── main.tsx
-    │   ├── App.tsx
-    │   ├── router.tsx            # React Router 路由
-    │   ├── index.css             # Tailwind + Cohere token 变量
-    │   ├── components/
-    │   │   ├── ui/               # shadcn/ui 基础组件
-    │   │   └── layout/           # AppShell / Sidebar / Topbar
-    │   ├── pages/                # 10 组前端页面（见第 6 节）
-    │   ├── lib/                  # api.ts / auth.ts / utils.ts
-    │   ├── hooks/
-    │   ├── stores/               # 全局状态
-    │   └── types/
-    └── tests/                    # 前端组件测试
+│   │   │   ├── base.py           # Declarative Base
+│   │   │   ├── session.py        # engine / SessionLocal / get_db
+│   │   │   └── seed.py           # 幂等种子：权限 / 组织 / 内置角色 / 管理员
+│   │   ├── models/__init__.py    # 基础数据表模型
+│   │   ├── schemas/              # Pydantic 请求 / 响应模型（auth / org / user / role）
+│   │   ├── routers/              # auth / organizations / users / roles
+│   │   └── services/             # 业务与 AI 服务（后续阶段）
+│   └── tests/                    # pytest：健康检查 / 认证 / 用户 / 角色 / 组织
+├── frontend/                     # Web 管理端（React + TS + Vite + Tailwind）
+│   ├── package.json
+│   ├── vite.config.ts
+│   ├── tsconfig.json
+│   ├── index.html
+│   └── src/
+│       ├── main.tsx · App.tsx · auth.tsx · index.css
+│       ├── components/layout/AppShell.tsx
+│       └── pages/                # DashboardPage / KnowledgePage / ChatPage / PlaceholderPage
+├── desktop/                      # PC 桌面端（React + TS + Vite + Electron）
+│   ├── electron/main.cjs         # Electron 主进程
+│   ├── package.json · vite.config.ts · tsconfig.json · index.html
+│   └── src/
+│       ├── main.tsx · App.tsx · auth.tsx · api.ts · index.css
+│       ├── components/layout/AppShell.tsx
+│       └── pages/                # DashboardPage / KnowledgePage / ChatPage / SettingsPage / PlaceholderPage
 ├── mobile/                       # 安卓端（React + TS + Vite + Capacitor）
 │   ├── capacitor.config.ts
-│   ├── src/                      # 手机适配界面（首页 / 设置含检查更新）
-│   └── android/                  # Capacitor 生成的 Android 原生工程
-├── desktop/                      # PC 端（React + TS + Vite + Electron）
-│   ├── electron/main.cjs         # Electron 主进程
-│   └── src/                      # 桌面宽屏界面（工作台 / 设置含检查更新）
+│   ├── android/                  # Capacitor 生成的 Android 原生工程
+│   ├── package.json · vite.config.ts · tsconfig.json · index.html
+│   └── src/
+│       ├── main.tsx · App.tsx · auth.tsx · api.ts · index.css
+│       └── pages/                # Dashboard / Knowledge / Chat / Settings（手机适配版）
 └── release/
-    └── release.json              # 版本发布清单（下载地址 / 版本号 / 更新说明）
+    ├── EnterpriseMind-AI-Android-v*.apk   # Android 安装包（按版本命名，不入库）
+    ├── EnterpriseMind-AI-Windows-v*.zip  # Windows 便携版（本地构建产物，不入库）
+    ├── release.example.json              # 发布清单模板（占位地址，不含真实地址）
+    └── release.json                      # 本地 / 服务器使用，不入库（见 .gitignore）
 ```
 
 ## 4. 数据库表设计目录（17 张表）
@@ -302,15 +299,16 @@ OLLAMA_BASE_URL=http://ollama:11434
 
 ## 14. 线上部署与发布（阶段 1）
 
+> 敏感信息已脱敏：VPS 地址、下载链接等统一以 `VPS_HOST` 占位，真实地址仅保存在本地配置 / 服务器端，不入库。
+
 - VPS：VPS_HOST（Ubuntu 24.04，Docker 29 + Compose v5），项目目录 /opt/enterprisemind-ai
-- 对外地址：http://VPS_HOST:8080（Nginx 8080 → 容器 80；不占用 StudyFlow-AI 的 80 端口）
-- 容器：deploy-backend-1（FastAPI，容器内 8000）· deploy-nginx-1（nginx:alpine，8080:80）
+- 对外地址：http://VPS_HOST:8080（Nginx 8080 → 容器 80；不影响同机其他服务）
+- 容器：deploy-db-1（pgvector/pgvector:pg16）· deploy-backend-1（FastAPI，容器内 8000）· deploy-nginx-1（nginx:alpine，8080:80）
 - 健康检查：GET http://VPS_HOST:8080/api/v1/health
 - 更新接口：GET http://VPS_HOST:8080/api/v1/updates/latest?platform=android|windows
-- 下载地址：
-  - Android APK：http://VPS_HOST:8080/downloads/EnterpriseMind-AI-Android-v0.1.0.apk（WebView 版，111,631 字节）
-  - Windows 便携版：http://VPS_HOST:8080/downloads/EnterpriseMind-AI-Windows-v0.1.0.zip（Electron 45.8.2，158,589,788 字节）
+- 下载地址（按版本命名）：http://VPS_HOST:8080/downloads/EnterpriseMind-AI-Android-v{VERSION}.apk · http://VPS_HOST:8080/downloads/EnterpriseMind-AI-Windows-v{VERSION}.zip
 - 重新部署：deploy/docker-compose.yml + deploy/Dockerfile.backend + deploy/nginx.conf 上传到 /opt/enterprisemind-ai 后执行 docker compose -f deploy/docker-compose.yml up -d --build
+- 容器启动时自动执行 alembic upgrade head + seed（幂等）
 - 客户端打包：移动端 / 桌面端构建时注入 VITE_API_BASE_URL=http://VPS_HOST:8080；APK 外壳源码在 deploy/android-webview/（aapt2 / javac / d8 / zipalign / apksigner，build-tools 34.0.0 + JDK 17）
 
 ## 15. 版本迭代规则

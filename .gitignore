@@ -31,3 +31,5 @@ storage/
 Thumbs.db
 # Release binaries (large)
 release/*.zip
+release/*.apk
+release/release.json
