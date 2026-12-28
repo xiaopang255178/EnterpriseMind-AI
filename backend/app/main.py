@@ -62,7 +62,10 @@ def health() -> dict:
     return _health_payload()
 
 
-RELEASE_FILE = Path(__file__).resolve().parents[2] / "release" / "release.json"
+_RELEASE_SETTING = settings.release_file or str(
+    Path(__file__).resolve().parents[2] / "release" / "release.json"
+)
+RELEASE_FILE = Path(_RELEASE_SETTING)
 
 
 def _load_release(platform: str) -> dict | None:

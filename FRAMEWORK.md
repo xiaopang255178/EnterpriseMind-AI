@@ -1,7 +1,7 @@
 # EnterpriseMind AI 项目框架
 
 > 企业级 RAG 知识库与智能问答平台 · UI 风格：Cohere（企业级 AI 控制台）
-> 文档版本：v0.4（阶段 1 完成：后端、Web、移动端、桌面端初始化）
+> 文档版本：v0.5（阶段 1 完成并部署到 VPS，含 Android APK / Windows 便携版发布）
 
 ## 1. 项目定位
 
@@ -293,5 +293,18 @@ OLLAMA_BASE_URL=http://ollama:11434
 | 文档任务队列 | 先 FastAPI 后台任务，P2 接 Redis 队列 | 具体用 Celery / ARQ / RQ 到 P2 再定 |
 | 登录态存储 | localStorage 存 access token，refresh token 经 httpOnly cookie 或 localStorage | P1 前确认 |
 | 注册策略 | 开放注册默认进入默认组织并赋予 member 角色 | 或仅凭邀请码注册 |
+
+## 14. 线上部署与发布（阶段 1）
+
+- VPS：VPS_HOST（Ubuntu 24.04，Docker 29 + Compose v5），项目目录 /opt/enterprisemind-ai
+- 对外地址：http://VPS_HOST:8080（Nginx 8080 → 容器 80；不占用 StudyFlow-AI 的 80 端口）
+- 容器：deploy-backend-1（FastAPI，容器内 8000）· deploy-nginx-1（nginx:alpine，8080:80）
+- 健康检查：GET http://VPS_HOST:8080/api/v1/health
+- 更新接口：GET http://VPS_HOST:8080/api/v1/updates/latest?platform=android|windows
+- 下载地址：
+  - Android APK：http://VPS_HOST:8080/downloads/EnterpriseMind-AI-Android-v0.1.0.apk（WebView 版，111,631 字节）
+  - Windows 便携版：http://VPS_HOST:8080/downloads/EnterpriseMind-AI-Windows-v0.1.0.zip（Electron 45.8.2，158,589,788 字节）
+- 重新部署：deploy/docker-compose.yml + deploy/Dockerfile.backend + deploy/nginx.conf 上传到 /opt/enterprisemind-ai 后执行 docker compose -f deploy/docker-compose.yml up -d --build
+- 客户端打包：移动端 / 桌面端构建时注入 VITE_API_BASE_URL=http://VPS_HOST:8080；APK 外壳源码在 deploy/android-webview/（aapt2 / javac / d8 / zipalign / apksigner，build-tools 34.0.0 + JDK 17）
 
 > AI生成

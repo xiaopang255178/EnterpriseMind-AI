@@ -29,3 +29,5 @@ storage/
 .idea/
 .DS_Store
 Thumbs.db
+# Release binaries (large)
+release/*.zip
