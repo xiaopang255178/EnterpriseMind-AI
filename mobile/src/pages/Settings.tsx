@@ -39,40 +39,40 @@ export function Settings({
 
   return (
     <div>
-      <h1 className="text-[24px] font-medium tracking-tight">设置</h1>
+      <h1 className="text-[20px] font-semibold">设置</h1>
 
-      <div className="mt-5 rounded-card bg-soft-stone">
-        <div className="flex items-center justify-between px-4 py-4">
-          <span className="text-[13px] text-ink/70">当前版本</span>
-          <span className="font-mono text-[11px] text-muted">v{version}</span>
+      <div className="mt-4 rounded-card border border-rule bg-card">
+        <div className="flex items-center justify-between px-4 py-3.5">
+          <span className="text-[13px] text-ink-2">当前版本</span>
+          <span className="font-mono text-[11px] tabular-nums text-ink-3">v{version}</span>
         </div>
-        <div className="border-t border-hairline px-4 py-4">
+        <div className="border-t border-rule px-4 py-4">
           <button
             onClick={handleCheck}
             disabled={loading}
-            className="rounded-pill bg-primary px-5 py-2.5 text-[13px] font-medium text-white disabled:opacity-50"
+            className="h-9 rounded-control bg-ink px-4 text-[13px] font-medium text-paper transition-colors hover:bg-ink/90 disabled:opacity-50"
           >
             {loading ? '检查中…' : '检查更新'}
           </button>
-          {message ? <p className="mt-3 text-[12px] text-ink/70">{message}</p> : null}
+          {message ? <p className="mt-3 text-[12px] text-ink-2">{message}</p> : null}
           {update ? (
             <div className="mt-2">
               <a
                 href={update.download_url}
                 target="_blank"
                 rel="noreferrer"
-                className="text-[13px] text-action-blue underline underline-offset-4"
+                className="text-[13px] text-seal underline underline-offset-4"
               >
                 下载新版本 v{update.version}
               </a>
-              {update.notes ? <p className="mt-1 text-[11px] text-muted">{update.notes}</p> : null}
+              {update.notes ? <p className="mt-1 text-[11px] text-ink-3">{update.notes}</p> : null}
             </div>
           ) : null}
         </div>
       </div>
 
-      <div className="mt-4 rounded-card bg-soft-stone">
-        <button onClick={onLogout} className="w-full px-4 py-4 text-left text-[13px] text-[#d70015]">
+      <div className="mt-4 rounded-card border border-rule bg-card">
+        <button onClick={onLogout} className="h-12 w-full px-4 text-left text-[13px] text-bad transition-colors hover:bg-raised/60">
           退出登录
         </button>
       </div>

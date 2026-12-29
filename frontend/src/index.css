@@ -1,36 +1,33 @@
 @import "tailwindcss";
 
 @theme {
-  /* ── Cohere — 管理端品牌与表面 ── */
-  --color-primary: #17171c;
-  --color-ink: #212121;
-  --color-deep-green: #003c33;
-  --color-dark-navy: #071829;
-  --color-soft-stone: #eeece7;
-  --color-pale-green: #edfce9;
-  --color-pale-blue: #f1f5ff;
-  --color-hairline: #d9d9dd;
-  --color-muted: #93939f;
-  --color-coral: #ff7759;
-  --color-action-blue: #1863dc;
-  --color-canvas: #ffffff;
-  --color-canvas-soft: #faf9f6;
-  --color-success: #1a7f37;
-  --color-warning: #b26a00;
-  --color-danger: #c0392b;
+  /* ── 纸本档案：暖纸色阶 + 墨 + 朱砂印记 ── */
+  --color-paper: #f6f1e6;       /* 页面底色 */
+  --color-paper-soft: #efe8d8;  /* 侧栏 / 次级表面 */
+  --color-card: #fffdf7;        /* 卡片 */
+  --color-raised: #e9e0cd;      /* 选中行 / 输入 / 悬停 */
+  --color-rule: #ded5c0;        /* 细线 */
+  --color-rule-strong: #c4b9a2; /* 强调细线 */
+  --color-ink: #1e1a14;         /* 主文字 */
+  --color-ink-2: #55503f;       /* 次文字 */
+  --color-ink-3: #7c7360;       /* 弱文字 / 图标 */
+  --color-seal: #a63a28;        /* 朱砂：全屏唯一的强调色 */
+  --color-seal-soft: #f0dcd4;
+  --color-good: #2f6b4f;
+  --color-warn: #8a5a12;
+  --color-bad: #a63a28;
 
-  /* ── 字体 ── */
-  --font-display: "Space Grotesk", "Inter", "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif;
-  --font-body: "Inter", "Segoe UI", "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
+  /* ── 字体：中文优先 ── */
+  --font-sans: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", "Source Han Sans SC", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, Consolas, monospace;
 
-  /* ── 圆角 ── */
-  --radius-chip: 8px;
+  /* ── 圆角：按尺寸嵌套 ── */
+  --radius-chip: 4px;
+  --radius-control: 8px;
+  --radius-card: 12px;
   --radius-panel: 16px;
-  --radius-card: 22px;
-  --radius-pill: 9999px;
 
-  /* ── Apple — 认证界面 ── */
+  /* ── Apple —— 认证界面（保留既有品牌） ── */
   --color-ap-primary: #0066cc;
   --color-ap-focus: #0071e3;
   --color-ap-ink: #1d1d1f;
@@ -42,13 +39,26 @@
   --color-ap-tile: #272729;
   --color-ap-tile-2: #2a2a2c;
   --color-ap-error: #d70015;
-  --font-ap: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif;
+  --font-ap: "Noto Sans SC", -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Microsoft YaHei", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  color-scheme: light;
 }
 
 body {
   margin: 0;
-  background: #ffffff;
-  color: #212121;
-  font-family: var(--font-body);
+  background: #f6f1e6;
+  color: #1e1a14;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.6;
+  letter-spacing: 0;
   -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
 }

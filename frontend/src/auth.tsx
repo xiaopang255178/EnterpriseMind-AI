@@ -7,7 +7,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const inputCls =
   'h-12 w-full rounded-[11px] border border-ap-chip bg-white px-4 text-[17px] text-ap-ink placeholder:text-ap-muted outline-none transition-colors focus:border-ap-focus focus:shadow-[0_0_0_4px_rgba(0,113,227,0.15)]'
 const primaryBtnCls =
-  'h-12 w-full rounded-full bg-ap-primary text-[17px] text-white transition-transform duration-150 active:scale-95 disabled:opacity-40'
+  'h-12 w-full rounded-full bg-ap-primary text-[17px] text-white transition-transform duration-150 active:scale-[0.98] disabled:opacity-40'
 const linkBtnCls = 'text-[14px] text-ap-primary hover:underline'
 
 function Field({
@@ -79,14 +79,14 @@ function AppleNav({ screen, onNavigate }: { screen: AuthScreen; onNavigate: (scr
 function DarkTile() {
   return (
     <section className="hidden bg-ap-tile px-16 py-20 lg:flex lg:flex-col lg:justify-center">
-      <p className="text-[12px] uppercase tracking-[0.12em] text-white/40">Enterprise RAG Platform</p>
-      <h1 className="mt-6 max-w-[560px] text-[56px] font-semibold leading-[1.07] tracking-[-0.28px] text-white">
+      <p className="text-[13px] text-white/55">企业知识库 · RAG 问答</p>
+      <h1 className="mt-6 max-w-[560px] text-[56px] font-semibold leading-[1.15] tracking-[-0.02em] text-white">
         企业级知识库与智能问答平台
       </h1>
-      <p className="mt-5 max-w-[470px] text-[24px] font-light leading-[1.5] text-[#cccccc]">
+      <p className="mt-5 max-w-[470px] text-[22px] font-normal leading-[1.55] text-[#d2d2d7]">
         知识库、文档解析、RAG 问答、模型管理与审计治理，一体化交付。
       </p>
-      <ul className="mt-10 space-y-3 text-[17px] leading-[1.47] text-white/70">
+      <ul className="mt-10 space-y-3 text-[15px] leading-[1.7] text-white/70">
         <li>多租户组织隔离与 RBAC 权限</li>
         <li>文档解析切片与 pgvector 向量检索</li>
         <li>在线 API 与 Ollama 本地模型统一管理</li>
@@ -155,7 +155,7 @@ function LoginScreen({
 
   return (
     <form onSubmit={submit} noValidate>
-      <h2 className="text-[40px] font-semibold leading-[1.1] tracking-[-0.02em]">登录</h2>
+      <h2 className="text-[40px] font-semibold leading-[1.2] tracking-[-0.02em]">登录</h2>
       <p className="mt-2 text-[17px] leading-[1.47] text-ap-muted">使用企业邮箱登录 EnterpriseMind AI。</p>
 
       <div className="mt-8 space-y-4">
@@ -244,7 +244,7 @@ function RegisterScreen({
 
   return (
     <form onSubmit={submit} noValidate>
-      <h2 className="text-[40px] font-semibold leading-[1.1] tracking-[-0.02em]">注册</h2>
+      <h2 className="text-[40px] font-semibold leading-[1.2] tracking-[-0.02em]">注册</h2>
       <p className="mt-2 text-[17px] leading-[1.47] text-ap-muted">创建你的 EnterpriseMind AI 工作区账户。</p>
 
       <div className="mt-8 space-y-4">
@@ -325,7 +325,7 @@ function ForgotScreen({ go }: { go: (screen: AuthScreen) => void }) {
 
   return (
     <form onSubmit={submit} noValidate>
-      <h2 className="text-[40px] font-semibold leading-[1.1] tracking-[-0.02em]">重设密码</h2>
+      <h2 className="text-[40px] font-semibold leading-[1.2] tracking-[-0.02em]">重设密码</h2>
       <p className="mt-2 text-[17px] leading-[1.47] text-ap-muted">输入你的企业邮箱，我们将发送重置密码链接。</p>
 
       <div className="mt-8">
@@ -382,7 +382,7 @@ function ResetScreen({ go }: { go: (screen: AuthScreen) => void }) {
 
   return (
     <form onSubmit={submit} noValidate>
-      <h2 className="text-[40px] font-semibold leading-[1.1] tracking-[-0.02em]">设置新密码</h2>
+      <h2 className="text-[40px] font-semibold leading-[1.2] tracking-[-0.02em]">设置新密码</h2>
       <p className="mt-2 text-[17px] leading-[1.47] text-ap-muted">请设置一个至少 8 位的新密码。</p>
 
       <div className="mt-8 space-y-4">

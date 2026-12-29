@@ -30,35 +30,38 @@ export function SettingsPage({ version, versionCode }: { version: string; versio
   }
 
   return (
-    <div className="max-w-2xl rounded-card border border-hairline bg-white p-8">
-      <h3 className="text-[15px] font-medium">版本与更新</h3>
-      <p className="mt-1 text-[12px] text-muted">PC 桌面端 · 检查并下载最新版本</p>
+    <div className="max-w-2xl rounded-card border border-rule bg-card p-6">
+      <div className="flex items-baseline gap-2">
+        <span className="font-mono text-[11px] tabular-nums text-ink-3">01</span>
+        <h3 className="text-[15px] font-semibold">版本与更新</h3>
+      </div>
+      <p className="mt-1 text-[12px] text-ink-3">PC 桌面端 · 检查并下载最新版本</p>
 
-      <div className="mt-6 flex items-center justify-between rounded-panel bg-soft-stone px-5 py-4">
-        <span className="text-[13px] text-ink/70">当前版本</span>
-        <span className="font-mono text-[12px] text-muted">v{version}</span>
+      <div className="mt-5 flex items-center justify-between rounded-control border border-rule bg-paper px-4 py-3">
+        <span className="text-[13px] text-ink-2">当前版本</span>
+        <span className="font-mono text-[12px] tabular-nums text-ink-3">v{version}</span>
       </div>
 
       <button
         onClick={handleCheck}
         disabled={loading}
-        className="mt-5 rounded-pill bg-primary px-5 py-2.5 text-[13px] font-medium text-white disabled:opacity-50"
+        className="mt-4 h-9 rounded-control bg-ink px-4 text-[13px] font-medium text-paper transition-colors hover:bg-ink/90 disabled:opacity-50"
       >
         {loading ? '检查中…' : '检查更新'}
       </button>
 
-      {message ? <p className="mt-4 text-[13px] text-ink/70">{message}</p> : null}
+      {message ? <p className="mt-4 text-[13px] text-ink-2">{message}</p> : null}
       {update ? (
         <div className="mt-2">
           <a
             href={update.download_url}
             target="_blank"
             rel="noreferrer"
-            className="text-[13px] text-action-blue underline underline-offset-4"
+            className="text-[13px] text-seal underline underline-offset-4"
           >
             下载新版本 v{update.version}
           </a>
-          {update.notes ? <p className="mt-1 text-[11px] text-muted">{update.notes}</p> : null}
+          {update.notes ? <p className="mt-1 text-[11px] text-ink-3">{update.notes}</p> : null}
         </div>
       ) : null}
     </div>

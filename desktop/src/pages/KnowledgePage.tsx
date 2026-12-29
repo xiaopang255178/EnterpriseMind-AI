@@ -73,12 +73,14 @@ export function KnowledgePage() {
   return (
     <div className="space-y-5">
       <section className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-5">
           {CHIPS.map((chip, i) => (
             <button
               key={chip}
-              className={`rounded-pill px-4 py-2 text-[13px] transition-colors ${
-                i === 0 ? 'bg-primary text-white' : 'border border-hairline bg-white text-ink/70 hover:bg-soft-stone'
+              className={`border-b-2 pb-1.5 text-[13px] transition-colors ${
+                i === 0
+                  ? 'border-ink font-medium text-ink'
+                  : 'border-transparent text-ink-3 hover:text-ink'
               }`}
             >
               {chip}
@@ -87,39 +89,37 @@ export function KnowledgePage() {
         </div>
         <div className="flex items-center gap-2">
           <input
-            placeholder="搜索知识库…"
-            className="h-9 w-52 rounded-pill border border-hairline bg-white px-4 text-[13px] outline-none placeholder:text-muted focus:border-ink/40"
+            placeholder="搜索知识库"
+            className="h-9 w-56 rounded-control border border-rule bg-card px-3 text-[13px] text-ink outline-none placeholder:text-ink-3 focus:border-ink-2"
           />
-          <button className="rounded-pill bg-primary px-5 py-2.5 text-[13px] font-medium text-white">新建知识库</button>
+          <button className="h-9 rounded-control bg-ink px-4 text-[13px] font-medium text-paper transition-colors hover:bg-ink/90">
+            新建知识库
+          </button>
         </div>
       </section>
 
-      <p className="text-[12px] text-muted">共 6 个知识库 · 320 篇文档</p>
+      <p className="text-[12px] tabular-nums text-ink-3">共 6 个知识库 · 320 篇文档</p>
 
       <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {KBS.map((kb) => (
+        {KBS.map((kb, i) => (
           <article
             key={kb.name}
-            className="flex flex-col rounded-card border border-hairline bg-white p-6 transition-colors hover:border-muted/60"
+            className="flex flex-col rounded-card border border-rule bg-card p-5 transition-colors hover:border-rule-strong"
           >
-            <div className="flex items-center justify-between">
-              <span className="rounded-chip bg-soft-stone px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-ink/60">
-                {kb.category}
+            <div className="flex items-center justify-between text-[12px] text-ink-3">
+              <span>{kb.category}</span>
+              <span className="font-mono text-[11px] tabular-nums">
+                {kb.archived ? '已归档' : String(i + 1).padStart(2, '0')}
               </span>
-              {kb.archived ? (
-                <span className="rounded-chip bg-soft-stone px-2.5 py-1 text-[11px] text-muted">已归档</span>
-              ) : null}
             </div>
-            <h3 className="mt-4 text-[20px] font-medium tracking-tight">{kb.name}</h3>
-            <p className="mt-2 line-clamp-2 text-[13px] leading-relaxed text-ink/60">{kb.description}</p>
-            <div className="mt-4 flex flex-wrap gap-1.5">
+            <h3 className="mt-3 text-[17px] font-semibold">{kb.name}</h3>
+            <p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-ink-2">{kb.description}</p>
+            <div className="mt-3 flex flex-wrap gap-x-3 text-[12px] text-ink-3">
               {kb.tags.map((tag) => (
-                <span key={tag} className="rounded-chip bg-pale-green px-2 py-0.5 text-[11px] text-ink/70">
-                  {tag}
-                </span>
+                <span key={tag}>#{tag}</span>
               ))}
             </div>
-            <div className="mt-6 flex items-center justify-between border-t border-hairline pt-4 text-[12px] text-muted">
+            <div className="mt-5 flex items-center justify-between border-t border-rule pt-3 text-[12px] tabular-nums text-ink-3">
               <span>
                 {kb.docs} 篇文档 · {kb.members} 位成员
               </span>

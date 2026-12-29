@@ -7,7 +7,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const inputCls =
   'h-12 w-full rounded-[11px] border border-ap-chip bg-white px-4 text-[17px] text-ap-ink placeholder:text-ap-muted outline-none transition-colors focus:border-ap-focus focus:shadow-[0_0_0_4px_rgba(0,113,227,0.15)]'
 const primaryBtnCls =
-  'h-12 w-full rounded-full bg-ap-primary text-[17px] text-white transition-transform duration-150 active:scale-95 disabled:opacity-40'
+  'h-12 w-full rounded-full bg-ap-primary text-[17px] text-white transition-transform duration-150 active:scale-[0.98] disabled:opacity-40'
 const linkBtnCls = 'text-[14px] text-ap-primary hover:underline'
 
 function Field({
@@ -107,7 +107,7 @@ function LoginScreen({
 
   return (
     <form onSubmit={submit} noValidate>
-      <h2 className="text-center text-[34px] font-semibold leading-[1.2] tracking-[-0.374px]">登录</h2>
+      <h2 className="text-center text-[34px] font-semibold leading-[1.2] tracking-[-0.01em]">登录</h2>
       <p className="mt-2 text-center text-[17px] leading-[1.47] text-ap-muted">使用企业邮箱登录 EnterpriseMind AI</p>
 
       <div className="mt-8 space-y-4">
@@ -192,7 +192,7 @@ function RegisterScreen({
 
   return (
     <form onSubmit={submit} noValidate>
-      <h2 className="text-center text-[34px] font-semibold leading-[1.2] tracking-[-0.374px]">注册</h2>
+      <h2 className="text-center text-[34px] font-semibold leading-[1.2] tracking-[-0.01em]">注册</h2>
       <p className="mt-2 text-center text-[17px] leading-[1.47] text-ap-muted">创建你的 EnterpriseMind AI 工作区账户</p>
 
       <div className="mt-8 space-y-4">
@@ -273,7 +273,7 @@ function ForgotScreen({ go }: { go: (screen: AuthScreen) => void }) {
 
   return (
     <form onSubmit={submit} noValidate>
-      <h2 className="text-center text-[34px] font-semibold leading-[1.2] tracking-[-0.374px]">重设密码</h2>
+      <h2 className="text-center text-[34px] font-semibold leading-[1.2] tracking-[-0.01em]">重设密码</h2>
       <p className="mt-2 text-center text-[17px] leading-[1.47] text-ap-muted">输入你的企业邮箱，我们将发送重置密码链接</p>
 
       <div className="mt-8">
@@ -330,7 +330,7 @@ function ResetScreen({ go }: { go: (screen: AuthScreen) => void }) {
 
   return (
     <form onSubmit={submit} noValidate>
-      <h2 className="text-center text-[34px] font-semibold leading-[1.2] tracking-[-0.374px]">设置新密码</h2>
+      <h2 className="text-center text-[34px] font-semibold leading-[1.2] tracking-[-0.01em]">设置新密码</h2>
       <p className="mt-2 text-center text-[17px] leading-[1.47] text-ap-muted">请设置一个至少 8 位的新密码</p>
 
       <div className="mt-8 space-y-4">

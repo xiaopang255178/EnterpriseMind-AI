@@ -8,33 +8,33 @@ const KBS = [
 export function Knowledge() {
   return (
     <div>
-      <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-muted">Knowledge Bases</p>
-      <div className="mt-1 flex items-baseline justify-between">
-        <h1 className="text-[24px] font-medium tracking-tight">知识库</h1>
-        <span className="text-[12px] text-muted">共 6 个</span>
+      <div className="flex items-baseline justify-between">
+        <h1 className="text-[20px] font-semibold">知识库</h1>
+        <span className="text-[12px] tabular-nums text-ink-3">共 6 个</span>
       </div>
 
       <input
-        placeholder="搜索知识库…"
-        className="mt-4 h-11 w-full rounded-pill border border-hairline bg-white px-4 text-[14px] outline-none placeholder:text-muted"
+        placeholder="搜索知识库"
+        className="mt-4 h-10 w-full rounded-control border border-rule bg-card px-3 text-[14px] text-ink outline-none placeholder:text-ink-3 focus:border-ink-2"
       />
 
-      <div className="mt-4 space-y-3">
-        {KBS.map((kb) => (
-          <article key={kb.name} className="rounded-card border border-hairline bg-white p-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-[16px] font-medium">{kb.name}</h2>
-              <span className="rounded-chip bg-soft-stone px-2 py-0.5 text-[10px] text-ink/60">{kb.category}</span>
+      <div className="mt-4 space-y-2.5">
+        {KBS.map((kb, i) => (
+          <article key={kb.name} className="rounded-card border border-rule bg-card p-4">
+            <div className="flex items-center justify-between text-[12px] text-ink-3">
+              <span>{kb.category}</span>
+              <span className="font-mono text-[11px] tabular-nums">{String(i + 1).padStart(2, '0')}</span>
             </div>
-            <p className="mt-1.5 text-[12px] leading-relaxed text-ink/60">{kb.desc}</p>
-            <p className="mt-3 font-mono text-[10px] text-muted">
+            <h2 className="mt-2 text-[15px] font-semibold">{kb.name}</h2>
+            <p className="mt-1 text-[12px] leading-relaxed text-ink-2">{kb.desc}</p>
+            <p className="mt-3 border-t border-rule pt-2.5 font-mono text-[11px] tabular-nums text-ink-3">
               {kb.docs} 篇文档 · {kb.updated}更新
             </p>
           </article>
         ))}
       </div>
 
-      <button className="mt-4 w-full rounded-pill bg-primary px-4 py-3 text-[13px] font-medium text-white">
+      <button className="mt-4 h-10 w-full rounded-control bg-ink text-[13px] font-medium text-paper transition-colors hover:bg-ink/90">
         新建知识库
       </button>
     </div>

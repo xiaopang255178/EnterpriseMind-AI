@@ -11,21 +11,29 @@ export type NavKey =
   | 'analytics'
   | 'settings'
 
-type NavItem = { key: NavKey; label: string; group: string }
+type NavItem = { key: NavKey; label: string }
 
-const NAV_ITEMS: NavItem[] = [
-  { key: 'dashboard', label: '工作台', group: '工作区' },
-  { key: 'knowledge', label: '知识库', group: '工作区' },
-  { key: 'documents', label: '文档', group: '工作区' },
-  { key: 'chat', label: 'AI 问答', group: '工作区' },
-  { key: 'models', label: '模型管理', group: '管理' },
-  { key: 'users', label: '用户与权限', group: '管理' },
-  { key: 'audit', label: '审计日志', group: '管理' },
-  { key: 'analytics', label: '数据分析', group: '管理' },
-  { key: 'settings', label: '系统设置', group: '管理' },
+const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
+  {
+    label: '工作区',
+    items: [
+      { key: 'dashboard', label: '工作台' },
+      { key: 'knowledge', label: '知识库' },
+      { key: 'documents', label: '文档' },
+      { key: 'chat', label: 'AI 问答' },
+    ],
+  },
+  {
+    label: '管理',
+    items: [
+      { key: 'models', label: '模型管理' },
+      { key: 'users', label: '用户与权限' },
+      { key: 'audit', label: '审计日志' },
+      { key: 'analytics', label: '数据分析' },
+      { key: 'settings', label: '系统设置' },
+    ],
+  },
 ]
-
-const GROUPS = ['工作区', '管理']
 
 function NavIcon({ name }: { name: NavKey }) {
   const common = {
@@ -34,7 +42,7 @@ function NavIcon({ name }: { name: NavKey }) {
     viewBox: '0 0 24 24',
     fill: 'none',
     stroke: 'currentColor',
-    strokeWidth: 1.8,
+    strokeWidth: 1.5,
     strokeLinecap: 'round' as const,
     strokeLinejoin: 'round' as const,
     'aria-hidden': true,
@@ -115,6 +123,24 @@ function NavIcon({ name }: { name: NavKey }) {
   }
 }
 
+function BrandMark() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+      <rect x="2" y="1.5" width="12" height="13" rx="2" />
+      <path d="M5 5.5h6M5 8.5h6M5 11.5h3.5" />
+    </svg>
+  )
+}
+
+function SearchIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+      <circle cx="11" cy="11" r="7" />
+      <path d="M20 20l-3.5-3.5" />
+    </svg>
+  )
+}
+
 export function AppShell({
   current,
   onNavigate,
@@ -133,50 +159,53 @@ export function AppShell({
   children: ReactNode
 }) {
   return (
-    <div className="flex min-h-screen bg-canvas-soft text-ink">
-      <aside className="sticky top-0 flex h-screen w-[232px] shrink-0 flex-col border-r border-hairline bg-white px-4 py-5">
-        <div className="flex items-center gap-2 px-2">
-          <span className="inline-block h-2.5 w-2.5 rounded-full bg-coral" />
-          <span className="text-[15px] font-medium tracking-tight">EnterpriseMind AI</span>
+    <div className="flex min-h-screen bg-paper text-ink">
+      <aside className="sticky top-0 flex h-screen w-[240px] shrink-0 flex-col border-r border-rule bg-paper-soft px-3 py-4">
+        <div className="flex items-center gap-2 px-2 text-ink">
+          <BrandMark />
+          <span className="text-[15px] font-semibold tracking-[-0.01em]">EnterpriseMind AI</span>
         </div>
 
-        <nav className="mt-7 flex-1 space-y-5 overflow-y-auto">
-          {GROUPS.map((group) => (
-            <div key={group}>
-              <p className="px-3 font-mono text-[10px] uppercase tracking-[0.2em] text-muted">{group}</p>
-              <div className="mt-2 space-y-0.5">
-                {NAV_ITEMS.filter((item) => item.group === group).map((item) => (
-                  <button
-                    key={item.key}
-                    onClick={() => onNavigate(item.key)}
-                    className={`flex w-full items-center gap-2.5 rounded-chip px-3 py-2 text-left text-[13px] transition-colors ${
-                      current === item.key
-                        ? 'bg-primary font-medium text-white'
-                        : 'text-ink/70 hover:bg-soft-stone'
-                    }`}
-                  >
-                    <NavIcon name={item.key} />
-                    {item.label}
-                  </button>
-                ))}
+        <nav className="mt-6 flex-1 overflow-y-auto">
+          {NAV_GROUPS.map((group, gi) => (
+            <div key={group.label} className={gi === 0 ? '' : 'mt-6'}>
+              <p className="px-2 text-[12px] text-ink-3">{group.label}</p>
+              <div className="mt-1 space-y-0.5">
+                {group.items.map((item) => {
+                  const active = current === item.key
+                  return (
+                    <button
+                      key={item.key}
+                      onClick={() => onNavigate(item.key)}
+                      className={`flex h-9 w-full items-center gap-2.5 rounded-control px-2.5 text-left text-[13.5px] transition-colors ${
+                        active ? 'bg-raised font-medium text-ink' : 'text-ink-2 hover:bg-raised/60'
+                      }`}
+                    >
+                      <span className={active ? 'text-ink' : 'text-ink-3'}>
+                        <NavIcon name={item.key} />
+                      </span>
+                      {item.label}
+                    </button>
+                  )
+                })}
               </div>
             </div>
           ))}
         </nav>
 
-        <div className="mt-4 border-t border-hairline pt-4">
+        <div className="mt-4 border-t border-rule pt-3">
           <div className="flex items-center gap-2.5 px-2">
-            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary text-[12px] font-medium text-white">
+            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-ink text-[12px] font-medium text-paper">
               管
             </span>
             <div className="min-w-0">
               <p className="truncate text-[13px] font-medium">管理员</p>
-              <p className="truncate text-[11px] text-muted">admin@enterprisemind.ai</p>
+              <p className="truncate text-[11px] text-ink-3">admin@enterprisemind.ai</p>
             </div>
           </div>
           <button
             onClick={onLogout}
-            className="mt-3 w-full rounded-chip px-3 py-2 text-left text-[13px] text-ink/60 transition-colors hover:bg-soft-stone"
+            className="mt-2 h-8 w-full rounded-control px-2 text-left text-[13px] text-ink-3 transition-colors hover:bg-raised hover:text-ink"
           >
             退出登录
           </button>
@@ -184,25 +213,24 @@ export function AppShell({
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-10 flex h-16 items-center justify-between gap-6 border-b border-hairline bg-white/90 px-8 backdrop-blur">
+        <header className="sticky top-0 z-10 flex h-16 items-center justify-between gap-6 border-b border-rule bg-paper px-8">
           <div className="min-w-0">
-            <h1 className="truncate text-[20px] font-medium tracking-tight">{title}</h1>
-            {description ? <p className="truncate text-[12px] text-muted">{description}</p> : null}
+            <h1 className="truncate text-[18px] font-semibold">{title}</h1>
+            {description ? <p className="truncate text-[12px] text-ink-3">{description}</p> : null}
           </div>
-          <div className="flex shrink-0 items-center gap-3">
-            <div className="hidden h-9 items-center gap-2 rounded-pill border border-hairline bg-white px-4 text-[13px] text-muted lg:flex">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                <circle cx="11" cy="11" r="7" />
-                <path d="M20 20l-3.5-3.5" strokeLinecap="round" />
-              </svg>
-              搜索知识库、文档…
+          <div className="flex shrink-0 items-center gap-4">
+            <div className="hidden h-9 w-64 items-center gap-2 rounded-control border border-rule bg-card px-3 text-[13px] text-ink-3 lg:flex">
+              <SearchIcon />
+              搜索知识库与文档
             </div>
-            <span className="rounded-pill bg-soft-stone px-3 py-1.5 font-mono text-[11px] text-muted">v{version}</span>
-            <span className="grid h-8 w-8 place-items-center rounded-full bg-soft-stone text-[12px] font-medium">管</span>
+            <span className="font-mono text-[12px] tabular-nums text-ink-3">v{version}</span>
+            <span className="grid h-8 w-8 place-items-center rounded-full bg-raised text-[12px] font-medium text-ink-2">
+              管
+            </span>
           </div>
         </header>
 
-        <main className="flex-1 px-8 py-7">{children}</main>
+        <main className="flex-1 px-8 py-6">{children}</main>
       </div>
     </div>
   )
