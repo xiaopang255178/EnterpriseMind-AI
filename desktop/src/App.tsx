@@ -1,14 +1,18 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { getTokens, logout, me, onUnauthorized, setTokens, type AuthUser } from './api'
 import { AuthFlow } from './auth'
 import { AppShell, type NavKey } from './components/layout/AppShell'
+import { AnalyticsPage } from './pages/AnalyticsPage'
+import { AuditPage } from './pages/AuditPage'
 import { ChatPage } from './pages/ChatPage'
 import { DashboardPage } from './pages/DashboardPage'
+import { DocumentsPage } from './pages/DocumentsPage'
 import { KnowledgePage } from './pages/KnowledgePage'
-import { PlaceholderPage } from './pages/PlaceholderPage'
+import { ModelsPage } from './pages/ModelsPage'
 import { SettingsPage } from './pages/SettingsPage'
+import { UsersPage } from './pages/UsersPage'
 
-const APP_VERSION = '1.1.0'
-const APP_VERSION_CODE = 11
+const APP_VERSION = '1.2.0'
 
 const PAGE_META: Record<NavKey, { title: string; description: string }> = {
   dashboard: { title: '工作台', description: '概览与最近动态' },
@@ -23,11 +27,47 @@ const PAGE_META: Record<NavKey, { title: string; description: string }> = {
 }
 
 export default function App() {
-  const [authed, setAuthed] = useState(false)
+  const [user, setUser] = useState<AuthUser | null>(null)
+  const [booting, setBooting] = useState(true)
   const [page, setPage] = useState<NavKey>('dashboard')
 
-  if (!authed) {
-    return <AuthFlow onAuthenticated={() => setAuthed(true)} />
+  useEffect(() => {
+    onUnauthorized(() => {
+      setUser(null)
+      setPage('dashboard')
+    })
+    if (!getTokens()) {
+      setBooting(false)
+      return
+    }
+    me()
+      .then((u) => setUser(u))
+      .catch(() => setTokens(null))
+      .finally(() => setBooting(false))
+  }, [])
+
+  async function handleAuthed(u: AuthUser) {
+    setUser(u)
+    setPage('dashboard')
+    try {
+      setUser(await me())
+    } catch {
+      /* 保留登录返回的基本信息 */
+    }
+  }
+
+  async function handleLogout() {
+    await logout()
+    setUser(null)
+    setPage('dashboard')
+  }
+
+  if (booting) {
+    return <div className="grid min-h-screen place-items-center bg-paper text-[13px] text-ink-3">正在恢复登录…</div>
+  }
+
+  if (!user) {
+    return <AuthFlow onAuthenticated={handleAuthed} />
   }
 
   const meta = PAGE_META[page]
@@ -39,14 +79,19 @@ export default function App() {
       title={meta.title}
       description={meta.description}
       version={APP_VERSION}
-      onLogout={() => setAuthed(false)}
+      user={user}
+      onLogout={handleLogout}
     >
-      {page === 'dashboard' ? <DashboardPage /> : null}
+      {page === 'dashboard' ? <DashboardPage onNavigate={setPage} /> : null}
       {page === 'knowledge' ? <KnowledgePage /> : null}
+      {page === 'documents' ? <DocumentsPage /> : null}
       {page === 'chat' ? <ChatPage /> : null}
-      {page === 'settings' ? <SettingsPage version={APP_VERSION} versionCode={APP_VERSION_CODE} /> : null}
-      {page === 'documents' || page === 'models' || page === 'users' || page === 'audit' || page === 'analytics' ? (
-        <PlaceholderPage title={meta.title} description={meta.description} />
+      {page === 'models' ? <ModelsPage /> : null}
+      {page === 'users' ? <UsersPage /> : null}
+      {page === 'audit' ? <AuditPage /> : null}
+      {page === 'analytics' ? <AnalyticsPage /> : null}
+      {page === 'settings' ? (
+        <SettingsPage user={user} version={APP_VERSION} onLogout={handleLogout} platform="windows" />
       ) : null}
     </AppShell>
   )

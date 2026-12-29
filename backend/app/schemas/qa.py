@@ -20,6 +20,8 @@ class AskResponse(BaseModel):
     answer: str
     refused: bool
     citations: list[Citation] = []
+    conversation_id: int
+    message_id: int
 
 
 class ConversationOut(BaseModel):

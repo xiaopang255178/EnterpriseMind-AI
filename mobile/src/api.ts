@@ -1,5 +1,374 @@
-export type Platform = 'android' | 'windows'
+export type ApiEnvelope<T> = { code: number; message: string; data: T }
 
+export class ApiError extends Error {
+  status: number
+  constructor(status: number, message: string) {
+    super(message)
+    this.status = status
+  }
+}
+
+const API_BASE = ((import.meta.env.VITE_API_BASE_URL as string | undefined) ?? '').replace(/\/$/, '')
+const TOKEN_KEY = 'em.token'
+
+export type TokenPair = { access_token: string; refresh_token: string; token_type: string; expires_in: number }
+
+export type AuthUser = {
+  id: number
+  org_id: number
+  email: string
+  display_name: string
+  username?: string
+  status?: string
+  roles: string[]
+  permissions?: string[]
+}
+
+type Tokens = { access_token: string; refresh_token: string }
+
+export function getTokens(): Tokens | null {
+  try {
+    return JSON.parse(localStorage.getItem(TOKEN_KEY) || 'null')
+  } catch {
+    return null
+  }
+}
+
+export function setTokens(t: Tokens | null) {
+  if (t) localStorage.setItem(TOKEN_KEY, JSON.stringify(t))
+  else localStorage.removeItem(TOKEN_KEY)
+}
+
+let unauthorizedHandler: (() => void) | null = null
+export function onUnauthorized(fn: () => void) {
+  unauthorizedHandler = fn
+}
+
+async function refreshTokens(refresh: string): Promise<boolean> {
+  try {
+    const res = await fetch(`${API_BASE}/api/v1/auth/refresh`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refresh_token: refresh }),
+    })
+    if (!res.ok) return false
+    const body = await res.json()
+    if (body.code !== 0 || !body.data) return false
+    setTokens(body.data)
+    return true
+  } catch {
+    return false
+  }
+}
+
+async function request<T>(path: string, init: RequestInit = {}, opts: { auth?: boolean; retry?: boolean } = {}): Promise<T> {
+  const auth = opts.auth !== false
+  const headers = new Headers(init.headers)
+  if (auth) {
+    const t = getTokens()
+    if (t?.access_token) headers.set('Authorization', `Bearer ${t.access_token}`)
+  }
+  if (init.body && !(init.body instanceof FormData)) headers.set('Content-Type', 'application/json')
+
+  let res: Response
+  try {
+    res = await fetch(`${API_BASE}/api/v1${path}`, { ...init, headers })
+  } catch {
+    throw new ApiError(0, '无法连接服务器，请检查网络或服务器地址')
+  }
+
+  if (res.status === 401 && auth && opts.retry !== false) {
+    const t = getTokens()
+    if (t?.refresh_token && (await refreshTokens(t.refresh_token))) {
+      return request<T>(path, init, { ...opts, retry: false })
+    }
+    setTokens(null)
+    unauthorizedHandler?.()
+    throw new ApiError(401, '登录已过期，请重新登录')
+  }
+
+  let body: ApiEnvelope<T> | null = null
+  try {
+    body = await res.json()
+  } catch {
+    body = null
+  }
+  if (!res.ok || !body || body.code !== 0) {
+    throw new ApiError(res.status, body?.message || `请求失败（${res.status}）`)
+  }
+  return body.data
+}
+
+const json = (data: unknown) => JSON.stringify(data)
+
+/* ── 认证 ── */
+export async function login(email: string, password: string): Promise<AuthUser> {
+  const data = await request<{ token: TokenPair; user: AuthUser }>(
+    '/auth/login',
+    { method: 'POST', body: json({ email, password }) },
+    { auth: false },
+  )
+  setTokens(data.token)
+  return data.user
+}
+
+export async function register(payload: { name: string; email: string; password: string; org_name?: string }): Promise<AuthUser> {
+  const data = await request<{ token: TokenPair; user: AuthUser }>(
+    '/auth/register',
+    { method: 'POST', body: json(payload) },
+    { auth: false },
+  )
+  setTokens(data.token)
+  return data.user
+}
+
+export function me(): Promise<AuthUser> {
+  return request<AuthUser>('/auth/me')
+}
+
+export async function logout(): Promise<void> {
+  try {
+    await request('/auth/logout', { method: 'POST' })
+  } catch {
+    /* 忽略登出错误 */
+  }
+  setTokens(null)
+}
+
+/* ── 知识库 ── */
+export type Kb = {
+  id: number
+  org_id: number
+  name: string
+  description: string
+  category: string
+  tags: string[]
+  status: string
+  created_by: number | null
+  created_at: string
+  updated_at: string
+  document_count: number
+  member_count: number
+}
+
+export type KbInput = { name: string; description?: string; category?: string; tags?: string[]; status?: string }
+
+export const listKbs = () => request<Kb[]>('/knowledge-bases')
+export const createKb = (body: KbInput) => request<Kb>('/knowledge-bases', { method: 'POST', body: json(body) })
+export const updateKb = (id: number, body: Partial<KbInput>) =>
+  request<Kb>(`/knowledge-bases/${id}`, { method: 'PATCH', body: json(body) })
+export const deleteKb = (id: number) => request<null>(`/knowledge-bases/${id}`, { method: 'DELETE' })
+export const archiveKb = (id: number) => request<Kb>(`/knowledge-bases/${id}/archive`, { method: 'POST' })
+
+/* ── 文档 ── */
+export type DocumentItem = {
+  id: number
+  org_id: number
+  kb_id: number
+  filename: string
+  file_type: string
+  file_size: number
+  file_hash: string
+  version: number
+  status: string
+  error_message: string
+  uploaded_by: number | null
+  created_at: string
+  updated_at: string
+}
+
+export type DocumentPage = { items: DocumentItem[]; total: number; page: number; page_size: number }
+export type Chunk = { id: number; document_id: number; chunk_index: number; content: string; token_count: number }
+export type ProcessingTask = {
+  id: number
+  document_id: number
+  task_type: string
+  status: string
+  progress: number
+  error_message: string
+  attempts: number
+  started_at: string | null
+  finished_at: string | null
+  created_at: string
+}
+
+export function listDocuments(params: { kb_id?: number; page?: number; page_size?: number } = {}): Promise<DocumentPage> {
+  const q = new URLSearchParams()
+  if (params.kb_id) q.set('kb_id', String(params.kb_id))
+  q.set('page', String(params.page ?? 1))
+  q.set('page_size', String(params.page_size ?? 20))
+  return request<DocumentPage>(`/documents?${q.toString()}`)
+}
+
+export function uploadDocument(kbId: number, file: File): Promise<DocumentItem> {
+  const fd = new FormData()
+  fd.append('file', file)
+  return request<DocumentItem>(`/documents/upload/${kbId}`, { method: 'POST', body: fd })
+}
+
+export const retryDocument = (id: number) => request<DocumentItem>(`/documents/${id}/retry`, { method: 'POST' })
+export const deleteDocument = (id: number) => request<null>(`/documents/${id}`, { method: 'DELETE' })
+export const listChunks = (id: number) => request<Chunk[]>(`/documents/${id}/chunks`)
+export const listTasks = (id: number) => request<ProcessingTask[]>(`/documents/${id}/tasks`)
+
+/* ── 问答 ── */
+export type Citation = { index: number; document_id: number; source: string; snippet: string }
+export type AskResult = { answer: string; refused: boolean; citations: Citation[]; conversation_id: number; message_id: number }
+export type Conversation = { id: number; kb_id: number | null; title: string; created_at: string; updated_at: string }
+export type ChatMessage = { id: number; role: string; content: string; citations: Citation[]; created_at: string }
+
+export const ask = (body: { question: string; kb_id?: number | null; conversation_id?: number | null }) =>
+  request<AskResult>('/qa/ask', { method: 'POST', body: json(body) })
+export const listConversations = () => request<Conversation[]>('/qa/conversations')
+export const listMessages = (conversationId: number) => request<ChatMessage[]>(`/qa/conversations/${conversationId}/messages`)
+export const sendFeedback = (messageId: number, rating: 'up' | 'down', comment = '') =>
+  request<{ rating: string }>(`/qa/messages/${messageId}/feedback`, { method: 'POST', body: json({ rating, comment }) })
+export const deleteConversation = (id: number) => request<null>(`/qa/conversations/${id}`, { method: 'DELETE' })
+
+/* ── 模型配置 ── */
+export type ModelConfig = {
+  id: number
+  org_id: number
+  name: string
+  provider_type: string
+  base_url: string
+  has_api_key: boolean
+  model_name: string
+  timeout_seconds: number
+  is_default: boolean
+  enabled: boolean
+  created_at: string
+}
+
+export type ModelConfigInput = {
+  name: string
+  provider_type: string
+  base_url?: string
+  api_key?: string
+  model_name: string
+  timeout_seconds?: number
+  is_default?: boolean
+  enabled?: boolean
+}
+
+export type EmbeddingConfig = {
+  id: number
+  org_id: number
+  name: string
+  provider_type: string
+  base_url: string
+  has_api_key: boolean
+  model_name: string
+  dimension: number
+  is_active: boolean
+  created_at: string
+}
+
+export type EmbeddingConfigInput = {
+  name: string
+  provider_type: string
+  base_url?: string
+  api_key?: string
+  model_name: string
+  dimension?: number
+  is_active?: boolean
+}
+
+export type TestResult = { ok: boolean; latency_ms: number; message: string }
+
+export const listModels = () => request<ModelConfig[]>('/models/configs')
+export const createModel = (body: ModelConfigInput) => request<ModelConfig>('/models/configs', { method: 'POST', body: json(body) })
+export const updateModel = (id: number, body: Partial<ModelConfigInput>) =>
+  request<ModelConfig>(`/models/configs/${id}`, { method: 'PATCH', body: json(body) })
+export const deleteModel = (id: number) => request<null>(`/models/configs/${id}`, { method: 'DELETE' })
+export const testModel = (id: number) => request<TestResult>(`/models/configs/${id}/test`, { method: 'POST' })
+
+export const listEmbeddings = () => request<EmbeddingConfig[]>('/models/embedding-configs')
+export const createEmbedding = (body: EmbeddingConfigInput) =>
+  request<EmbeddingConfig>('/models/embedding-configs', { method: 'POST', body: json(body) })
+export const updateEmbedding = (id: number, body: Partial<EmbeddingConfigInput>) =>
+  request<EmbeddingConfig>(`/models/embedding-configs/${id}`, { method: 'PATCH', body: json(body) })
+export const deleteEmbedding = (id: number) => request<null>(`/models/embedding-configs/${id}`, { method: 'DELETE' })
+
+/* ── 用户 / 角色 / 权限 ── */
+export type OrgUser = {
+  id: number
+  org_id: number
+  username: string
+  email: string
+  display_name: string
+  status: string
+  last_login_at: string | null
+  created_at: string
+  roles: string[]
+}
+
+export type Permission = { id: number; code: string; name: string; module: string; description: string }
+export type Role = {
+  id: number
+  org_id: number
+  code: string
+  name: string
+  description: string
+  is_system: boolean
+  created_at: string
+  permissions: string[]
+}
+
+export const listUsers = () => request<OrgUser[]>('/users')
+export const createUser = (body: { email: string; password: string; display_name?: string; role_code?: string }) =>
+  request<OrgUser>('/users', { method: 'POST', body: json(body) })
+export const updateUser = (id: number, body: { display_name?: string; password?: string; status?: string; role_code?: string }) =>
+  request<OrgUser>(`/users/${id}`, { method: 'PATCH', body: json(body) })
+export const deleteUser = (id: number) => request<null>(`/users/${id}`, { method: 'DELETE' })
+
+export const listRoles = () => request<Role[]>('/roles')
+export const createRole = (body: { code: string; name: string; description?: string; permission_codes?: string[] }) =>
+  request<Role>('/roles', { method: 'POST', body: json(body) })
+export const updateRole = (id: number, body: { name?: string; description?: string; permission_codes?: string[] }) =>
+  request<Role>(`/roles/${id}`, { method: 'PATCH', body: json(body) })
+export const deleteRole = (id: number) => request<null>(`/roles/${id}`, { method: 'DELETE' })
+export const listPermissions = () => request<Permission[]>('/permissions')
+
+/* ── 审计 / 统计 ── */
+export type AuditLog = {
+  id: number
+  module: string
+  action: string
+  target_type: string
+  target_id: string
+  detail: Record<string, unknown>
+  ip_address: string
+  created_at: string
+}
+export type AuditLogPage = { items: AuditLog[]; total: number; page: number; page_size: number }
+export type AnalyticsOverview = {
+  knowledge_bases: number
+  documents_total: number
+  documents_ready: number
+  documents_failed: number
+  document_success_rate: number
+  qa_count: number
+  feedback_up: number
+  feedback_down: number
+  model_configs: number
+  active_users: number
+}
+export type AnalyticsTrend = { labels: string[]; qa: number[]; documents: number[] }
+
+export function listAuditLogs(params: { module?: string; page?: number; page_size?: number } = {}): Promise<AuditLogPage> {
+  const q = new URLSearchParams()
+  if (params.module) q.set('module', params.module)
+  q.set('page', String(params.page ?? 1))
+  q.set('page_size', String(params.page_size ?? 20))
+  return request<AuditLogPage>(`/audit/logs?${q.toString()}`)
+}
+
+export const analyticsOverview = () => request<AnalyticsOverview>('/analytics/overview')
+export const analyticsTrend = (days = 7) => request<AnalyticsTrend>(`/analytics/trend?days=${days}`)
+
+/* ── 系统 ── */
+export type HealthInfo = { status: string; service: string; version: string; environment: string; timestamp: string }
 export type UpdateInfo = {
   platform: string
   version: string
@@ -9,19 +378,12 @@ export type UpdateInfo = {
   published_at: string | null
 }
 
-type ApiResponse<T> = {
-  code: number
-  message: string
-  data: T | null
-}
+export const health = () => request<HealthInfo>('/health', {}, { auth: false })
 
-const API_BASE =
-  (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, '') ?? ''
-
-export async function fetchLatestUpdate(platform: Platform): Promise<UpdateInfo | null> {
-  const res = await fetch(`${API_BASE}/api/v1/updates/latest?platform=${platform}`)
-  if (!res.ok) throw new Error(`HTTP ${res.status}`)
-  const body = (await res.json()) as ApiResponse<UpdateInfo>
-  if (body.code !== 0 || !body.data) return null
-  return body.data
+export async function fetchLatestUpdate(platform: 'android' | 'windows'): Promise<UpdateInfo | null> {
+  try {
+    return await request<UpdateInfo>(`/updates/latest?platform=${platform}`, {}, { auth: false })
+  } catch {
+    return null
+  }
 }

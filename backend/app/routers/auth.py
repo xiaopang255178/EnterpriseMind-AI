@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+from uuid import uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
@@ -7,10 +8,11 @@ from sqlalchemy.orm import Session
 from app.core.config import get_settings
 from app.core.deps import get_current_user, get_user_permission_codes, get_user_role_codes
 from app.core.responses import ok
-from app.core.security import create_access_token, create_refresh_token, decode_token, verify_password
+from app.core.security import create_access_token, create_refresh_token, decode_token, hash_password, verify_password
+from app.db.seed import ensure_org_roles
 from app.db.session import get_db
-from app.models import User
-from app.schemas.auth import LoginRequest, RefreshRequest, TokenPair
+from app.models import Organization, User, UserRole
+from app.schemas.auth import LoginRequest, RefreshRequest, RegisterRequest, TokenPair
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -42,6 +44,49 @@ def login(body: LoginRequest, db: Session = Depends(get_db)) -> dict:
                 "email": user.email,
                 "display_name": user.display_name,
                 "roles": get_user_role_codes(db, user.id),
+            },
+        }
+    )
+
+
+@router.post("/register", status_code=status.HTTP_201_CREATED)
+def register(body: RegisterRequest, db: Session = Depends(get_db)) -> dict:
+    email = body.email.strip().lower()
+    if db.scalar(select(User).where(User.email == email)) is not None:
+        raise HTTPException(status_code=409, detail="邮箱已被注册")
+    org = Organization(
+        name=(body.org_name or f"{body.name.strip()} 的组织").strip(),
+        slug=f"org-{uuid4().hex[:10]}",
+        status="active",
+    )
+    db.add(org)
+    db.flush()
+    roles = ensure_org_roles(db, org.id)
+    username = email.split("@")[0][:64]
+    if db.scalar(select(User).where(User.username == username)) is not None:
+        username = f"{username}-{uuid4().hex[:4]}"
+    user = User(
+        org_id=org.id,
+        username=username,
+        email=email,
+        password_hash=hash_password(body.password),
+        display_name=body.name.strip(),
+        status="active",
+    )
+    db.add(user)
+    db.flush()
+    db.add(UserRole(user_id=user.id, role_id=roles["owner"].id))
+    db.commit()
+    db.refresh(user)
+    return ok(
+        {
+            "token": _token_pair(user.id),
+            "user": {
+                "id": user.id,
+                "org_id": user.org_id,
+                "email": user.email,
+                "display_name": user.display_name,
+                "roles": ["owner"],
             },
         }
     )

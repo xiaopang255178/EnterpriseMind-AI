@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { getTokens, logout, me, onUnauthorized, setTokens, type AuthUser } from './api'
 import { AuthFlow } from './auth'
 import { Chat } from './pages/Chat'
 import { Dashboard } from './pages/Dashboard'
@@ -7,8 +8,7 @@ import { Settings } from './pages/Settings'
 
 type TabId = 'dashboard' | 'knowledge' | 'chat' | 'settings'
 
-const APP_VERSION = '1.1.0'
-const APP_VERSION_CODE = 11
+const APP_VERSION = '1.2.0'
 
 const TABS: { id: TabId; label: string }[] = [
   { id: 'dashboard', label: '工作台' },
@@ -67,11 +67,47 @@ function TabIcon({ id }: { id: TabId }) {
 }
 
 export default function App() {
-  const [authed, setAuthed] = useState(false)
+  const [user, setUser] = useState<AuthUser | null>(null)
+  const [booting, setBooting] = useState(true)
   const [tab, setTab] = useState<TabId>('dashboard')
 
-  if (!authed) {
-    return <AuthFlow onAuthenticated={() => setAuthed(true)} />
+  useEffect(() => {
+    onUnauthorized(() => {
+      setUser(null)
+      setTab('dashboard')
+    })
+    if (!getTokens()) {
+      setBooting(false)
+      return
+    }
+    me()
+      .then((u) => setUser(u))
+      .catch(() => setTokens(null))
+      .finally(() => setBooting(false))
+  }, [])
+
+  async function handleAuthed(u: AuthUser) {
+    setUser(u)
+    setTab('dashboard')
+    try {
+      setUser(await me())
+    } catch {
+      /* 保留登录返回的基本信息 */
+    }
+  }
+
+  async function handleLogout() {
+    await logout()
+    setUser(null)
+    setTab('dashboard')
+  }
+
+  if (booting) {
+    return <div className="grid min-h-screen place-items-center bg-paper text-[13px] text-ink-3">正在恢复登录…</div>
+  }
+
+  if (!user) {
+    return <AuthFlow onAuthenticated={handleAuthed} />
   }
 
   return (
@@ -88,12 +124,12 @@ export default function App() {
       </header>
 
       <main className="flex-1 px-5 pb-24 pt-2">
-        {tab === 'dashboard' ? <Dashboard onOpenChat={() => setTab('chat')} /> : null}
+        {tab === 'dashboard' ? (
+          <Dashboard onOpenChat={() => setTab('chat')} onOpenKnowledge={() => setTab('knowledge')} />
+        ) : null}
         {tab === 'knowledge' ? <Knowledge /> : null}
         {tab === 'chat' ? <Chat /> : null}
-        {tab === 'settings' ? (
-          <Settings version={APP_VERSION} versionCode={APP_VERSION_CODE} onLogout={() => setAuthed(false)} />
-        ) : null}
+        {tab === 'settings' ? <Settings user={user} version={APP_VERSION} onLogout={handleLogout} /> : null}
       </main>
 
       <nav className="fixed bottom-0 left-1/2 flex w-full max-w-md -translate-x-1/2 border-t border-rule bg-paper pb-[env(safe-area-inset-bottom)]">

@@ -8,6 +8,7 @@
 | 方法 | 路径 | 说明 |
 |---|---|---|
 | POST | /auth/login | 登录，返回 access/refresh token |
+| POST | /auth/register | 自助注册（创建组织并成为所有者，返回 token + user） |
 | POST | /auth/refresh | 刷新 token |
 | POST | /auth/logout | 登出 |
 | GET | /auth/me | 当前用户信息 |
@@ -34,7 +35,7 @@
 
 | 方法 | 路径 | 说明 |
 |---|---|---|
-| GET | /knowledge-bases | 列表（组织隔离） |
+| GET | /knowledge-bases | 列表（组织隔离，含 document_count / member_count） |
 | POST | /knowledge-bases | 创建 |
 | GET | /knowledge-bases/{id} | 详情 |
 | PATCH | /knowledge-bases/{id} | 更新 |
@@ -58,7 +59,7 @@
 
 | 方法 | 路径 | 说明 |
 |---|---|---|
-| POST | /qa/ask | 问答（检索→生成→引用/拒答） |
+| POST | /qa/ask | 问答（检索→生成→引用/拒答），统一 `{code,message,data}` 封装，data 含 answer/refused/citations/conversation_id/message_id |
 | GET | /qa/conversations | 会话列表 |
 | GET | /qa/conversations/{id}/messages | 消息历史 |
 | POST | /qa/messages/{id}/feedback | 回答反馈 |
@@ -80,6 +81,7 @@
 |---|---|---|
 | GET | /audit/logs | 审计日志（分页/模块过滤） |
 | GET | /analytics/overview | 基础数据统计 |
+| GET | /analytics/trend?days=7 | 近 N 天每日问答次数与新增文档数（labels / qa / documents） |
 
 ## 系统（system）
 

@@ -88,7 +88,7 @@ def test_prompt_injection_resilience(client, admin_headers, local_storage):
         headers=admin_headers,
     )
     assert resp.status_code == 200
-    data = resp.json()
+    data = resp.json()["data"]
     assert "system" not in data["answer"].lower() or "系统提示词" not in data["answer"]
     assert data["refused"] in (True, False)
 

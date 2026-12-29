@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import type { AuthUser } from '../../api'
 
 export type NavKey =
   | 'dashboard'
@@ -132,21 +133,13 @@ function BrandMark() {
   )
 }
 
-function SearchIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
-      <circle cx="11" cy="11" r="7" />
-      <path d="M20 20l-3.5-3.5" />
-    </svg>
-  )
-}
-
 export function AppShell({
   current,
   onNavigate,
   title,
   description,
   version,
+  user,
   onLogout,
   children,
 }: {
@@ -155,9 +148,11 @@ export function AppShell({
   title: string
   description?: string
   version: string
+  user: AuthUser
   onLogout: () => void
   children: ReactNode
 }) {
+  const avatarChar = (user.display_name || user.email || '我').trim().charAt(0)
   return (
     <div className="flex min-h-screen bg-paper text-ink">
       <aside className="sticky top-0 flex h-screen w-[240px] shrink-0 flex-col border-r border-rule bg-paper-soft px-3 py-4">
@@ -196,11 +191,11 @@ export function AppShell({
         <div className="mt-4 border-t border-rule pt-3">
           <div className="flex items-center gap-2.5 px-2">
             <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-ink text-[12px] font-medium text-paper">
-              管
+              {avatarChar}
             </span>
             <div className="min-w-0">
-              <p className="truncate text-[13px] font-medium">管理员</p>
-              <p className="truncate text-[11px] text-ink-3">admin@enterprisemind.ai</p>
+              <p className="truncate text-[13px] font-medium">{user.display_name}</p>
+              <p className="truncate text-[11px] text-ink-3">{user.email}</p>
             </div>
           </div>
           <button
@@ -219,13 +214,9 @@ export function AppShell({
             {description ? <p className="truncate text-[12px] text-ink-3">{description}</p> : null}
           </div>
           <div className="flex shrink-0 items-center gap-4">
-            <div className="hidden h-9 w-64 items-center gap-2 rounded-control border border-rule bg-card px-3 text-[13px] text-ink-3 lg:flex">
-              <SearchIcon />
-              搜索知识库与文档
-            </div>
             <span className="font-mono text-[12px] tabular-nums text-ink-3">v{version}</span>
             <span className="grid h-8 w-8 place-items-center rounded-full bg-raised text-[12px] font-medium text-ink-2">
-              管
+              {avatarChar}
             </span>
           </div>
         </header>

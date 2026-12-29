@@ -1,86 +1,155 @@
-type Kb = {
-  name: string
-  category: string
-  description: string
-  docs: number
-  updated: string
-  members: number
-  tags: string[]
-  archived?: boolean
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import {
+  archiveKb,
+  createKb,
+  deleteKb,
+  listKbs,
+  updateKb,
+  type Kb,
+} from '../api'
+import { fmtTime } from '../lib/format'
+
+type FormState = { name: string; category: string; description: string; tags: string }
+
+const EMPTY: FormState = { name: '', category: '', description: '', tags: '' }
+
+function toForm(kb: Kb): FormState {
+  return { name: kb.name, category: kb.category, description: kb.description, tags: kb.tags.join('，') }
 }
 
-const KBS: Kb[] = [
-  {
-    name: '产品手册库',
-    category: '产品',
-    description: '产品说明书、功能指南与常见问题，面向售前与客户成功团队。',
-    docs: 86,
-    updated: '10 分钟前',
-    members: 12,
-    tags: ['FAQ', '使用指南'],
-  },
-  {
-    name: '研发规范知识库',
-    category: '研发',
-    description: '接口规范、代码评审 Checklist、发布流程与架构决策记录。',
-    docs: 124,
-    updated: '2 小时前',
-    members: 38,
-    tags: ['ADR', '流程'],
-  },
-  {
-    name: '客户支持 FAQ',
-    category: '客服',
-    description: '高频问题、退款与售后流程、标准回复话术。',
-    docs: 42,
-    updated: '昨天',
-    members: 9,
-    tags: ['话术', '售后'],
-  },
-  {
-    name: '合同法务资料',
-    category: '法务',
-    description: '合同模板、合规条款说明、审批注意事项。',
-    docs: 23,
-    updated: '3 天前',
-    members: 5,
-    tags: ['模板', '合规'],
-  },
-  {
-    name: '人力资源制度',
-    category: '人事',
-    description: '入职、请假、考勤与绩效制度文档。',
-    docs: 18,
-    updated: '5 天前',
-    members: 64,
-    tags: ['制度'],
-  },
-  {
-    name: '市场品牌资料',
-    category: '市场',
-    description: '品牌规范、宣传物料与活动复盘（已归档）。',
-    docs: 27,
-    updated: '2 周前',
-    members: 7,
-    tags: ['品牌'],
-    archived: true,
-  },
-]
-
-const CHIPS = ['全部', '产品', '研发', '客服', '法务', '人事']
+function parseTags(raw: string): string[] {
+  return raw
+    .split(/[,，、]/)
+    .map((t) => t.trim())
+    .filter(Boolean)
+}
 
 export function KnowledgePage() {
+  const [kbs, setKbs] = useState<Kb[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [category, setCategory] = useState('全部')
+  const [query, setQuery] = useState('')
+  const [editing, setEditing] = useState<Kb | null>(null)
+  const [creating, setCreating] = useState(false)
+  const [form, setForm] = useState<FormState>(EMPTY)
+  const [saving, setSaving] = useState(false)
+  const [formError, setFormError] = useState('')
+
+  async function load() {
+    try {
+      setError('')
+      setKbs(await listKbs())
+    } catch (e) {
+      setError((e as Error).message)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    load()
+  }, [])
+
+  const categories = useMemo(() => {
+    const set = new Set<string>()
+    kbs.forEach((k) => k.category && set.add(k.category))
+    return ['全部', ...Array.from(set)]
+  }, [kbs])
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    return kbs.filter((kb) => {
+      if (category !== '全部' && kb.category !== category) return false
+      if (!q) return true
+      return (
+        kb.name.toLowerCase().includes(q) ||
+        kb.description.toLowerCase().includes(q) ||
+        kb.tags.some((t) => t.toLowerCase().includes(q))
+      )
+    })
+  }, [kbs, category, query])
+
+  const docTotal = useMemo(() => kbs.reduce((sum, k) => sum + k.document_count, 0), [kbs])
+
+  function openCreate() {
+    setForm(EMPTY)
+    setFormError('')
+    setEditing(null)
+    setCreating(true)
+  }
+
+  function openEdit(kb: Kb) {
+    setForm(toForm(kb))
+    setFormError('')
+    setCreating(false)
+    setEditing(kb)
+  }
+
+  function closeModal() {
+    setCreating(false)
+    setEditing(null)
+  }
+
+  async function submit(e: FormEvent) {
+    e.preventDefault()
+    if (saving) return
+    if (!form.name.trim()) {
+      setFormError('请输入知识库名称')
+      return
+    }
+    setSaving(true)
+    setFormError('')
+    const payload = {
+      name: form.name.trim(),
+      category: form.category.trim(),
+      description: form.description.trim(),
+      tags: parseTags(form.tags),
+    }
+    try {
+      if (editing) await updateKb(editing.id, payload)
+      else await createKb(payload)
+      closeModal()
+      await load()
+    } catch (err) {
+      setFormError((err as Error).message)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  async function toggleArchive(kb: Kb) {
+    try {
+      if (kb.status === 'archived') await updateKb(kb.id, { status: 'active' })
+      else await archiveKb(kb.id)
+      await load()
+    } catch (e) {
+      setError((e as Error).message)
+    }
+  }
+
+  async function remove(kb: Kb) {
+    if (!window.confirm(`删除知识库「${kb.name}」及其文档？该操作不可恢复。`)) return
+    try {
+      await deleteKb(kb.id)
+      await load()
+    } catch (e) {
+      setError((e as Error).message)
+    }
+  }
+
+  const modalOpen = creating || editing !== null
+
   return (
     <div className="space-y-5">
       <section className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-5">
-          {CHIPS.map((chip, i) => (
+          {categories.map((chip) => (
             <button
               key={chip}
+              onClick={() => setCategory(chip)}
               className={`border-b-2 pb-1.5 text-[13px] transition-colors ${
-                i === 0
-                  ? 'border-ink font-medium text-ink'
-                  : 'border-transparent text-ink-3 hover:text-ink'
+                category === chip ? 'border-ink font-medium text-ink' : 'border-transparent text-ink-3 hover:text-ink'
               }`}
             >
               {chip}
@@ -89,45 +158,144 @@ export function KnowledgePage() {
         </div>
         <div className="flex items-center gap-2">
           <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
             placeholder="搜索知识库"
             className="h-9 w-56 rounded-control border border-rule bg-card px-3 text-[13px] text-ink outline-none placeholder:text-ink-3 focus:border-ink-2"
           />
-          <button className="h-9 rounded-control bg-ink px-4 text-[13px] font-medium text-paper transition-colors hover:bg-ink/90">
+          <button
+            onClick={openCreate}
+            className="h-9 rounded-control bg-ink px-4 text-[13px] font-medium text-paper transition-colors hover:bg-ink/90"
+          >
             新建知识库
           </button>
         </div>
       </section>
 
-      <p className="text-[12px] tabular-nums text-ink-3">共 6 个知识库 · 320 篇文档</p>
+      {error ? <p className="rounded-control border border-rule bg-card px-4 py-3 text-[13px] text-bad">{error}</p> : null}
 
-      <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {KBS.map((kb, i) => (
-          <article
-            key={kb.name}
-            className="flex flex-col rounded-card border border-rule bg-card p-5 transition-colors hover:border-rule-strong"
+      <p className="text-[12px] tabular-nums text-ink-3">
+        共 {kbs.length} 个知识库 · {docTotal} 篇文档
+      </p>
+
+      {loading ? (
+        <p className="text-[13px] text-ink-3">正在加载…</p>
+      ) : filtered.length === 0 ? (
+        <div className="rounded-card border border-dashed border-rule-strong bg-card/70 px-6 py-12 text-center text-[13px] text-ink-3">
+          没有匹配的知识库
+        </div>
+      ) : (
+        <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {filtered.map((kb) => (
+            <article
+              key={kb.id}
+              className="flex flex-col rounded-card border border-rule bg-card p-5 transition-colors hover:border-rule-strong"
+            >
+              <div className="flex items-center justify-between text-[12px] text-ink-3">
+                <span>{kb.category || '未分类'}</span>
+                <span className="font-mono text-[11px] tabular-nums">
+                  {kb.status === 'archived' ? '已归档' : String(kb.id).padStart(2, '0')}
+                </span>
+              </div>
+              <h3 className="mt-3 text-[17px] font-semibold">{kb.name}</h3>
+              <p className="mt-1.5 line-clamp-2 min-h-[2.6em] text-[13px] leading-relaxed text-ink-2">
+                {kb.description || '暂无描述'}
+              </p>
+              <div className="mt-3 flex flex-wrap gap-x-3 text-[12px] text-ink-3">
+                {kb.tags.map((tag) => (
+                  <span key={tag}>#{tag}</span>
+                ))}
+              </div>
+              <div className="mt-4 flex items-center justify-between border-t border-rule pt-3 text-[12px] tabular-nums text-ink-3">
+                <span>
+                  {kb.document_count} 篇文档 · {kb.member_count} 位成员
+                </span>
+                <span>{fmtTime(kb.updated_at)}</span>
+              </div>
+              <div className="mt-3 flex items-center gap-4 text-[12px]">
+                <button onClick={() => openEdit(kb)} className="text-ink-2 transition-colors hover:text-ink">
+                  编辑
+                </button>
+                <button onClick={() => toggleArchive(kb)} className="text-ink-2 transition-colors hover:text-ink">
+                  {kb.status === 'archived' ? '恢复' : '归档'}
+                </button>
+                <button onClick={() => remove(kb)} className="text-ink-3 transition-colors hover:text-bad">
+                  删除
+                </button>
+              </div>
+            </article>
+          ))}
+        </section>
+      )}
+
+      {modalOpen ? (
+        <div className="fixed inset-0 z-30 grid place-items-center bg-ink/30 px-4" onClick={closeModal}>
+          <form
+            onSubmit={submit}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-[440px] rounded-card border border-rule bg-card p-6"
           >
-            <div className="flex items-center justify-between text-[12px] text-ink-3">
-              <span>{kb.category}</span>
-              <span className="font-mono text-[11px] tabular-nums">
-                {kb.archived ? '已归档' : String(i + 1).padStart(2, '0')}
-              </span>
+            <h3 className="text-[17px] font-semibold">{editing ? '编辑知识库' : '新建知识库'}</h3>
+            <div className="mt-4 space-y-3">
+              <label className="block">
+                <span className="text-[12px] text-ink-3">名称</span>
+                <input
+                  autoFocus
+                  value={form.name}
+                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+                  placeholder="例如：产品手册库"
+                  className="mt-1 h-9 w-full rounded-control border border-rule bg-paper px-3 text-[13px] outline-none focus:border-ink-2"
+                />
+              </label>
+              <label className="block">
+                <span className="text-[12px] text-ink-3">分类</span>
+                <input
+                  value={form.category}
+                  onChange={(e) => setForm({ ...form, category: e.target.value })}
+                  placeholder="例如：产品"
+                  className="mt-1 h-9 w-full rounded-control border border-rule bg-paper px-3 text-[13px] outline-none focus:border-ink-2"
+                />
+              </label>
+              <label className="block">
+                <span className="text-[12px] text-ink-3">描述</span>
+                <textarea
+                  value={form.description}
+                  onChange={(e) => setForm({ ...form, description: e.target.value })}
+                  rows={3}
+                  placeholder="这个知识库放什么内容"
+                  className="mt-1 w-full resize-none rounded-control border border-rule bg-paper px-3 py-2 text-[13px] outline-none focus:border-ink-2"
+                />
+              </label>
+              <label className="block">
+                <span className="text-[12px] text-ink-3">标签（逗号分隔）</span>
+                <input
+                  value={form.tags}
+                  onChange={(e) => setForm({ ...form, tags: e.target.value })}
+                  placeholder="FAQ，使用指南"
+                  className="mt-1 h-9 w-full rounded-control border border-rule bg-paper px-3 text-[13px] outline-none focus:border-ink-2"
+                />
+              </label>
             </div>
-            <h3 className="mt-3 text-[17px] font-semibold">{kb.name}</h3>
-            <p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-ink-2">{kb.description}</p>
-            <div className="mt-3 flex flex-wrap gap-x-3 text-[12px] text-ink-3">
-              {kb.tags.map((tag) => (
-                <span key={tag}>#{tag}</span>
-              ))}
+            {formError ? <p className="mt-3 text-[12px] text-bad">{formError}</p> : null}
+            <div className="mt-5 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={closeModal}
+                className="h-9 rounded-control border border-rule px-4 text-[13px] text-ink-2 transition-colors hover:bg-raised"
+              >
+                取消
+              </button>
+              <button
+                type="submit"
+                disabled={saving}
+                className="h-9 rounded-control bg-ink px-4 text-[13px] font-medium text-paper transition-colors hover:bg-ink/90 disabled:opacity-50"
+              >
+                {saving ? '保存中…' : '保存'}
+              </button>
             </div>
-            <div className="mt-5 flex items-center justify-between border-t border-rule pt-3 text-[12px] tabular-nums text-ink-3">
-              <span>
-                {kb.docs} 篇文档 · {kb.members} 位成员
-              </span>
-              <span>{kb.updated}更新</span>
-            </div>
-          </article>
-        ))}
-      </section>
+          </form>
+        </div>
+      ) : null}
     </div>
   )
 }

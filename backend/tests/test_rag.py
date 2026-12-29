@@ -34,7 +34,7 @@ def test_rag_ask_with_citations(client, admin_headers, local_storage):
         headers=admin_headers,
     )
     assert resp.status_code == 200, resp.text
-    data = resp.json()
+    data = resp.json()["data"]
     assert data["refused"] is False
     assert data["answer"]
     assert len(data["citations"]) >= 1
@@ -47,7 +47,7 @@ def test_rag_refuse_when_no_context(client, admin_headers, local_storage):
         json={"question": "量子力学是什么", "kb_id": kb["id"]},
         headers=admin_headers,
     )
-    data = resp.json()
+    data = resp.json()["data"]
     assert data["refused"] is True
     assert data["citations"] == []
 

@@ -20,8 +20,8 @@ def _get_owned_conversation(db: Session, conversation_id: int, user: User) -> Co
     return conv
 
 
-@router.post("/ask", response_model=AskResponse)
-def ask(body: AskRequest, db: Session = Depends(get_db), user: User = Depends(get_current_user)) -> AskResponse:
+@router.post("/ask")
+def ask(body: AskRequest, db: Session = Depends(get_db), user: User = Depends(get_current_user)) -> dict:
     hits = retrieve(db, body.question, user, kb_id=body.kb_id)
     context = assemble_context(body.question, hits)
     model = get_default_model(db, user.org_id)
@@ -47,10 +47,14 @@ def ask(body: AskRequest, db: Session = Depends(get_db), user: User = Depends(ge
     db.commit()
     db.refresh(assistant_msg)
 
-    return AskResponse(
-        answer=result["answer"],
-        refused=result["refused"],
-        citations=result["citations"],
+    return ok(
+        {
+            "answer": result["answer"],
+            "refused": result["refused"],
+            "citations": result["citations"],
+            "conversation_id": conv.id,
+            "message_id": assistant_msg.id,
+        }
     )
 
 

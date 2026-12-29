@@ -36,3 +36,5 @@ class KbOut(BaseModel):
     created_by: int | None
     created_at: datetime
     updated_at: datetime
+    document_count: int = 0
+    member_count: int = 0

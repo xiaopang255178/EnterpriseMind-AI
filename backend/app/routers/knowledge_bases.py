@@ -1,18 +1,25 @@
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.deps import ensure_kb_access, get_current_user, require_permission
 from app.core.responses import ok
 from app.db.session import get_db
-from app.models import KnowledgeBase, KbMember, User
+from app.models import Document, KnowledgeBase, KbMember, User
 from app.schemas.kb import KbCreate, KbMemberAdd, KbOut, KbUpdate
 
 router = APIRouter(prefix="/knowledge-bases", tags=["knowledge-bases"])
 
 
-def _kb_dict(kb: KnowledgeBase) -> dict:
-    return KbOut.model_validate(kb).model_dump()
+def _kb_dict(db: Session, kb: KnowledgeBase) -> dict:
+    data = KbOut.model_validate(kb).model_dump()
+    data["document_count"] = db.scalar(
+        select(func.count()).select_from(Document).where(Document.kb_id == kb.id, Document.deleted_at.is_(None))
+    ) or 0
+    data["member_count"] = db.scalar(
+        select(func.count()).select_from(KbMember).where(KbMember.kb_id == kb.id)
+    ) or 0
+    return data
 
 
 def _get_owned_kb(db: Session, kb_id: int, user: User) -> KnowledgeBase:
@@ -27,7 +34,7 @@ def list_kbs(db: Session = Depends(get_db), user: User = Depends(get_current_use
     kbs = db.scalars(
         select(KnowledgeBase).where(KnowledgeBase.org_id == user.org_id).order_by(KnowledgeBase.id)
     ).all()
-    return ok([_kb_dict(k) for k in kbs])
+    return ok([_kb_dict(db, k) for k in kbs])
 
 
 @router.post("", status_code=status.HTTP_201_CREATED)
@@ -46,12 +53,12 @@ def create_kb(body: KbCreate, db: Session = Depends(get_db), user: User = Depend
     db.add(KbMember(kb_id=kb.id, user_id=user.id, access_level="owner", added_by=user.id))
     db.commit()
     db.refresh(kb)
-    return ok(_kb_dict(kb))
+    return ok(_kb_dict(db, kb))
 
 
 @router.get("/{kb_id}")
 def get_kb(kb_id: int, db: Session = Depends(get_db), user: User = Depends(get_current_user)) -> dict:
-    return ok(_kb_dict(_get_owned_kb(db, kb_id, user)))
+    return ok(_kb_dict(db, _get_owned_kb(db, kb_id, user)))
 
 
 @router.patch("/{kb_id}")
@@ -64,7 +71,7 @@ def update_kb(kb_id: int, body: KbUpdate, db: Session = Depends(get_db),
             setattr(kb, field, value)
     db.commit()
     db.refresh(kb)
-    return ok(_kb_dict(kb))
+    return ok(_kb_dict(db, kb))
 
 
 @router.delete("/{kb_id}")
@@ -81,7 +88,7 @@ def archive_kb(kb_id: int, db: Session = Depends(get_db), user: User = Depends(g
     kb.status = "archived"
     db.commit()
     db.refresh(kb)
-    return ok(_kb_dict(kb))
+    return ok(_kb_dict(db, kb))
 
 
 @router.get("/{kb_id}/members")
