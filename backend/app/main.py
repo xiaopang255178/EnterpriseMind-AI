@@ -21,6 +21,7 @@ from app.routers import (
     organizations,
     qa,
     roles,
+    settings_api,
     users,
 )
 
@@ -191,4 +192,5 @@ api_router.include_router(qa.router)
 api_router.include_router(models.router)
 api_router.include_router(audit.router)
 api_router.include_router(analytics.router)
+api_router.include_router(settings_api.router)
 app.include_router(api_router)

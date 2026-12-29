@@ -1,13 +1,13 @@
-"""Embedding provider：优先 OpenAI 兼容 API，未配置时使用本地确定性向量（保证离线/测试可运行）。"""
+"""Embedding provider：优先使用组织启用的 Embedding 配置（OpenAI 兼容 / Ollama），
+未配置或调用失败时回退到本地确定性向量（保证离线/测试可运行）。
+"""
 import hashlib
 import math
 import re
+import time
 
 import httpx
 
-from app.core.config import get_settings
-
-settings = get_settings()
 EMBED_DIM = 1536
 
 
@@ -28,14 +28,11 @@ def _local_embedding(text: str) -> list[float]:
     return [v / norm for v in vec]
 
 
-def _api_embedding(text: str) -> list[float]:
-    base = settings.minio_endpoint  # placeholder; replaced below
-    base = getattr(settings, "embedding_base_url", "") or ""
-    api_key = getattr(settings, "embedding_api_key", "") or ""
-    model = getattr(settings, "embedding_model", "") or "text-embedding-3-small"
+def _api_embedding(text: str, base_url: str, api_key: str, model: str) -> list[float]:
+    base = (base_url or "").rstrip("/")
     if not base:
-        raise RuntimeError("embedding API 未配置")
-    url = base.rstrip("/") + "/embeddings"
+        raise RuntimeError("Embedding API 未配置")
+    url = base + "/embeddings"
     headers = {"Content-Type": "application/json"}
     if api_key:
         headers["Authorization"] = f"Bearer {api_key}"
@@ -46,15 +43,37 @@ def _api_embedding(text: str) -> list[float]:
         data = resp.json()
     vec = data["data"][0]["embedding"]
     if len(vec) != EMBED_DIM:
-        raise RuntimeError(f"embedding 维度 {len(vec)} 与配置 {EMBED_DIM} 不一致")
+        raise RuntimeError(f"embedding 维度 {len(vec)} 与当前向量列 {EMBED_DIM} 不一致")
     return vec
 
 
-def embed_text(text: str) -> list[float]:
-    base = getattr(settings, "embedding_base_url", "") or ""
-    if not base:
-        return _local_embedding(text)
+def embed_text(text: str, config=None) -> list[float]:
+    """config 为 EmbeddingConfig 或 None。有 base_url 时调用 API，失败回退本地哈希向量。"""
+    if config is not None and getattr(config, "base_url", ""):
+        try:
+            return _api_embedding(
+                text,
+                config.base_url,
+                getattr(config, "api_key_encrypted", "") or "",
+                getattr(config, "model_name", "") or "",
+            )
+        except Exception:  # noqa: BLE001
+            return _local_embedding(text)
+    return _local_embedding(text)
+
+
+def test_embedding(config) -> dict:
+    """连通性测试：发一条短文本请求 Embedding 接口。"""
+    if config is None or not getattr(config, "base_url", ""):
+        return {"ok": False, "latency_ms": 0, "message": "未配置 Embedding 地址"}
+    started = time.time()
     try:
-        return _api_embedding(text)
-    except Exception:
-        return _local_embedding(text)
+        _api_embedding(
+            "ping",
+            config.base_url,
+            getattr(config, "api_key_encrypted", "") or "",
+            getattr(config, "model_name", "") or "",
+        )
+        return {"ok": True, "latency_ms": int((time.time() - started) * 1000), "message": "连接成功"}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "latency_ms": 0, "message": str(exc)[:200]}

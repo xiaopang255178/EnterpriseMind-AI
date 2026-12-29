@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from app.core.config import get_settings
 from app.models import DocumentChunk, KbMember, KnowledgeBase, User
 from app.services.embedding import embed_text
-from app.services.llm import chat_completion
+from app.services.llm import chat_completion, get_default_embedding
 
 settings = get_settings()
 TOP_K = 5
@@ -33,7 +33,7 @@ def retrieve(db: Session, question: str, user: User, kb_id: int | None = None, t
             return []
         kb_ids = [kb_id]
 
-    query_vec = embed_text(question)
+    query_vec = embed_text(question, get_default_embedding(db, user.org_id))
     stmt = select(DocumentChunk).where(DocumentChunk.org_id == user.org_id, DocumentChunk.kb_id.in_(kb_ids))
     chunks = db.scalars(stmt).all()
 

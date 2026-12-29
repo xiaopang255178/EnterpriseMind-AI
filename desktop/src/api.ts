@@ -330,6 +330,39 @@ export const updateRole = (id: number, body: { name?: string; description?: stri
 export const deleteRole = (id: number) => request<null>(`/roles/${id}`, { method: 'DELETE' })
 export const listPermissions = () => request<Permission[]>('/permissions')
 
+/* ── 设置：API 配置 ── */
+export type ApiConfig = {
+  base_url: string
+  model_name: string
+  timeout_seconds: number
+  has_api_key: boolean
+  embedding_base_url: string
+  embedding_model: string
+  embedding_dimension: number
+  embedding_has_api_key: boolean
+}
+
+export type ApiConfigInput = {
+  base_url: string
+  api_key?: string
+  model_name: string
+  timeout_seconds?: number
+  embedding_base_url?: string
+  embedding_api_key?: string
+  embedding_model?: string
+  embedding_dimension?: number
+}
+
+export type ApiTestResult = {
+  chat: { ok: boolean; latency_ms: number; message: string }
+  embedding: { ok: boolean; latency_ms: number; message: string }
+}
+
+export const getApiConfig = () => request<ApiConfig>('/settings/api')
+export const saveApiConfig = (body: ApiConfigInput) =>
+  request<ApiConfig>('/settings/api', { method: 'PUT', body: json(body) })
+export const testApiConfig = () => request<ApiTestResult>('/settings/api/test', { method: 'POST' })
+
 /* ── 审计 / 统计 ── */
 export type AuditLog = {
   id: number

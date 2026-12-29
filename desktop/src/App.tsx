@@ -12,7 +12,7 @@ import { ModelsPage } from './pages/ModelsPage'
 import { SettingsPage } from './pages/SettingsPage'
 import { UsersPage } from './pages/UsersPage'
 
-const APP_VERSION = '1.2.0'
+const APP_VERSION = '1.3.0'
 
 const PAGE_META: Record<NavKey, { title: string; description: string }> = {
   dashboard: { title: '工作台', description: '概览与最近动态' },

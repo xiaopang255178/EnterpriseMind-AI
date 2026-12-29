@@ -75,6 +75,14 @@
 | GET/POST | /models/embedding-configs | Embedding 配置 |
 | PATCH/DELETE | /models/embedding-configs/{id} | 单条操作 |
 
+## 设置（settings）
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| GET | /settings/api | 读取当前 API 配置（默认对话模型 + 启用中的 Embedding，密钥只返回是否已配置） |
+| PUT | /settings/api | 保存 API 配置（base_url / api_key / model_name / timeout + embedding_*；api_key 留空表示不修改） |
+| POST | /settings/api/test | 连通测试（返回 chat 与 embedding 各自的 ok/latency/ message） |
+
 ## 审计与分析（audit / analytics）
 
 | 方法 | 路径 | 说明 |

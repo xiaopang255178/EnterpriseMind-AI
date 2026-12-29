@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.models import Document, DocumentChunk, ProcessingTask
 from app.services.embedding import embed_text
+from app.services.llm import get_default_embedding
 from app.services.parser import parse_document
 
 CHUNK_SIZE = 500
@@ -89,9 +90,10 @@ def process_document(db: Session, document: Document) -> None:
             DocumentChunk.__table__.delete().where(DocumentChunk.document_id == document.id)
         )
 
+        embed_cfg = get_default_embedding(db, document.org_id)
         for index, content in enumerate(chunks):
             try:
-                embedding = embed_text(content)
+                embedding = embed_text(content, embed_cfg)
             except Exception:  # noqa: BLE001
                 embedding = None
             db.add(
