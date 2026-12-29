@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.venv/
+.temp/
+release/*.apk
+release/*.zip
+*.log
+.git/

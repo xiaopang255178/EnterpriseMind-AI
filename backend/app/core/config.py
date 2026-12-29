@@ -13,7 +13,7 @@ class Settings(BaseSettings):
     )
 
     app_name: str = "EnterpriseMind AI"
-    app_version: str = "0.9.0"
+    app_version: str = "1.0.0"
     environment: str = "development"
     api_v1_prefix: str = "/api/v1"
     cors_origins: list[str] = [

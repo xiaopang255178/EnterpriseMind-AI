@@ -30,16 +30,19 @@ EnterpriseMind AI/
 ├── FRAMEWORK.md                  # 项目框架文档（模块 / 数据表 / API / 里程碑 / 版本规则）
 ├── DESIGN_SYSTEM.md              # 设计规范（颜色 / 字体 / 间距 / 圆角 / 组件）
 ├── README.md                     # 项目说明（目录结构与 FRAMEWORK.md 保持一致）
+├── API.md                        # API 文档（接口清单与说明）
 ├── LICENSE
 ├── version.json                  # 单一版本源（version + version_code）
 ├── .gitignore
 ├── scripts/
 │   └── bump_version.py           # 版本号迭代 + 全位置同步脚本
 ├── deploy/
-│   ├── docker-compose.yml        # db（pgvector）+ backend + nginx
+│   ├── docker-compose.yml        # db（pgvector）+ backend + nginx（构建式前端）
 │   ├── Dockerfile.backend
+│   ├── Dockerfile.frontend       # 前端多阶段构建（node 构建 → nginx 托管）
 │   ├── nginx.conf                # 静态资源托管 + /api 反向代理 + /downloads
-│   ├── scripts/
+│   ├── .env.example              # 环境变量模板
+│   └── scripts/
 │   │   ├── build_apk.py          # 构建 Android WebView APK
 │   │   └── build_windows.py      # 打包 Electron 便携版 zip
 │   └── android-webview/          # APK 外壳源码（MainActivity.java / 清单 / 图标脚本）
@@ -131,3 +134,5 @@ npm run dev        # http://localhost:5175
 ## License
 
 见 [LICENSE](LICENSE)。
+
+> AI生成
