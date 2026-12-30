@@ -52,6 +52,32 @@ def test_rag_refuse_when_no_context(client, admin_headers, local_storage):
     assert data["citations"] == []
 
 
+def test_ask_filters_and_metrics(client, admin_headers, local_storage):
+    kb = _kb(client, admin_headers, name="筛选库")
+    doc = _upload(client, admin_headers, kb["id"])
+
+    resp = client.post(
+        "/api/v1/qa/ask",
+        json={"question": "知识库支持哪些格式？", "kb_id": kb["id"], "days": 7, "document_id": doc["id"]},
+        headers=admin_headers,
+    )
+    assert resp.status_code == 200, resp.text
+    data = resp.json()["data"]
+    assert data["refused"] is False
+    assert data["latency_ms"] >= 0
+    assert 0.6 <= data["confidence"] <= 0.96
+
+    # 指定不存在的文档 → 无依据拒答，置信度为 0
+    resp2 = client.post(
+        "/api/v1/qa/ask",
+        json={"question": "知识库支持哪些格式？", "kb_id": kb["id"], "document_id": 999999},
+        headers=admin_headers,
+    )
+    data2 = resp2.json()["data"]
+    assert data2["refused"] is True
+    assert data2["confidence"] == 0.0
+
+
 def test_conversations(client, admin_headers, local_storage):
     kb = _kb(client, admin_headers, name="会话库")
     _upload(client, admin_headers, kb["id"])

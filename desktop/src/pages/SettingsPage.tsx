@@ -205,7 +205,7 @@ export function SettingsPage({
             <button
               type="submit"
               disabled={saving}
-              className="h-9 rounded-control bg-ink px-4 text-[13px] font-medium text-paper transition-colors hover:bg-ink/90 disabled:opacity-50"
+              className="h-9 rounded-control ai-gradient px-4 text-[13px] font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-50"
             >
               {saving ? '保存中…' : '保存配置'}
             </button>
@@ -295,7 +295,7 @@ export function SettingsPage({
           <button
             onClick={checkUpdate}
             disabled={loading}
-            className="mt-4 h-9 rounded-control bg-ink px-4 text-[13px] font-medium text-paper transition-colors hover:bg-ink/90 disabled:opacity-50"
+            className="mt-4 h-9 rounded-control ai-gradient px-4 text-[13px] font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-50"
           >
             {loading ? '检查中…' : '检查更新'}
           </button>

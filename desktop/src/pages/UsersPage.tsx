@@ -162,7 +162,7 @@ export function UsersPage() {
               setFormError('')
               setUserModal(true)
             }}
-            className="h-9 shrink-0 rounded-control bg-ink px-4 text-[13px] font-medium text-paper transition-colors hover:bg-ink/90"
+            className="h-9 shrink-0 rounded-control ai-gradient px-4 text-[13px] font-medium text-white transition-opacity hover:opacity-90"
           >
             新建成员
           </button>
@@ -262,7 +262,7 @@ export function UsersPage() {
       </section>
 
       {userModal ? (
-        <div className="fixed inset-0 z-30 grid place-items-center bg-ink/30 px-4" onClick={() => setUserModal(false)}>
+        <div className="fixed inset-0 z-30 grid place-items-center bg-black/60 px-4" onClick={() => setUserModal(false)}>
           <form onSubmit={submitUser} onClick={(e) => e.stopPropagation()} className="w-full max-w-[420px] rounded-card border border-rule bg-card p-6">
             <h3 className="text-[17px] font-semibold">新建成员</h3>
             <div className="mt-4 space-y-3">
@@ -294,7 +294,7 @@ export function UsersPage() {
               <button type="button" onClick={() => setUserModal(false)} className="h-9 rounded-control border border-rule px-4 text-[13px] text-ink-2 transition-colors hover:bg-raised">
                 取消
               </button>
-              <button type="submit" disabled={saving} className="h-9 rounded-control bg-ink px-4 text-[13px] font-medium text-paper transition-colors hover:bg-ink/90 disabled:opacity-50">
+              <button type="submit" disabled={saving} className="h-9 rounded-control ai-gradient px-4 text-[13px] font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-50">
                 {saving ? '创建中…' : '创建'}
               </button>
             </div>
@@ -303,7 +303,7 @@ export function UsersPage() {
       ) : null}
 
       {roleModal ? (
-        <div className="fixed inset-0 z-30 grid place-items-center overflow-y-auto bg-ink/30 px-4 py-8" onClick={() => setRoleModal(false)}>
+        <div className="fixed inset-0 z-30 grid place-items-center overflow-y-auto bg-black/60 px-4 py-8" onClick={() => setRoleModal(false)}>
           <form onSubmit={submitRole} onClick={(e) => e.stopPropagation()} className="w-full max-w-[480px] rounded-card border border-rule bg-card p-6">
             <h3 className="text-[17px] font-semibold">新建角色</h3>
             <div className="mt-4 space-y-3">
@@ -343,7 +343,7 @@ export function UsersPage() {
               <button type="button" onClick={() => setRoleModal(false)} className="h-9 rounded-control border border-rule px-4 text-[13px] text-ink-2 transition-colors hover:bg-raised">
                 取消
               </button>
-              <button type="submit" disabled={saving} className="h-9 rounded-control bg-ink px-4 text-[13px] font-medium text-paper transition-colors hover:bg-ink/90 disabled:opacity-50">
+              <button type="submit" disabled={saving} className="h-9 rounded-control ai-gradient px-4 text-[13px] font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-50">
                 {saving ? '创建中…' : '创建'}
               </button>
             </div>

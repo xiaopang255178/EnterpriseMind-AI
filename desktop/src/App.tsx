@@ -7,34 +7,38 @@ import { AuditPage } from './pages/AuditPage'
 import { ChatPage } from './pages/ChatPage'
 import { DashboardPage } from './pages/DashboardPage'
 import { DocumentsPage } from './pages/DocumentsPage'
+import { HistoryPage } from './pages/HistoryPage'
 import { KnowledgePage } from './pages/KnowledgePage'
 import { ModelsPage } from './pages/ModelsPage'
 import { SettingsPage } from './pages/SettingsPage'
 import { UsersPage } from './pages/UsersPage'
 
-const APP_VERSION = '1.3.0'
+const APP_VERSION = '1.4.0'
 
 const PAGE_META: Record<NavKey, { title: string; description: string }> = {
-  dashboard: { title: '工作台', description: '概览与最近动态' },
+  chat: { title: 'AI 问答', description: '基于企业知识库的检索增强问答，回答附带来源引用' },
+  documents: { title: '文档', description: '上传、解析与切片，知识库的来源文件' },
   knowledge: { title: '知识库', description: '创建并管理企业知识库' },
-  documents: { title: '文档', description: '上传、解析与切片' },
-  chat: { title: 'AI 问答', description: '基于知识库的检索增强问答' },
-  models: { title: '模型管理', description: 'LLM 与 Embedding Provider 配置' },
+  history: { title: '会话记录', description: '查看历史问答会话与回答' },
+  dashboard: { title: '工作台', description: '概览与最近动态' },
   users: { title: '用户与权限', description: '组织成员与 RBAC 角色' },
-  audit: { title: '审计日志', description: '登录、操作与模型调用记录' },
+  models: { title: '模型管理', description: 'LLM 与 Embedding Provider 配置' },
   analytics: { title: '数据分析', description: '活跃度、成功率与 Token 用量' },
-  settings: { title: '系统设置', description: '运行参数与版本' },
+  audit: { title: '审计日志', description: '登录、操作与模型调用记录' },
+  settings: { title: '系统设置', description: 'API 配置、运行参数与版本' },
 }
 
-export default function App() {
+function App() {
   const [user, setUser] = useState<AuthUser | null>(null)
   const [booting, setBooting] = useState(true)
-  const [page, setPage] = useState<NavKey>('dashboard')
+  const [page, setPage] = useState<NavKey>('chat')
+  const [chatConversationId, setChatConversationId] = useState<number | null>(null)
 
   useEffect(() => {
     onUnauthorized(() => {
       setUser(null)
-      setPage('dashboard')
+      setPage('chat')
+      setChatConversationId(null)
     })
     if (!getTokens()) {
       setBooting(false)
@@ -48,7 +52,8 @@ export default function App() {
 
   async function handleAuthed(u: AuthUser) {
     setUser(u)
-    setPage('dashboard')
+    setPage('chat')
+    setChatConversationId(null)
     try {
       setUser(await me())
     } catch {
@@ -59,7 +64,8 @@ export default function App() {
   async function handleLogout() {
     await logout()
     setUser(null)
-    setPage('dashboard')
+    setPage('chat')
+    setChatConversationId(null)
   }
 
   if (booting) {
@@ -71,6 +77,7 @@ export default function App() {
   }
 
   const meta = PAGE_META[page]
+  const avatarChar = (user.display_name || user.email || '我').trim().charAt(0)
 
   return (
     <AppShell
@@ -82,17 +89,33 @@ export default function App() {
       user={user}
       onLogout={handleLogout}
     >
+      {page === 'chat' ? (
+        <ChatPage
+          key={chatConversationId ?? 'new'}
+          initialConversationId={chatConversationId}
+          avatarChar={avatarChar}
+          onNavigate={setPage}
+          onNewConversation={() => setChatConversationId(null)}
+        />
+      ) : null}
+      {page === 'history' ? (
+        <HistoryPage
+          onOpen={(id) => {
+            setChatConversationId(id)
+            setPage('chat')
+          }}
+        />
+      ) : null}
       {page === 'dashboard' ? <DashboardPage onNavigate={setPage} /> : null}
       {page === 'knowledge' ? <KnowledgePage /> : null}
       {page === 'documents' ? <DocumentsPage /> : null}
-      {page === 'chat' ? <ChatPage /> : null}
       {page === 'models' ? <ModelsPage /> : null}
       {page === 'users' ? <UsersPage /> : null}
       {page === 'audit' ? <AuditPage /> : null}
       {page === 'analytics' ? <AnalyticsPage /> : null}
-      {page === 'settings' ? (
-        <SettingsPage user={user} version={APP_VERSION} onLogout={handleLogout} platform="windows" />
-      ) : null}
+      {page === 'settings' ? <SettingsPage user={user} version={APP_VERSION} onLogout={handleLogout} platform="windows" /> : null}
     </AppShell>
   )
 }
+
+export default App

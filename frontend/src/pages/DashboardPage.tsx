@@ -153,7 +153,7 @@ export function DashboardPage({ onNavigate }: { onNavigate: (key: NavKey) => voi
           <button onClick={() => onNavigate('chat')} className="h-9 rounded-control border border-rule bg-card px-4 text-[13px] text-ink-2 transition-colors hover:bg-raised hover:text-ink">
             开始提问
           </button>
-          <button onClick={() => onNavigate('knowledge')} className="h-9 rounded-control bg-ink px-4 text-[13px] font-medium text-paper transition-colors hover:bg-ink/90">
+          <button onClick={() => onNavigate('knowledge')} className="h-9 rounded-control ai-gradient px-4 text-[13px] font-medium text-white transition-opacity hover:opacity-90">
             新建知识库
           </button>
         </div>

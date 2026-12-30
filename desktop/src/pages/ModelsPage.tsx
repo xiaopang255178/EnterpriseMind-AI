@@ -252,7 +252,7 @@ export function ModelsPage() {
             </div>
             <p className="mt-1 text-[12px] text-ink-3">OpenAI 兼容在线 API 或 Ollama 本地模型；默认模型用于问答生成</p>
           </div>
-          <button onClick={openCreateModel} className="h-9 shrink-0 rounded-control bg-ink px-4 text-[13px] font-medium text-paper transition-colors hover:bg-ink/90">
+          <button onClick={openCreateModel} className="h-9 shrink-0 rounded-control ai-gradient px-4 text-[13px] font-medium text-white transition-opacity hover:opacity-90">
             新建模型
           </button>
         </div>
@@ -376,7 +376,7 @@ export function ModelsPage() {
       </section>
 
       {modelModal ? (
-        <div className="fixed inset-0 z-30 grid place-items-center overflow-y-auto bg-ink/30 px-4 py-8" onClick={() => setModelModal(null)}>
+        <div className="fixed inset-0 z-30 grid place-items-center overflow-y-auto bg-black/60 px-4 py-8" onClick={() => setModelModal(null)}>
           <form onSubmit={submitModel} onClick={(e) => e.stopPropagation()} className="w-full max-w-[460px] rounded-card border border-rule bg-card p-6">
             <h3 className="text-[17px] font-semibold">{modelModal.mode === 'edit' ? '编辑模型配置' : '新建模型配置'}</h3>
             <div className="mt-4 space-y-3">
@@ -419,7 +419,7 @@ export function ModelsPage() {
               <button type="button" onClick={() => setModelModal(null)} className="h-9 rounded-control border border-rule px-4 text-[13px] text-ink-2 transition-colors hover:bg-raised">
                 取消
               </button>
-              <button type="submit" disabled={saving} className="h-9 rounded-control bg-ink px-4 text-[13px] font-medium text-paper transition-colors hover:bg-ink/90 disabled:opacity-50">
+              <button type="submit" disabled={saving} className="h-9 rounded-control ai-gradient px-4 text-[13px] font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-50">
                 {saving ? '保存中…' : '保存'}
               </button>
             </div>
@@ -428,7 +428,7 @@ export function ModelsPage() {
       ) : null}
 
       {embedModal ? (
-        <div className="fixed inset-0 z-30 grid place-items-center overflow-y-auto bg-ink/30 px-4 py-8" onClick={() => setEmbedModal(null)}>
+        <div className="fixed inset-0 z-30 grid place-items-center overflow-y-auto bg-black/60 px-4 py-8" onClick={() => setEmbedModal(null)}>
           <form onSubmit={submitEmbedding} onClick={(e) => e.stopPropagation()} className="w-full max-w-[460px] rounded-card border border-rule bg-card p-6">
             <h3 className="text-[17px] font-semibold">{embedModal.mode === 'edit' ? '编辑 Embedding 配置' : '新建 Embedding 配置'}</h3>
             <div className="mt-4 space-y-3">
@@ -471,7 +471,7 @@ export function ModelsPage() {
               <button type="button" onClick={() => setEmbedModal(null)} className="h-9 rounded-control border border-rule px-4 text-[13px] text-ink-2 transition-colors hover:bg-raised">
                 取消
               </button>
-              <button type="submit" disabled={saving} className="h-9 rounded-control bg-ink px-4 text-[13px] font-medium text-paper transition-colors hover:bg-ink/90 disabled:opacity-50">
+              <button type="submit" disabled={saving} className="h-9 rounded-control ai-gradient px-4 text-[13px] font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-50">
                 {saving ? '保存中…' : '保存'}
               </button>
             </div>

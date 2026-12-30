@@ -1,3 +1,5 @@
+import time
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -22,10 +24,15 @@ def _get_owned_conversation(db: Session, conversation_id: int, user: User) -> Co
 
 @router.post("/ask")
 def ask(body: AskRequest, db: Session = Depends(get_db), user: User = Depends(get_current_user)) -> dict:
-    hits = retrieve(db, body.question, user, kb_id=body.kb_id)
+    started = time.perf_counter()
+    hits = retrieve(db, body.question, user, kb_id=body.kb_id, days=body.days, document_id=body.document_id)
     context = assemble_context(body.question, hits)
     model = get_default_model(db, user.org_id)
     result = generate_answer(body.question, context, hits, model=model)
+    # 置信度启发式：拒答为 0；否则按引用片段数估算（1 条 0.69 → 5 条 0.96）
+    cited = len(result["citations"])
+    confidence = 0.0 if result["refused"] or cited == 0 else min(0.96, round(0.62 + 0.07 * min(cited, 5), 2))
+    latency_ms = int((time.perf_counter() - started) * 1000)
 
     conv = None
     if body.conversation_id is not None:
@@ -54,6 +61,8 @@ def ask(body: AskRequest, db: Session = Depends(get_db), user: User = Depends(ge
             "citations": result["citations"],
             "conversation_id": conv.id,
             "message_id": assistant_msg.id,
+            "latency_ms": latency_ms,
+            "confidence": confidence,
         }
     )
 

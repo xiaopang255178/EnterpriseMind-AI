@@ -165,7 +165,7 @@ export function KnowledgePage() {
           />
           <button
             onClick={openCreate}
-            className="h-9 rounded-control bg-ink px-4 text-[13px] font-medium text-paper transition-colors hover:bg-ink/90"
+            className="h-9 rounded-control ai-gradient px-4 text-[13px] font-medium text-white transition-opacity hover:opacity-90"
           >
             新建知识库
           </button>
@@ -229,7 +229,7 @@ export function KnowledgePage() {
       )}
 
       {modalOpen ? (
-        <div className="fixed inset-0 z-30 grid place-items-center bg-ink/30 px-4" onClick={closeModal}>
+        <div className="fixed inset-0 z-30 grid place-items-center bg-black/60 px-4" onClick={closeModal}>
           <form
             onSubmit={submit}
             onClick={(e) => e.stopPropagation()}
@@ -288,7 +288,7 @@ export function KnowledgePage() {
               <button
                 type="submit"
                 disabled={saving}
-                className="h-9 rounded-control bg-ink px-4 text-[13px] font-medium text-paper transition-colors hover:bg-ink/90 disabled:opacity-50"
+                className="h-9 rounded-control ai-gradient px-4 text-[13px] font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-50"
               >
                 {saving ? '保存中…' : '保存'}
               </button>

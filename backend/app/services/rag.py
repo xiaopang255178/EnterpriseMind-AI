@@ -1,11 +1,12 @@
 """RAG 核心：Top-K 检索（组织/知识库权限过滤）→ 上下文组装 → 回答生成 → 拒答与引用。"""
+from datetime import datetime, timedelta, timezone
 import re
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
-from app.models import DocumentChunk, KbMember, KnowledgeBase, User
+from app.models import Document, DocumentChunk, KbMember, KnowledgeBase, User
 from app.services.embedding import embed_text
 from app.services.llm import chat_completion, get_default_embedding
 
@@ -25,8 +26,16 @@ def _accessible_kb_ids(db: Session, user: User) -> list[int]:
     return list({*org_kbs, *member_kbs})
 
 
-def retrieve(db: Session, question: str, user: User, kb_id: int | None = None, top_k: int = TOP_K) -> list[dict]:
-    """带组织与知识库权限过滤的 Top-K 检索。"""
+def retrieve(
+    db: Session,
+    question: str,
+    user: User,
+    kb_id: int | None = None,
+    top_k: int = TOP_K,
+    days: int | None = None,
+    document_id: int | None = None,
+) -> list[dict]:
+    """带组织与知识库权限过滤的 Top-K 检索；可按时间范围（近 N 天上传）与指定文档过滤。"""
     kb_ids = _accessible_kb_ids(db, user)
     if kb_id is not None:
         if kb_id not in kb_ids:
@@ -35,6 +44,16 @@ def retrieve(db: Session, question: str, user: User, kb_id: int | None = None, t
 
     query_vec = embed_text(question, get_default_embedding(db, user.org_id))
     stmt = select(DocumentChunk).where(DocumentChunk.org_id == user.org_id, DocumentChunk.kb_id.in_(kb_ids))
+    if document_id is not None:
+        stmt = stmt.where(DocumentChunk.document_id == document_id)
+    if days is not None:
+        cutoff = datetime.now(timezone.utc) - timedelta(days=days)
+        recent_docs = select(Document.id).where(
+            Document.org_id == user.org_id,
+            Document.deleted_at.is_(None),
+            Document.created_at >= cutoff,
+        )
+        stmt = stmt.where(DocumentChunk.document_id.in_(recent_docs))
     chunks = db.scalars(stmt).all()
 
     scored: list[tuple[float, DocumentChunk]] = []

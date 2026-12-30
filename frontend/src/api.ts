@@ -135,6 +135,10 @@ export async function logout(): Promise<void> {
   setTokens(null)
 }
 
+/* ── 组织 ── */
+export type Org = { id: number; name: string; slug: string; status: string }
+export const getOrg = (id: number) => request<Org>(`/organizations/${id}`)
+
 /* ── 知识库 ── */
 export type Kb = {
   id: number
@@ -213,12 +217,25 @@ export const listTasks = (id: number) => request<ProcessingTask[]>(`/documents/$
 
 /* ── 问答 ── */
 export type Citation = { index: number; document_id: number; source: string; snippet: string }
-export type AskResult = { answer: string; refused: boolean; citations: Citation[]; conversation_id: number; message_id: number }
+export type AskResult = {
+  answer: string
+  refused: boolean
+  citations: Citation[]
+  conversation_id: number
+  message_id: number
+  latency_ms?: number
+  confidence?: number
+}
 export type Conversation = { id: number; kb_id: number | null; title: string; created_at: string; updated_at: string }
 export type ChatMessage = { id: number; role: string; content: string; citations: Citation[]; created_at: string }
 
-export const ask = (body: { question: string; kb_id?: number | null; conversation_id?: number | null }) =>
-  request<AskResult>('/qa/ask', { method: 'POST', body: json(body) })
+export const ask = (body: {
+  question: string
+  kb_id?: number | null
+  conversation_id?: number | null
+  days?: number | null
+  document_id?: number | null
+}) => request<AskResult>('/qa/ask', { method: 'POST', body: json(body) })
 export const listConversations = () => request<Conversation[]>('/qa/conversations')
 export const listMessages = (conversationId: number) => request<ChatMessage[]>(`/qa/conversations/${conversationId}/messages`)
 export const sendFeedback = (messageId: number, rating: 'up' | 'down', comment = '') =>

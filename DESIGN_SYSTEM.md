@@ -1,37 +1,38 @@
 # EnterpriseMind AI 设计规范（Design System）
 
-> v1.0 · 2026-12-28 · 适用于 Web 管理端 / 桌面端 / 移动端
+> v1.4.0 · 2026-12-30 · 适用于 Web 管理端 / 桌面端（PC）；移动端沿用独立的浅色主题
 
 ## 1. 设计方向
 
-- **管理端（工作台、知识库、问答、管理页）**：Cohere 风格 —— 克制编辑感、数据密集但不杂乱，白画布 + 近黑主色 + 深绿 / 珊瑚点缀，扁平无阴影。
-- **认证界面（登录 / 注册 / 忘记密码 / 重置密码）**：Apple 风格 —— 纯黑顶栏、深色 tile、Action Blue 胶囊按钮、parchment 画布、SF 字体栈。
-- 三端共用同一套 design token（Tailwind CSS v4 `@theme`，定义在各自 `src/index.css`）。
+- **PC 管理端（工作台、AI 问答、知识库、文档、会话记录、管理页）**：深色知识库工作台 —— 墨蓝黑底 + 石板卡片 + 细线边框，靛蓝 → 紫渐变只用于主操作（Ask AI / 保存），页面结构对齐参考图：左侧固定侧边栏（品牌 / 组织切换 / 分组导航 / 团队用量卡 / 账号区）+ 顶栏（标题 + 副标题 / 帮助 / 通知 / 账号）+ 主内容区。
+- **AI 问答主屏（默认首页）**：提问卡片（知识库范围 + 附件 + 新对话 + Ask AI）→ 来源知识库 chips → 推荐问题 → 筛选条（知识库 / 时间范围 / 来源文档）→ 回答卡（问题、AI 回答、置信度徽章、相关来源、复制 / 有帮助 / 需改进 / 收藏）+ 右栏（响应时间 / 引用来源 / 置信度 三指标 + 来源引用面板）→ 继续追问。
+- **认证界面（登录 / 注册）**：Apple 风格（保留）—— 纯黑顶栏、深色 tile、Action Blue 胶囊按钮、parchment 画布、SF 字体栈。
+- 三端各自维护同一套 design token 结构（Tailwind CSS v4 `@theme`，定义在各自 `src/index.css`）；PC 端（frontend / desktop）同步新深色 token。
 
 ## 2. 颜色
 
-### 2.1 管理端 token（Cohere）
+### 2.1 PC 管理端 token（深色知识库工作台）
 
 | Token | 值 | 用途 |
 |---|---|---|
-| `primary` | `#17171c` | 主按钮、激活导航、主文字强调 |
-| `ink` | `#212121` | 正文主色 |
-| `deep-green` | `#003c33` | AI 头像、深色强调块 |
-| `dark-navy` | `#071829` | 深色信息块 |
-| `soft-stone` | `#eeece7` | 卡片底、次级底纹 |
-| `pale-green` | `#edfce9` | 清爽卡片底 / 标签 |
-| `pale-blue` | `#f1f5ff` | 信息卡片底 |
-| `hairline` | `#d9d9dd` | 分割线、边框 |
-| `muted` | `#93939f` | 辅助文字、标签 |
-| `coral` | `#ff7759` | 品牌点缀（圆点、活动标记） |
-| `action-blue` | `#1863dc` | 链接、信息强调 |
-| `canvas` | `#ffffff` | 主画布 |
-| `canvas-soft` | `#faf9f6` | 页面背景 |
-| `success` | `#1a7f37` | 成功状态 |
-| `warning` | `#b26a00` | 处理中 / 警告 |
-| `danger` | `#c0392b` | 失败 / 错误 |
+| `paper` | `#0a0c12` | 页面底色 |
+| `paper-soft` | `#0b0e15` | 侧栏 / 次级表面 |
+| `card` | `#10141c` | 卡片、面板、输入卡 |
+| `raised` | `#1a2030` | 选中行 / 输入 / 悬停 / 徽章底 |
+| `rule` | `#1d2434` | 细线、边框 |
+| `rule-strong` | `#2d3a55` | 强调细线、悬停边框 |
+| `ink` | `#e7eaf2` | 主文字 |
+| `ink-2` | `#9aa3b8` | 次文字 |
+| `ink-3` | `#667089` | 弱文字 / 图标 |
+| `seal` | `#6c7bff` | 靛蓝强调：激活导航、链接、聚焦、图标 |
+| `seal-soft` | `#1b2148` | 强调底（浅） |
+| `good` | `#34d399` | 成功 / 已就绪 / 高置信度 |
+| `warn` | `#f59e0b` | 处理中 / 中等置信度 |
+| `bad` | `#f87171` | 失败 / 低置信度 / 错误 |
 
-### 2.2 认证界面 token（Apple）
+渐变：`.ai-gradient` = `linear-gradient(135deg, #5b6bf9 0%, #8b5cf6 100%)`，只用于主按钮（Ask AI、新建、保存）与品牌/头像底。
+
+### 2.2 认证界面 token（Apple，保留）
 
 | Token | 值 | 用途 |
 |---|---|---|
@@ -47,71 +48,61 @@
 
 ## 3. 字体
 
-- 管理端：`font-display`（Space Grotesk → Inter → 系统）、`font-body`（Inter → Segoe UI → 微软雅黑）、`font-mono`（JetBrains Mono → Cascadia Code → Consolas）
-- 认证：`font-ap`（-apple-system / SF Pro Display / SF Pro Text / Segoe UI / 微软雅黑）
+- PC 管理端：`font-sans`（Noto Sans SC → PingFang SC → Microsoft YaHei → 系统）、`font-mono`（JetBrains Mono → IBM Plex Mono → Consolas），数字指标统一 `tabular-nums`。
+- 认证：`font-ap`（Noto Sans SC / SF Pro Display / Segoe UI / 微软雅黑）。
 
 | 用途 | 字号 / 字重 / 行高 / 字距 |
 |---|---|
-| 页面大标题（仪表盘问候） | 34px / 500 / 1.15 / -0.02em |
-| 区块标题 | 15–20px / 500 |
-| 卡片标题 | 20px / 500 |
-| 正文 | 13–14px / 400 / 1.6 |
-| KPI 数字 | 38px / 400 / 1 / -0.03em |
-| 标签 / 辅助 | 10–12px mono，uppercase，tracking 0.18–0.28em |
+| 顶栏页面标题 | 21px / 600 / 1.25 / -0.01em |
+| 卡片 / 区块标题 | 13–15px / 500–600 |
+| 正文 | 13–14px / 400 / 1.6–1.75 |
+| KPI 数字 | 20px / 500 / 1 / -0.02em，mono |
+| 标签 / 辅助 | 11–12px，ink-3 |
 
 ## 4. 间距
 
 - 基础单位 4px（Tailwind 默认刻度：1 = 4px）
-- 页面内边距：`px-8 py-7`（32 / 28）
-- 卡片内边距：`p-5` ~ `p-6`（20 ~ 24）
-- 卡片间距：`gap-4`（16）
-- 顶栏高度 64px；侧边栏宽 232px
-- 移动端页面左右边距 20px，底部导航高约 48px
+- 主内容区：`px-8 py-5`（32 / 20）；顶栏高 68px；侧边栏宽 248px
+- 卡片内边距：`p-4` ~ `p-5`（16 ~ 20）；卡片间距：`gap-4`（16）
+- 圆角：控件 8–10px、卡片 12–14px、大面板 / 输入卡 16px、徽章 / 头像 full
 
-## 5. 圆角
-
-| Token | 值 | 用途 |
-|---|---|---|
-| `rounded-chip` | 8px | 标签、小按钮、导航项 |
-| `rounded-panel` | 16px | 输入容器、引用卡片 |
-| `rounded-card` | 22px | 内容卡片（媒体卡） |
-| `rounded-pill` | 9999px | 主按钮、筛选 chip、版本标签 |
-
-## 6. 组件规范
+## 5. 组件规范
 
 ### 按钮
-- 主按钮：`rounded-pill` + `bg-primary` + 白字，13px medium，`px-5 py-2.5`
-- 次按钮：`rounded-pill` + 白底 + 1px `hairline` 边框
+- 主按钮：`ai-gradient` + 白字，13px medium，`h-9 px-4 rounded-[10px]`；hover 提亮、disabled 40% 透明
+- 次按钮：`bg-card` + 1px `rule` 边框，hover `rule-strong`
+- 文本按钮：`text-ink-3` → hover `text-ink`；危险操作 hover `text-bad`
 - 认证主按钮：Apple Action Blue，高 48px，`active:scale-95`
 
-### 卡片
-- 白底 + 1px `hairline`，`rounded-card`（22px），`p-6`，无阴影
-- 色调卡片：`bg-soft-stone` / `bg-pale-green` / `bg-pale-blue`
+### 卡片 / 面板
+- `bg-card` + 1px `rule`，`rounded-[14px]~[16px]`，无强阴影；模态层用 `bg-black/60`
 
-### 状态徽章
-- 已就绪：`#e7f6ec` / `text-success`；处理中：`#fdf3e1` / `text-warning`；失败：`#fdecec` / `text-danger`
-- `rounded-pill`，11px
+### 侧边栏（AppShell）
+- 品牌（渐变星标 + EnterpriseMind AI / 企业知识库 · 智能问答）→ 组织切换卡（渐变方块首字母 + 组织名 + chevron）→ 分组导航（工作区 / 管理，Active 项 `bg-seal/15` 且图标 `text-seal`）→ 团队用量卡（累计问答用量进度条 + 版本号）→ 账号行（头像 + 名称/邮箱 + ⋯ 菜单：系统设置 / 退出登录）
 
-### 导航
-- 侧边栏固定 232px；分组标签 mono 10px；激活项 `bg-primary` 白字 `rounded-chip`
-- 顶栏 sticky 64px，白底 90% + backdrop-blur；左：标题 + 描述；右：搜索 / 版本 chip / 头像
+### 顶栏
+- sticky 68px，`bg-paper/95` + 细线；左：页面标题 + 副标题；右：帮助、通知（审计）、账号胶囊（头像 + 名称 + 角色 + chevron）
+
+### 状态与指标
+- 置信度徽章：高 ≥85% `good`、中 ≥65% `warn`、低 `bad`、无引用「未找到依据 0%」`ink-3`
+- 文档状态点：已就绪 `good`、处理中 `warn`、失败 `bad`、待处理 `ink-3`
+- 右栏指标：响应时间（s）/ 引用来源（条）/ 置信度（%）
 
 ### 表单
-- 输入框高 44–48px；管理端搜索用 `rounded-pill`，认证界面 11px 圆角 + 1px `ap-chip`
-- 状态：default / focus（`ap-focus` 外发光）/ error（红色提示文字 + `#fdecec` 错误条）/ loading（按钮文字省略号 + disabled）
-- 演示错误态：登录密码输入 `000000` 触发「邮箱或密码不正确，请重试」
+- 输入框：`h-9 rounded-[10px] border border-rule bg-paper`，聚焦 `border-seal/60`；弹窗输入 `bg-paper`
+- 原生 `<select>` 使用深色 `color-scheme: dark`，`option` 底色 `#10141c`
 
-## 7. 动效
-- 按钮 `active: scale(0.95)`（Apple）；hover 背景过渡 150ms
-- 不使用装饰性渐变与阴影
+## 6. 动效
+- hover 140–160ms 颜色/边框过渡；按钮 hover 提亮；Ask AI 生成中按钮文字「回答中…」+ 回答区脉冲提示
+- 不使用装饰性大幅动画
 
-## 8. 断点（Tailwind 默认）
-- sm 640 / md 768 / lg 1024 / xl 1280
+## 7. 断点（Tailwind 默认）
+- sm 640 / md 768 / lg 1024 / xl 1280（问答区 xl 起为左内容 + 右 340px 指标栏两栏）
 
-## 9. 代码位置
-- Tokens：`frontend/src/index.css`（desktop / mobile 同步同一份）
+## 8. 代码位置
+- Tokens：`frontend/src/index.css`（desktop 同步同一份；mobile 为独立浅色 token）
 - Apple 认证：`src/auth.tsx`
-- 主布局：`frontend/src/components/layout/AppShell.tsx`，`desktop/src/components/layout/AppShell.tsx`
-- 页面：`frontend/src/pages/*.tsx`、`desktop/src/pages/*.tsx`、`mobile/src/pages/*.tsx`
+- 主布局：`frontend/src/components/layout/AppShell.tsx`（desktop 同步）
+- 页面：`frontend/src/pages/*.tsx`（desktop 同步；新增 `HistoryPage.tsx`）
 
 > AI生成

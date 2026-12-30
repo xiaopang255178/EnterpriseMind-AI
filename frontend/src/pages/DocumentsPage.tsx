@@ -154,7 +154,7 @@ export function DocumentsPage() {
             ))}
           </select>
           <label
-            className={`inline-flex h-9 cursor-pointer items-center rounded-control bg-ink px-4 text-[13px] font-medium text-paper transition-colors hover:bg-ink/90 ${
+            className={`inline-flex h-9 cursor-pointer items-center rounded-control ai-gradient px-4 text-[13px] font-medium text-white transition-opacity hover:opacity-90 ${
               uploading || kbs.length === 0 ? 'opacity-50' : ''
             }`}
           >

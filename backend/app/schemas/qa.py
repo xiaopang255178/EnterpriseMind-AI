@@ -7,6 +7,8 @@ class AskRequest(BaseModel):
     question: str = Field(min_length=1, max_length=4000)
     kb_id: int | None = None
     conversation_id: int | None = None
+    days: int | None = Field(default=None, ge=1, le=3650)  # 仅检索近 N 天上传的文档
+    document_id: int | None = None  # 仅检索指定文档
 
 
 class Citation(BaseModel):
@@ -22,6 +24,8 @@ class AskResponse(BaseModel):
     citations: list[Citation] = []
     conversation_id: int
     message_id: int
+    latency_ms: int = 0
+    confidence: float = 0.0
 
 
 class ConversationOut(BaseModel):
