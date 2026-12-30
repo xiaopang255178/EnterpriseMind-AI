@@ -103,7 +103,7 @@ EnterpriseMind AI/
 ## 项目文档
 
 - [FRAMEWORK.md](FRAMEWORK.md)：项目框架（功能模块、17 张数据表、API 设计、里程碑、版本迭代规则）
-- [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md)：设计规范（管理端 Cohere 风格、认证页 Apple 风格）
+- [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md)：设计规范（PC 与移动端深色知识库工作台、认证页 Apple 风格）
 
 ## 本地开发
 

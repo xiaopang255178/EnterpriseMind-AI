@@ -1,22 +1,23 @@
 # EnterpriseMind AI 设计规范（Design System）
 
-> v1.4.0 · 2026-12-30 · 适用于 Web 管理端 / 桌面端（PC）；移动端沿用独立的浅色主题
+> v1.5.0 · 2026-12-30 · 适用于 Web 管理端 / 桌面端（PC）与移动端（Android）；认证页沿用 Apple 风格
 
 ## 1. 设计方向
 
 - **PC 管理端（工作台、AI 问答、知识库、文档、会话记录、管理页）**：深色知识库工作台 —— 墨蓝黑底 + 石板卡片 + 细线边框，靛蓝 → 紫渐变只用于主操作（Ask AI / 保存），页面结构对齐参考图：左侧固定侧边栏（品牌 / 组织切换 / 分组导航 / 团队用量卡 / 账号区）+ 顶栏（标题 + 副标题 / 帮助 / 通知 / 账号）+ 主内容区。
 - **AI 问答主屏（默认首页）**：提问卡片（知识库范围 + 附件 + 新对话 + Ask AI）→ 来源知识库 chips → 推荐问题 → 筛选条（知识库 / 时间范围 / 来源文档）→ 回答卡（问题、AI 回答、置信度徽章、相关来源、复制 / 有帮助 / 需改进 / 收藏）+ 右栏（响应时间 / 引用来源 / 置信度 三指标 + 来源引用面板）→ 继续追问。
 - **认证界面（登录 / 注册）**：Apple 风格（保留）—— 纯黑顶栏、深色 tile、Action Blue 胶囊按钮、parchment 画布、SF 字体栈。
-- 三端各自维护同一套 design token 结构（Tailwind CSS v4 `@theme`，定义在各自 `src/index.css`）；PC 端（frontend / desktop）同步新深色 token。
+- **移动端（v1.5.0 起）**：同一深色主题的紧凑单列布局 —— 顶栏（渐变星标 + 品牌 +「当前页 · 版本」+ 账号胶囊）、底部五栏导航（工作台 / 知识库 / AI 问答 / 会话 / 设置）、工作台（2×2 KPI 组 + 开始提问 / 知识库 + 近 7 天问答趋势 + 最近文档）、AI 问答（提问卡片、来源知识库横向 chips、推荐问题、检索范围、回答卡、三栏指标、来源引用、继续追问）、新增会话记录页（搜索 / 全部·近 7 天·近 30 天 / 删除确认 / 打开继续对话）、系统设置（团队用量卡 + API 配置 + 检查更新）；认证页保留 Apple 浅色。
+- 三端使用同一套 design token 结构（Tailwind CSS v4 `@theme`，定义在各自 `src/index.css`）：PC 端（frontend / desktop）与移动端（mobile）均为深色知识库工作台；`mobile/src/auth.tsx` 通过 `colorScheme: light` 维持 Apple 浅色认证页。
 
 ## 2. 颜色
 
-### 2.1 PC 管理端 token（深色知识库工作台）
+### 2.1 PC 管理端 / 移动端 token（深色知识库工作台，三端一致）
 
 | Token | 值 | 用途 |
 |---|---|---|
 | `paper` | `#0a0c12` | 页面底色 |
-| `paper-soft` | `#0b0e15` | 侧栏 / 次级表面 |
+| `paper-soft` | `#0b0e15` | 侧栏 / 移动端顶栏与底栏 / 次级表面 |
 | `card` | `#10141c` | 卡片、面板、输入卡 |
 | `raised` | `#1a2030` | 选中行 / 输入 / 悬停 / 徽章底 |
 | `rule` | `#1d2434` | 细线、边框 |
@@ -88,6 +89,14 @@
 - 文档状态点：已就绪 `good`、处理中 `warn`、失败 `bad`、待处理 `ink-3`
 - 右栏指标：响应时间（s）/ 引用来源（条）/ 置信度（%）
 
+### 移动端（mobile）
+- 顶栏：sticky，渐变星标方块 + EnterpriseMind AI /「当前页 · vX.Y.Z」+ 右侧账号胶囊（渐变头像首字母 + 名称）→ 点击进入设置
+- 底部导航：固定 5 栏（工作台 / 知识库 / AI 问答 / 会话 / 设置）；active 为 `text-ink` + 图标 `text-seal` + 顶部渐变短线，底栏 `bg-paper-soft/95` + 细线 + 安全区留白
+- 工作台：2×2 KPI 组共享外框与分隔线（不再 2×2 独立卡片）→ 主按钮「开始提问」（ai-gradient）+ 次按钮「知识库」→ 问答趋势柱状图 → 最近上传文档行卡
+- AI 问答：提问卡片（textarea + 知识库范围 + 附件上传 + 新对话 / 历史会话 + Ask AI）→ 来源知识库横向滚动 chips → 空会话显示推荐问题 → 检索范围（知识库 / 时间范围 / 来源文档 + 清空筛选）→ 更早消息折叠 → 回答卡 → 三栏指标组 → 来源引用面板（默认 3 条 + 展开）→ 继续追问（换一组）
+- 会话记录：搜索 + 全部 / 近 7 天 / 近 30 天筛选 + 行内二次确认删除 + 点击行打开会话回到问答页继续追问
+- 触控目标高度 ≥ 32–36px，卡片圆角 `rounded-[14px]~[16px]`，内边距 p-3.5~4；hover 反馈改为 `active:*`
+
 ### 表单
 - 输入框：`h-9 rounded-[10px] border border-rule bg-paper`，聚焦 `border-seal/60`；弹窗输入 `bg-paper`
 - 原生 `<select>` 使用深色 `color-scheme: dark`，`option` 底色 `#10141c`
@@ -100,9 +109,9 @@
 - sm 640 / md 768 / lg 1024 / xl 1280（问答区 xl 起为左内容 + 右 340px 指标栏两栏）
 
 ## 8. 代码位置
-- Tokens：`frontend/src/index.css`（desktop 同步同一份；mobile 为独立浅色 token）
+- Tokens：`frontend/src/index.css`（desktop 同步同一份深色 token）；`mobile/src/index.css` 为同一份深色 token（另保留 Apple 认证变量）
 - Apple 认证：`src/auth.tsx`
 - 主布局：`frontend/src/components/layout/AppShell.tsx`（desktop 同步）
-- 页面：`frontend/src/pages/*.tsx`（desktop 同步；新增 `HistoryPage.tsx`）
+- 页面：`frontend/src/pages/*.tsx`（desktop 同步；含 `HistoryPage.tsx`）；`mobile/src/pages/*.tsx`（Dashboard / Knowledge / Chat / History / Settings）
 
 > AI生成

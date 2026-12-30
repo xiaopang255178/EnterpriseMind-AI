@@ -1,6 +1,6 @@
 # EnterpriseMind AI 项目框架
 
-> 企业级 RAG 知识库与智能问答平台 · UI 风格：Cohere（企业级 AI 控制台）
+> 企业级 RAG 知识库与智能问答平台 · UI 风格：深色知识库工作台（PC + 移动端）；认证页 Apple 风格
 > 文档版本：v0.18（v1.3.0 系统设置新增 API 配置；Embedding 读取组织启用配置；清理占位模型配置）
 
 ## 1. 项目定位
@@ -28,7 +28,7 @@ EnterpriseMind AI 是面向企业组织的「知识库 + RAG 问答 + AI 模型�
 | AI 模型 | 在线模型 API、Ollama 本地模型 | Provider 抽象层：OpenAI 兼容在线 API + Ollama；Embedding 独立配置 |
 | 部署 | Docker、Docker Compose、Nginx | nginx + backend + postgres + redis + minio（可选 ollama）；Nginx 托管前端构建产物并反代 API |
 | 测试 | Pytest、前端组件测试、API 集成测试 | 后端 pytest；前端组件测试（如 Vitest + Testing Library）；API 集成测试覆盖权限隔离与 RAG 链路 |
-| 移动端（Android） | React、TypeScript、Vite、Tailwind CSS、Capacitor | mobile/ 手机适配界面（首页 / 设置）；mobile/android/ 为 Capacitor 生成的 Android 原生工程 |
+| 移动端（Android） | React、TypeScript、Vite、Tailwind CSS、Capacitor | mobile/ 手机适配界面（工作台 / 知识库 / AI 问答 / 会话记录 / 设置，与 PC 同一深色主题）；APK 通过本地回环 WebView 托管 mobile/dist；mobile/android/ 为 Capacitor 生成的 Android 原生工程 |
 | PC 端（Windows） | React、TypeScript、Vite、Tailwind CSS、Electron | desktop/ 桌面宽屏界面（工作台 / 设置）；Electron 主进程 desktop/electron/main.cjs |
 | 版本更新 | release/release.json + /api/v1/updates/latest | 移动端 / 桌面端设置页「检查更新」；VPS 发布后填入下载地址 |
 
@@ -189,7 +189,7 @@ EnterpriseMind AI/
 | 9 | 数据分析页 | /analytics | AnalyticsPage.tsx | 用户活跃度 · 文档处理成功率 · 模型调用量与 Token 用量 · 问答反馈与检索效果 |
 | 10 | 系统设置页 | /settings | SettingsPage.tsx | 系统参数与运行状态 |
 
-> 认证界面风格：登录页 / 注册页 / 忘记密码 / 重置密码采用 Apple 设计规范（Action Blue #0066cc、胶囊按钮、parchment 画布、深色 tile、SF 字体栈），三端（Web / 移动端 / 桌面端）均通过 src/auth.tsx 实现；其余管理界面沿用 Cohere 风格。
+> 认证界面风格：登录页 / 注册页 / 忘记密码 / 重置密码采用 Apple 设计规范（Action Blue #0066cc、胶囊按钮、parchment 画布、深色 tile、SF 字体栈），三端（Web / 移动端 / 桌面端）均通过 src/auth.tsx 实现；其余管理界面为深色知识库工作台风格（v1.4.0 起 PC 端，v1.5.0 起移动端）。
 
 ## 7. 权限模型
 
@@ -323,7 +323,7 @@ OLLAMA_BASE_URL=http://ollama:11434
 - 递增规则：新功能 / 新界面 +minor；修复 +patch；大版本 +major；version_code 每次 +1。
 - 发布顺序：bump → 三端构建 → deploy/scripts/build_apk.py 与 build_windows.py（输出带新版本号的文件名）→ 上传 release / frontend dist / backend → VPS 重建 backend 容器 → 验证 /api/v1/health 与 /api/v1/updates/latest 返回新版本。
 - 客户端检查更新：比较远端 version_code 与本地 APP_VERSION_CODE，大于本地才提示「发现新版本」，否则提示「当前已是最新版本 vX」。
-- 当前规则应用记录：0.1.0（阶段 1 初始化）→ 0.2.0（Apple 风格认证界面）→ 0.3.0（Apple 认证界面接入真实 JWT）→ 0.4.0（RAG 主链路 v1）→ 0.5.0（阶段 4 知识库与文档管理）→ 0.6.0 → 0.7.0 → 0.8.0 → 0.9.0 → 1.0.0 → 1.1.0（unslop 界面打磨）→ 1.2.0（前端接真实后端）→ 1.3.0（API 配置）→ 1.4.0（PC 端深色工作台界面重做）。
+- 当前规则应用记录：0.1.0（阶段 1 初始化）→ 0.2.0（Apple 风格认证界面）→ 0.3.0（Apple 认证界面接入真实 JWT）→ 0.4.0（RAG 主链路 v1）→ 0.5.0（阶段 4 知识库与文档管理）→ 0.6.0 → 0.7.0 → 0.8.0 → 0.9.0 → 1.0.0 → 1.1.0（unslop 界面打磨）→ 1.2.0（前端接真实后端）→ 1.3.0（API 配置）→ 1.4.0（PC 端深色工作台界面重做）→ 1.5.0（移动端深色工作台界面重做 + 会话记录页）。
 
 ## 16. 版本—阶段对应表
 
@@ -344,6 +344,7 @@ OLLAMA_BASE_URL=http://ollama:11434
 | 1.1.0 | 界面打磨 | unslop 去 AI 味改造：纸本档案方向（暖纸色阶 + 墨 + 朱砂点缀）、中性统计卡、手绘感趋势图、索引卡来源引用、中文优先字体与 4px 网格 | 已上线 |
 | 1.2.0 | 功能接入 | 前端接入真实后端：真实登录/注册与 token 刷新、知识库/文档/问答/模型/成员角色/审计/统计全链路 API、统一 `{code,message,data}` 响应、后端新增注册/趋势接口、知识库计数、问答返回会话与消息 ID | 已上线 |
 | 1.3.0 | API 配置 | 系统设置新增 API 配置（Base URL / Key / 模型 / Embedding，可选自定义域名）、`/settings/api` 读写与连通测试、Embedding 改为读取组织启用配置、清理占位模型配置 | 已上线（本次） |
-| 1.4.0 | PC 界面重做 | 按参考图重做 PC 端为深色知识库工作台：侧边栏（品牌/组织切换/导航/用量/账号）+ 顶栏（标题/帮助/通知/账号），AI 问答主屏（提问卡片、来源知识库 chips、推荐问题、筛选条、回答卡 + 置信度、响应时间/引用/置信度指标、来源引用面板、继续追问）；新增会话记录页；/qa/ask 支持 days 与 document_id 过滤并返回 latency_ms / confidence | 已上线（本次） |
+| 1.4.0 | PC 界面重做 | 按参考图重做 PC 端为深色知识库工作台：侧边栏（品牌/组织切换/导航/用量/账号）+ 顶栏（标题/帮助/通知/账号），AI 问答主屏（提问卡片、来源知识库 chips、推荐问题、筛选条、回答卡 + 置信度、响应时间/引用/置信度指标、来源引用面板、继续追问）；新增会话记录页；/qa/ask 支持 days 与 document_id 过滤并返回 latency_ms / confidence | 已上线 |
+| 1.5.0 | 移动端界面重做 | 手机端按 PC 端同一深色知识库工作台重做：顶栏（渐变星标 + 品牌 + 当前页·版本 + 账号胶囊）+ 底部五栏导航（工作台 / 知识库 / AI 问答 / 会话 / 设置）；工作台（2×2 KPI 组、开始提问/知识库、近 7 天问答趋势柱状图、最近文档）；AI 问答主屏（提问卡片 + 知识库范围 + 附件上传 + 新对话/历史会话 + Ask AI、来源知识库 chips、推荐问题、检索范围（知识库/时间/来源文档 + 清空筛选）、回答卡（置信度徽章/响应耗时/相关来源/复制·有帮助·需改进·收藏）、三栏指标、来源引用面板、继续追问（换一组））；新增会话记录页（搜索、全部/近 7 天/近 30 天、行内确认删除、打开继续对话）；系统设置（团队用量卡、API 配置、账号、检查更新按 version_code 比较）；认证页保留 Apple 浅色风格 | 已上线（本次） |
 
 > AI生成

@@ -46,7 +46,7 @@ function Field({
 
 function MobileShell({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-screen justify-center bg-white font-ap text-ap-ink">
+    <div className="flex min-h-screen justify-center bg-white font-ap text-ap-ink" style={{ colorScheme: 'light' }}>
       <div className="flex w-full max-w-md flex-col px-6 pb-10 pt-12">
         <div className="flex items-center justify-center gap-2">
           <span className="grid h-8 w-8 place-items-center rounded-[8px] bg-ap-ink text-[15px] font-semibold text-white">
