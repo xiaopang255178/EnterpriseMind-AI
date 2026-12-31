@@ -9,7 +9,7 @@ from app.core.responses import ok
 from app.db.session import get_db
 from app.models import Conversation, Feedback, Message, User
 from app.schemas.qa import AskRequest, AskResponse, ConversationOut, FeedbackRequest, MessageOut
-from app.services.llm import get_default_model
+from app.services.llm import resolve_chat_model
 from app.services.rag import assemble_context, generate_answer, retrieve
 
 router = APIRouter(prefix="/qa", tags=["qa"])
@@ -27,7 +27,7 @@ def ask(body: AskRequest, db: Session = Depends(get_db), user: User = Depends(ge
     started = time.perf_counter()
     hits = retrieve(db, body.question, user, kb_id=body.kb_id, days=body.days, document_id=body.document_id)
     context = assemble_context(body.question, hits)
-    model = get_default_model(db, user.org_id)
+    model, model_source = resolve_chat_model(db, user.org_id)
     result = generate_answer(body.question, context, hits, model=model)
     # 置信度启发式：拒答为 0；否则按引用片段数估算（1 条 0.69 → 5 条 0.96）
     cited = len(result["citations"])
@@ -63,6 +63,8 @@ def ask(body: AskRequest, db: Session = Depends(get_db), user: User = Depends(ge
             "message_id": assistant_msg.id,
             "latency_ms": latency_ms,
             "confidence": confidence,
+            "model_source": model_source,
+            "notice": "" if model is not None else "平台尚未配置模型，当前为检索摘要模式；可在「系统设置 → API 配置」填写自己的 API Key 启用大模型回答",
         }
     )
 

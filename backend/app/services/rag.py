@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from app.core.config import get_settings
 from app.models import Document, DocumentChunk, KbMember, KnowledgeBase, User
 from app.services.embedding import embed_text
-from app.services.llm import chat_completion, get_default_embedding
+from app.services.llm import chat_completion, resolve_embedding
 
 settings = get_settings()
 TOP_K = 5
@@ -42,7 +42,8 @@ def retrieve(
             return []
         kb_ids = [kb_id]
 
-    query_vec = embed_text(question, get_default_embedding(db, user.org_id))
+    embed_cfg, _ = resolve_embedding(db, user.org_id)
+    query_vec = embed_text(question, embed_cfg)
     stmt = select(DocumentChunk).where(DocumentChunk.org_id == user.org_id, DocumentChunk.kb_id.in_(kb_ids))
     if document_id is not None:
         stmt = stmt.where(DocumentChunk.document_id == document_id)

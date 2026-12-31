@@ -8,7 +8,7 @@ from app.core.responses import ok
 from app.db.session import get_db
 from app.models import EmbeddingConfig, ModelConfig, User
 from app.services.embedding import EMBED_DIM, test_embedding
-from app.services.llm import test_model
+from app.services.llm import get_platform_default_model, get_platform_embedding, test_model
 
 router = APIRouter(prefix="/settings", tags=["settings"])
 
@@ -55,7 +55,15 @@ def _out(m: ModelConfig | None, e: EmbeddingConfig | None) -> dict:
 
 @router.get("/api")
 def get_api_config(db: Session = Depends(get_db), user: User = Depends(get_current_user)) -> dict:
-    return ok(_out(_default_model(db, user.org_id), _active_embedding(db, user.org_id)))
+    m = _default_model(db, user.org_id)
+    e = _active_embedding(db, user.org_id)
+    out = _out(m, e)
+    pm = get_platform_default_model(db) if m is None else None
+    pe = get_platform_embedding(db) if e is None else None
+    out["platform_fallback"] = bool(pm is not None)
+    out["platform_model"] = pm.model_name if pm is not None else ""
+    out["platform_embedding_fallback"] = bool(pe is not None)
+    return ok(out)
 
 
 @router.put("/api")

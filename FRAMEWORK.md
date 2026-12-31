@@ -323,7 +323,7 @@ OLLAMA_BASE_URL=http://ollama:11434
 - 递增规则：新功能 / 新界面 +minor；修复 +patch；大版本 +major；version_code 每次 +1。
 - 发布顺序：bump → 三端构建 → deploy/scripts/build_apk.py 与 build_windows.py（输出带新版本号的文件名）→ 上传 release / frontend dist / backend → VPS 重建 backend 容器 → 验证 /api/v1/health 与 /api/v1/updates/latest 返回新版本。
 - 客户端检查更新：比较远端 version_code 与本地 APP_VERSION_CODE，大于本地才提示「发现新版本」，否则提示「当前已是最新版本 vX」。
-- 当前规则应用记录：0.1.0（阶段 1 初始化）→ 0.2.0（Apple 风格认证界面）→ 0.3.0（Apple 认证界面接入真实 JWT）→ 0.4.0（RAG 主链路 v1）→ 0.5.0（阶段 4 知识库与文档管理）→ 0.6.0 → 0.7.0 → 0.8.0 → 0.9.0 → 1.0.0 → 1.1.0（unslop 界面打磨）→ 1.2.0（前端接真实后端）→ 1.3.0（API 配置）→ 1.4.0（PC 端深色工作台界面重做）→ 1.5.0（移动端深色工作台界面重做 + 会话记录页） → 1.6.0（平台基座 T1：数据模型与迁移 0006） → 1.6.1（平台基座 T2：平台管理员权限与种子）。
+- 当前规则应用记录：0.1.0（阶段 1 初始化）→ 0.2.0（Apple 风格认证界面）→ 0.3.0（Apple 认证界面接入真实 JWT）→ 0.4.0（RAG 主链路 v1）→ 0.5.0（阶段 4 知识库与文档管理）→ 0.6.0 → 0.7.0 → 0.8.0 → 0.9.0 → 1.0.0 → 1.1.0（unslop 界面打磨）→ 1.2.0（前端接真实后端）→ 1.3.0（API 配置）→ 1.4.0（PC 端深色工作台界面重做）→ 1.5.0（移动端深色工作台界面重做 + 会话记录页） → 1.6.0（平台基座 T1：数据模型与迁移 0006） → 1.6.1（平台基座 T2：平台管理员权限与种子） → 1.6.2（平台基座 T3：模型解析回退与 model_source）。
 
 ## 16. 版本—阶段对应表
 
@@ -347,6 +347,7 @@ OLLAMA_BASE_URL=http://ollama:11434
 | 1.4.0 | PC 界面重做 | 按参考图重做 PC 端为深色知识库工作台：侧边栏（品牌/组织切换/导航/用量/账号）+ 顶栏（标题/帮助/通知/账号），AI 问答主屏（提问卡片、来源知识库 chips、推荐问题、筛选条、回答卡 + 置信度、响应时间/引用/置信度指标、来源引用面板、继续追问）；新增会话记录页；/qa/ask 支持 days 与 document_id 过滤并返回 latency_ms / confidence | 已上线 |
 | 1.5.0 | 移动端界面重做 | 手机端按 PC 端同一深色知识库工作台重做：顶栏（渐变星标 + 品牌 + 当前页·版本 + 账号胶囊）+ 底部五栏导航（工作台 / 知识库 / AI 问答 / 会话 / 设置）；工作台（2×2 KPI 组、开始提问/知识库、近 7 天问答趋势柱状图、最近文档）；AI 问答主屏（提问卡片 + 知识库范围 + 附件上传 + 新对话/历史会话 + Ask AI、来源知识库 chips、推荐问题、检索范围（知识库/时间/来源文档 + 清空筛选）、回答卡（置信度徽章/响应耗时/相关来源/复制·有帮助·需改进·收藏）、三栏指标、来源引用面板、继续追问（换一组））；新增会话记录页（搜索、全部/近 7 天/近 30 天、行内确认删除、打开继续对话）；系统设置（团队用量卡、API 配置、账号、检查更新按 version_code 比较）；认证页保留 Apple 浅色风格 | 已上线 |
 | 1.6.0 | 平台基座 T1 | 数据模型与迁移 0006：users.is_platform_admin；organizations 新增 quota_qa_total / quota_docs_total；model_configs / embedding_configs 增加 scope 与可空 org_id（平台默认 / 启用项部分唯一索引）；新增 invite_codes、platform_settings 表 | 已上线 |
-| 1.6.1 | 平台基座 T2 | 平台管理员权限与种子：core/deps.py 新增 require_platform_admin；/auth/login、/auth/register、/auth/me 返回 is_platform_admin；种子管理员标记为平台管理员；新增 platform_settings 服务（读取合并默认值 / 更新 / 首次写入默认行：register_mode 取 env REGISTER_MODE 默认 open、默认额度 100 / 20）；新增 tests/test_platform.py | 已上线（本次） |
+| 1.6.1 | 平台基座 T2 | 平台管理员权限与种子：core/deps.py 新增 require_platform_admin；/auth/login、/auth/register、/auth/me 返回 is_platform_admin；种子管理员标记为平台管理员；新增 platform_settings 服务（读取合并默认值 / 更新 / 首次写入默认行：register_mode 取 env REGISTER_MODE 默认 open、默认额度 100 / 20）；新增 tests/test_platform.py | 已上线 |
+| 1.6.2 | 平台基座 T3 | 模型解析回退：llm.py 新增 get_platform_default_model / get_platform_embedding / resolve_chat_model / resolve_embedding（组织自配优先 → 平台默认 Key → 都无）；问答、检索、文档向量化统一走解析函数；/qa/ask 返回 model_source（org / platform / null）与 notice（未配置模型时提示检索摘要模式）；/settings/api 返回平台兜底状态；新增 3 项测试 | 已上线（本次） |
 
 > AI生成

@@ -34,12 +34,52 @@ def get_default_model(db: Session, org_id: int) -> ModelConfig | None:
     )
 
 
+def get_platform_default_model(db: Session) -> ModelConfig | None:
+    """平台级默认对话模型（平台 Key 池，scope='platform'）。"""
+    return db.scalar(
+        select(ModelConfig)
+        .where(ModelConfig.scope == "platform", ModelConfig.is_default.is_(True), ModelConfig.enabled.is_(True))
+        .order_by(ModelConfig.id.desc())
+    )
+
+
+def resolve_chat_model(db: Session, org_id: int) -> tuple[ModelConfig | None, str | None]:
+    """模型解析：组织自配默认优先，否则回退平台默认 Key；都没有返回 (None, None)。"""
+    model = get_default_model(db, org_id)
+    if model is not None:
+        return model, "org"
+    platform_model = get_platform_default_model(db)
+    if platform_model is not None:
+        return platform_model, "platform"
+    return None, None
+
+
 def get_default_embedding(db: Session, org_id: int) -> EmbeddingConfig | None:
     return db.scalar(
         select(EmbeddingConfig)
         .where(EmbeddingConfig.org_id == org_id, EmbeddingConfig.is_active.is_(True))
         .order_by(EmbeddingConfig.id.desc())
     )
+
+
+def get_platform_embedding(db: Session) -> EmbeddingConfig | None:
+    """平台级启用的 Embedding（平台 Key 池，scope='platform'）。"""
+    return db.scalar(
+        select(EmbeddingConfig)
+        .where(EmbeddingConfig.scope == "platform", EmbeddingConfig.is_active.is_(True))
+        .order_by(EmbeddingConfig.id.desc())
+    )
+
+
+def resolve_embedding(db: Session, org_id: int) -> tuple[EmbeddingConfig | None, str | None]:
+    """Embedding 解析：组织启用优先，否则回退平台启用项；都没有返回 (None, None)。"""
+    cfg = get_default_embedding(db, org_id)
+    if cfg is not None:
+        return cfg, "org"
+    platform_cfg = get_platform_embedding(db)
+    if platform_cfg is not None:
+        return platform_cfg, "platform"
+    return None, None
 
 
 def _endpoint(base_url: str, provider_type: str) -> str:
