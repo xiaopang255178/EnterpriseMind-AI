@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from app.core.security import hash_password
 from app.db.session import SessionLocal
 from app.models import Organization, Permission, Role, RolePermission, User, UserRole
+from app.services.platform_settings import ensure_platform_settings
 
 PERMISSIONS: list[tuple[str, str, str]] = [
     ("org:read", "查看组织信息", "org"),
@@ -96,14 +97,18 @@ def seed_default(db: Session) -> None:
             password_hash=hash_password(DEFAULT_ADMIN["password"]),
             display_name=DEFAULT_ADMIN["display_name"],
             status="active",
+            is_platform_admin=True,
         )
         db.add(admin)
         db.flush()
+    elif not admin.is_platform_admin:
+        admin.is_platform_admin = True
 
     has_role = db.scalar(select(UserRole).where(UserRole.user_id == admin.id, UserRole.role_id == roles["owner"].id))
     if has_role is None:
         db.add(UserRole(user_id=admin.id, role_id=roles["owner"].id))
 
+    ensure_platform_settings(db)
     db.commit()
 
 

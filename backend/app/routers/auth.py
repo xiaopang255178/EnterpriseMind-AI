@@ -43,6 +43,7 @@ def login(body: LoginRequest, db: Session = Depends(get_db)) -> dict:
                 "org_id": user.org_id,
                 "email": user.email,
                 "display_name": user.display_name,
+                "is_platform_admin": user.is_platform_admin,
                 "roles": get_user_role_codes(db, user.id),
             },
         }
@@ -86,6 +87,7 @@ def register(body: RegisterRequest, db: Session = Depends(get_db)) -> dict:
                 "org_id": user.org_id,
                 "email": user.email,
                 "display_name": user.display_name,
+                "is_platform_admin": False,
                 "roles": ["owner"],
             },
         }
@@ -117,6 +119,7 @@ def me(user: User = Depends(get_current_user), db: Session = Depends(get_db)) ->
             "email": user.email,
             "display_name": user.display_name,
             "status": user.status,
+            "is_platform_admin": user.is_platform_admin,
             "roles": get_user_role_codes(db, user.id),
             "permissions": get_user_permission_codes(db, user.id),
         }

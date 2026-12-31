@@ -77,6 +77,13 @@ def require_permission(code: str):
     return _checker
 
 
+def require_platform_admin(user: User = Depends(get_current_user)) -> User:
+    """FastAPI 依赖：校验当前用户是平台管理员（跨组织管理权限）。"""
+    if not getattr(user, "is_platform_admin", False):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="需要平台管理员权限")
+    return user
+
+
 def ensure_kb_access(db: Session, user: User, kb_id: int, level: str = "viewer") -> KnowledgeBase:
     """知识库成员权限校验：组织 owner/admin 全量访问，其他用户需为 KB 成员且等级满足。"""
     from app.models import KnowledgeBase
