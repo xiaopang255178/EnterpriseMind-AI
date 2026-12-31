@@ -4,7 +4,7 @@
 
 ## 项目简介
 
-EnterpriseMind AI 是面向企业组织的「知识库 + RAG 问答 + AI 模型管理 + 企业治理」一体化平台：多租户组织隔离、知识库与文档全生命周期管理、RAG 检索增强问答（来源引用 / 拒答 / 多轮会话）、统一 LLM / Embedding Provider 管理（在线 API + Ollama）、RBAC 权限、审计与运营分析。
+EnterpriseMind AI 是面向企业组织的「知识库 + RAG 问答 + AI 模型管理 + 企业治理」一体化平台：多租户组织隔离、知识库与文档全生命周期管理、RAG 检索增强问答（来源引用 / 拒答 / 多轮会话）、统一 LLM / Embedding Provider 管理（在线 API + Ollama）、RBAC 权限、审计与运营分析；平台控制台面向平台管理员提供组织与额度管理、平台模型 Key 池（组织未自配时自动兑底）、邀请码与注册策略（开放 / 邀请码 / 关闭）。
 
 ## 技术架构
 
@@ -103,7 +103,8 @@ EnterpriseMind AI/
 ## 项目文档
 
 - [FRAMEWORK.md](FRAMEWORK.md)：项目框架（功能模块、17 张数据表、API 设计、里程碑、版本迭代规则）
-- [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md)：设计规范（PC 与移动端深色知识库工作台、认证页 Apple 风格）
+- [API.md](API.md)：后端接口清单（认证、知识库、文档、问答、模型、平台控制台、系统）
+- [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md)：设计规范（PC 与移动端深色知识库工作台、平台控制台、认证页 Apple 风格）
 - [PLAN_TRIAL.md](PLAN_TRIAL.md)：对外试用版升级设计（v1.6.0–v1.10.0 平台化改造路线图、决策日志与验收标准）
 
 ## 本地开发
