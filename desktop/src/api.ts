@@ -20,6 +20,7 @@ export type AuthUser = {
   display_name: string
   username?: string
   status?: string
+  is_platform_admin?: boolean
   roles: string[]
   permissions?: string[]
 }
@@ -112,7 +113,7 @@ export async function login(email: string, password: string): Promise<AuthUser> 
   return data.user
 }
 
-export async function register(payload: { name: string; email: string; password: string; org_name?: string }): Promise<AuthUser> {
+export async function register(payload: { name: string; email: string; password: string; org_name?: string; invite_code?: string }): Promise<AuthUser> {
   const data = await request<{ token: TokenPair; user: AuthUser }>(
     '/auth/register',
     { method: 'POST', body: json(payload) },
@@ -225,6 +226,8 @@ export type AskResult = {
   message_id: number
   latency_ms?: number
   confidence?: number
+  model_source?: 'org' | 'platform' | null
+  notice?: string
 }
 export type Conversation = { id: number; kb_id: number | null; title: string; created_at: string; updated_at: string }
 export type ChatMessage = { id: number; role: string; content: string; citations: Citation[]; created_at: string }
@@ -357,6 +360,9 @@ export type ApiConfig = {
   embedding_model: string
   embedding_dimension: number
   embedding_has_api_key: boolean
+  platform_fallback?: boolean
+  platform_model?: string
+  platform_embedding_fallback?: boolean
 }
 
 export type ApiConfigInput = {
@@ -430,6 +436,9 @@ export type UpdateInfo = {
 
 export const health = () => request<HealthInfo>('/health', {}, { auth: false })
 
+export type RegisterMode = 'open' | 'invite' | 'closed'
+export const getRegistrationPolicy = () => request<{ mode: RegisterMode }>('/auth/registration-policy', {}, { auth: false })
+
 export async function fetchLatestUpdate(platform: 'android' | 'windows'): Promise<UpdateInfo | null> {
   try {
     return await request<UpdateInfo>(`/updates/latest?platform=${platform}`, {}, { auth: false })
@@ -437,3 +446,144 @@ export async function fetchLatestUpdate(platform: 'android' | 'windows'): Promis
     return null
   }
 }
+
+/* ── 平台控制台（仅平台管理员） ── */
+export type PlatformOverview = {
+  organizations: number
+  users: number
+  documents: number
+  conversations: number
+  platform_models: number
+  platform_embeddings: number
+  platform_model_ready: boolean
+  platform_embedding_ready: boolean
+  register_mode: RegisterMode
+  default_quota_qa: number
+  default_quota_docs: number
+}
+
+export type PlatformOrg = {
+  id: number
+  name: string
+  slug: string
+  status: string
+  created_at: string | null
+  users: number
+  documents: number
+  conversations: number
+  quota_qa_total: number
+  quota_docs_total: number
+  has_own_model: boolean
+  has_own_embedding: boolean
+}
+
+export type PlatformOrgPage = { items: PlatformOrg[]; total: number; page: number; page_size: number }
+
+export type PlatformModel = {
+  id: number
+  scope: string
+  name: string
+  provider_type: string
+  base_url: string
+  has_api_key: boolean
+  api_key_masked: string
+  model_name: string
+  timeout_seconds: number
+  is_default: boolean
+  enabled: boolean
+  created_at: string | null
+}
+
+export type PlatformEmbedding = {
+  id: number
+  scope: string
+  name: string
+  provider_type: string
+  base_url: string
+  has_api_key: boolean
+  api_key_masked: string
+  model_name: string
+  dimension: number
+  is_active: boolean
+  created_at: string | null
+}
+
+export type InviteCodeItem = {
+  id: number
+  code: string
+  note: string
+  max_uses: number
+  used_count: number
+  bonus_qa: number
+  expires_at: string | null
+  enabled: boolean
+  expired: boolean
+  exhausted: boolean
+  created_at: string | null
+}
+
+export type PlatformSettings = { register_mode: RegisterMode; default_quota_qa: number; default_quota_docs: number }
+
+export type PlatformModelInput = {
+  name: string
+  provider_type?: string
+  base_url?: string
+  api_key?: string
+  model_name: string
+  timeout_seconds?: number
+  is_default?: boolean
+  enabled?: boolean
+}
+
+export type PlatformEmbeddingInput = {
+  name: string
+  provider_type?: string
+  base_url?: string
+  api_key?: string
+  model_name: string
+  dimension?: number
+  is_active?: boolean
+}
+
+export const platformOverview = () => request<PlatformOverview>('/platform/overview')
+
+export function platformOrganizations(params: { query?: string; page?: number; page_size?: number } = {}): Promise<PlatformOrgPage> {
+  const q = new URLSearchParams()
+  if (params.query) q.set('query', params.query)
+  q.set('page', String(params.page ?? 1))
+  q.set('page_size', String(params.page_size ?? 20))
+  return request<PlatformOrgPage>(`/platform/organizations?${q.toString()}`)
+}
+
+export const platformUpdateOrg = (id: number, body: { status?: string; quota_qa_total?: number; quota_docs_total?: number }) =>
+  request<{ id: number; name: string; status: string; quota_qa_total: number; quota_docs_total: number }>(`/platform/organizations/${id}`, {
+    method: 'PATCH',
+    body: json(body),
+  })
+
+export const platformModels = () => request<PlatformModel[]>('/platform/models')
+export const platformCreateModel = (body: PlatformModelInput) =>
+  request<PlatformModel>('/platform/models', { method: 'POST', body: json(body) })
+export const platformUpdateModel = (id: number, body: Partial<PlatformModelInput>) =>
+  request<PlatformModel>(`/platform/models/${id}`, { method: 'PATCH', body: json(body) })
+export const platformDeleteModel = (id: number) => request<null>(`/platform/models/${id}`, { method: 'DELETE' })
+export const platformTestModel = (id: number) => request<TestResult>(`/platform/models/${id}/test`, { method: 'POST' })
+
+export const platformEmbeddings = () => request<PlatformEmbedding[]>('/platform/embeddings')
+export const platformCreateEmbedding = (body: PlatformEmbeddingInput) =>
+  request<PlatformEmbedding>('/platform/embeddings', { method: 'POST', body: json(body) })
+export const platformUpdateEmbedding = (id: number, body: Partial<PlatformEmbeddingInput>) =>
+  request<PlatformEmbedding>(`/platform/embeddings/${id}`, { method: 'PATCH', body: json(body) })
+export const platformDeleteEmbedding = (id: number) => request<null>(`/platform/embeddings/${id}`, { method: 'DELETE' })
+export const platformTestEmbedding = (id: number) => request<TestResult>(`/platform/embeddings/${id}/test`, { method: 'POST' })
+
+export const platformInvites = () => request<InviteCodeItem[]>('/platform/invite-codes')
+export const platformCreateInvite = (body: { code?: string; note?: string; max_uses?: number; bonus_qa?: number; expires_at?: string | null }) =>
+  request<InviteCodeItem>('/platform/invite-codes', { method: 'POST', body: json(body) })
+export const platformUpdateInvite = (id: number, body: { enabled?: boolean; note?: string }) =>
+  request<InviteCodeItem>(`/platform/invite-codes/${id}`, { method: 'PATCH', body: json(body) })
+export const platformDeleteInvite = (id: number) => request<null>(`/platform/invite-codes/${id}`, { method: 'DELETE' })
+
+export const platformSettings = () => request<PlatformSettings>('/platform/settings')
+export const platformSaveSettings = (body: Partial<PlatformSettings>) =>
+  request<PlatformSettings>('/platform/settings', { method: 'PUT', body: json(body) })

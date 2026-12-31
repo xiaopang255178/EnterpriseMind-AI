@@ -10,10 +10,11 @@ import { DocumentsPage } from './pages/DocumentsPage'
 import { HistoryPage } from './pages/HistoryPage'
 import { KnowledgePage } from './pages/KnowledgePage'
 import { ModelsPage } from './pages/ModelsPage'
+import { PlatformPage } from './pages/PlatformPage'
 import { SettingsPage } from './pages/SettingsPage'
 import { UsersPage } from './pages/UsersPage'
 
-const APP_VERSION = '1.6.4'
+const APP_VERSION = '1.6.5'
 
 const PAGE_META: Record<NavKey, { title: string; description: string }> = {
   chat: { title: 'AI 问答', description: '基于企业知识库的检索增强问答，回答附带来源引用' },
@@ -26,6 +27,7 @@ const PAGE_META: Record<NavKey, { title: string; description: string }> = {
   analytics: { title: '数据分析', description: '活跃度、成功率与 Token 用量' },
   audit: { title: '审计日志', description: '登录、操作与模型调用记录' },
   settings: { title: '系统设置', description: 'API 配置、运行参数与版本' },
+  platform: { title: '平台控制台', description: '平台侧配置：组织与额度、平台模型 Key 池、邀请码与注册策略' },
 }
 
 function App() {
@@ -113,6 +115,7 @@ function App() {
       {page === 'users' ? <UsersPage /> : null}
       {page === 'audit' ? <AuditPage /> : null}
       {page === 'analytics' ? <AnalyticsPage /> : null}
+      {page === 'platform' && user.is_platform_admin ? <PlatformPage /> : null}
       {page === 'settings' ? <SettingsPage user={user} version={APP_VERSION} onLogout={handleLogout} /> : null}
     </AppShell>
   )
