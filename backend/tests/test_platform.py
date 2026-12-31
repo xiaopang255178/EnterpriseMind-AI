@@ -222,6 +222,8 @@ def test_platform_organizations_list_and_patch(client, admin_headers):
 
 
 def test_platform_invites_and_settings(client, admin_headers):
+    # 先在开放模式注册一个普通用户（后面用来验证 403）
+    uh, _ = _user_headers(client, email="plain@example.com")
     r = client.post("/api/v1/platform/invite-codes", json={"note": "试用批次", "max_uses": 2, "bonus_qa": 30}, headers=admin_headers)
     assert r.status_code == 201, r.text
     inv = r.json()["data"]
@@ -245,5 +247,4 @@ def test_platform_invites_and_settings(client, admin_headers):
     assert ov["register_mode"] == "invite" and ov["default_quota_qa"] == 80
 
     # 普通用户不能改平台设置
-    uh, _ = _user_headers(client, email="plain@example.com")
     assert client.put("/api/v1/platform/settings", json={"register_mode": "open"}, headers=uh).status_code == 403

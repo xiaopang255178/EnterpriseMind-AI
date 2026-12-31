@@ -13,6 +13,8 @@ from app.db.seed import ensure_org_roles
 from app.db.session import get_db
 from app.models import Organization, User, UserRole
 from app.schemas.auth import LoginRequest, RefreshRequest, RegisterRequest, TokenPair
+from app.services.platform_settings import get_platform_settings
+from app.services.registration import consume_invite_code
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -50,15 +52,36 @@ def login(body: LoginRequest, db: Session = Depends(get_db)) -> dict:
     )
 
 
+@router.get("/registration-policy")
+def registration_policy(db: Session = Depends(get_db)) -> dict:
+    """公开：当前注册策略（供注册页渲染开放 / 邀请码 / 关闭）。"""
+    return ok({"mode": get_platform_settings(db)["register_mode"]})
+
+
 @router.post("/register", status_code=status.HTTP_201_CREATED)
 def register(body: RegisterRequest, db: Session = Depends(get_db)) -> dict:
     email = body.email.strip().lower()
     if db.scalar(select(User).where(User.email == email)) is not None:
         raise HTTPException(status_code=409, detail="邮箱已被注册")
+
+    platform = get_platform_settings(db)
+    mode = platform["register_mode"]
+    if mode == "closed":
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="当前未开放注册")
+    invite = None
+    if mode == "invite":
+        invite = consume_invite_code(db, body.invite_code)
+        if invite is None:
+            raise HTTPException(status_code=400, detail="邀请码无效或已用尽")
+
+    quota_qa = int(platform["default_quota_qa"]) + (invite.bonus_qa if invite is not None else 0)
+    quota_docs = int(platform["default_quota_docs"])
     org = Organization(
         name=(body.org_name or f"{body.name.strip()} 的组织").strip(),
         slug=f"org-{uuid4().hex[:10]}",
         status="active",
+        quota_qa_total=quota_qa,
+        quota_docs_total=quota_docs,
     )
     db.add(org)
     db.flush()

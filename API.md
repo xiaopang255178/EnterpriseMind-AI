@@ -8,7 +8,8 @@
 | 方法 | 路径 | 说明 |
 |---|---|---|
 | POST | /auth/login | 登录，返回 access/refresh token |
-| POST | /auth/register | 自助注册（创建组织并成为所有者，返回 token + user） |
+| POST | /auth/register | 自助注册（创建试用组织并成为所有者；受平台注册策略约束：open 直接成功 / invite 需 `invite_code` / closed 返回 403；新组织额度 = 平台默认额度 + 邀请码 bonus_qa） |
+| GET | /auth/registration-policy | 公开：当前注册策略 `{mode: open\|invite\|closed}` |
 | POST | /auth/refresh | 刷新 token |
 | POST | /auth/logout | 登出 |
 | GET | /auth/me | 当前用户信息 |

@@ -15,6 +15,7 @@ class RegisterRequest(BaseModel):
     email: str = Field(min_length=3, max_length=255)
     password: str = Field(min_length=8, max_length=128)
     org_name: str = Field(default="", max_length=120)
+    invite_code: str = Field(default="", max_length=32)
 
 
 class TokenPair(BaseModel):
@@ -31,5 +32,6 @@ class UserMe(BaseModel):
     email: str
     display_name: str
     status: str
+    is_platform_admin: bool = False
     roles: list[str] = []
     permissions: list[str] = []

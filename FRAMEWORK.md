@@ -323,7 +323,7 @@ OLLAMA_BASE_URL=http://ollama:11434
 - 递增规则：新功能 / 新界面 +minor；修复 +patch；大版本 +major；version_code 每次 +1。
 - 发布顺序：bump → 三端构建 → deploy/scripts/build_apk.py 与 build_windows.py（输出带新版本号的文件名）→ 上传 release / frontend dist / backend → VPS 重建 backend 容器 → 验证 /api/v1/health 与 /api/v1/updates/latest 返回新版本。
 - 客户端检查更新：比较远端 version_code 与本地 APP_VERSION_CODE，大于本地才提示「发现新版本」，否则提示「当前已是最新版本 vX」。
-- 当前规则应用记录：0.1.0（阶段 1 初始化）→ 0.2.0（Apple 风格认证界面）→ 0.3.0（Apple 认证界面接入真实 JWT）→ 0.4.0（RAG 主链路 v1）→ 0.5.0（阶段 4 知识库与文档管理）→ 0.6.0 → 0.7.0 → 0.8.0 → 0.9.0 → 1.0.0 → 1.1.0（unslop 界面打磨）→ 1.2.0（前端接真实后端）→ 1.3.0（API 配置）→ 1.4.0（PC 端深色工作台界面重做）→ 1.5.0（移动端深色工作台界面重做 + 会话记录页） → 1.6.0（平台基座 T1：数据模型与迁移 0006） → 1.6.1（平台基座 T2：平台管理员权限与种子） → 1.6.2（平台基座 T3：模型解析回退与 model_source） → 1.6.3（平台基座 T4：平台路由组 /api/v1/platform/*）。
+- 当前规则应用记录：0.1.0（阶段 1 初始化）→ 0.2.0（Apple 风格认证界面）→ 0.3.0（Apple 认证界面接入真实 JWT）→ 0.4.0（RAG 主链路 v1）→ 0.5.0（阶段 4 知识库与文档管理）→ 0.6.0 → 0.7.0 → 0.8.0 → 0.9.0 → 1.0.0 → 1.1.0（unslop 界面打磨）→ 1.2.0（前端接真实后端）→ 1.3.0（API 配置）→ 1.4.0（PC 端深色工作台界面重做）→ 1.5.0（移动端深色工作台界面重做 + 会话记录页） → 1.6.0（平台基座 T1：数据模型与迁移 0006） → 1.6.1（平台基座 T2：平台管理员权限与种子） → 1.6.2（平台基座 T3：模型解析回退与 model_source） → 1.6.3（平台基座 T4：平台路由组 /api/v1/platform/*） → 1.6.4（平台基座 T5：注册策略三态与邀请码原子核销）。
 
 ## 16. 版本—阶段对应表
 
@@ -349,6 +349,7 @@ OLLAMA_BASE_URL=http://ollama:11434
 | 1.6.0 | 平台基座 T1 | 数据模型与迁移 0006：users.is_platform_admin；organizations 新增 quota_qa_total / quota_docs_total；model_configs / embedding_configs 增加 scope 与可空 org_id（平台默认 / 启用项部分唯一索引）；新增 invite_codes、platform_settings 表 | 已上线 |
 | 1.6.1 | 平台基座 T2 | 平台管理员权限与种子：core/deps.py 新增 require_platform_admin；/auth/login、/auth/register、/auth/me 返回 is_platform_admin；种子管理员标记为平台管理员；新增 platform_settings 服务（读取合并默认值 / 更新 / 首次写入默认行：register_mode 取 env REGISTER_MODE 默认 open、默认额度 100 / 20）；新增 tests/test_platform.py | 已上线 |
 | 1.6.2 | 平台基座 T3 | 模型解析回退：llm.py 新增 get_platform_default_model / get_platform_embedding / resolve_chat_model / resolve_embedding（组织自配优先 → 平台默认 Key → 都无）；问答、检索、文档向量化统一走解析函数；/qa/ask 返回 model_source（org / platform / null）与 notice（未配置模型时提示检索摘要模式）；/settings/api 返回平台兜底状态；新增 3 项测试 | 已上线 |
-| 1.6.3 | 平台基座 T4 | 新增平台路由组 /api/v1/platform/*（routers/platform.py，注册进 main.py）：overview；organizations 列表/搜索/分页 + PATCH 停用启用/调整额度；models 与 embeddings 平台 Key 池 CRUD + 设为默认唯一 + 测试 + Key 掩码；invite-codes 生成/禁用/删除；settings 读写（register_mode / 默认额度）；全部依赖 require_platform_admin，平台操作写审计（detail.platform=true）；tests/test_platform.py 扩展 5 项；API.md 新增平台接口表 | 已上线（本次） |
+| 1.6.3 | 平台基座 T4 | 新增平台路由组 /api/v1/platform/*（routers/platform.py，注册进 main.py）：overview；organizations 列表/搜索/分页 + PATCH 停用启用/调整额度；models 与 embeddings 平台 Key 池 CRUD + 设为默认唯一 + 测试 + Key 掩码；invite-codes 生成/禁用/删除；settings 读写（register_mode / 默认额度）；全部依赖 require_platform_admin，平台操作写审计（detail.platform=true）；tests/test_platform.py 扩展 5 项；API.md 新增平台接口表 | 已上线 |
+| 1.6.4 | 平台基座 T5 | 注册流程与注册策略：RegisterRequest 增加 invite_code；POST /auth/register 按 platform_settings.register_mode 处理（closed → 403 未开放注册；invite → services/registration.py 原子核销邀请码，无效/过期/用尽/禁用 → 400 邀请码无效或已用尽；open 直接创建）；新组织 quota_qa_total = 默认额度 + 邀请码 bonus_qa，quota_docs_total = 默认额度；新增公开端点 GET /auth/registration-policy；新增 tests/test_registration.py 3 项并修复一处测试顺序；API.md 同步 | 已上线（本次） |
 
 > AI生成

@@ -13,7 +13,7 @@ import { ModelsPage } from './pages/ModelsPage'
 import { SettingsPage } from './pages/SettingsPage'
 import { UsersPage } from './pages/UsersPage'
 
-const APP_VERSION = '1.6.3'
+const APP_VERSION = '1.6.4'
 
 const PAGE_META: Record<NavKey, { title: string; description: string }> = {
   chat: { title: 'AI 问答', description: '基于企业知识库的检索增强问答，回答附带来源引用' },
