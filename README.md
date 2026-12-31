@@ -104,6 +104,7 @@ EnterpriseMind AI/
 
 - [FRAMEWORK.md](FRAMEWORK.md)：项目框架（功能模块、17 张数据表、API 设计、里程碑、版本迭代规则）
 - [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md)：设计规范（PC 与移动端深色知识库工作台、认证页 Apple 风格）
+- [PLAN_TRIAL.md](PLAN_TRIAL.md)：对外试用版升级设计（v1.6.0–v1.10.0 平台化改造路线图、决策日志与验收标准）
 
 ## 本地开发
 

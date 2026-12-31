@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, JSON, String, Text, UniqueConstraint
+from sqlalchemy import Boolean, DateTime, ForeignKey, Index, Integer, JSON, String, Text, UniqueConstraint, text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
@@ -18,6 +18,8 @@ class Organization(Base):
     name: Mapped[str] = mapped_column(String(120), nullable=False)
     slug: Mapped[str] = mapped_column(String(120), nullable=False, unique=True, index=True)
     status: Mapped[str] = mapped_column(String(20), nullable=False, default="active")
+    quota_qa_total: Mapped[int] = mapped_column(Integer, nullable=False, default=100)
+    quota_docs_total: Mapped[int] = mapped_column(Integer, nullable=False, default=20)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False)
 
@@ -32,6 +34,7 @@ class User(Base):
     password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
     display_name: Mapped[str] = mapped_column(String(120), nullable=False, default="")
     status: Mapped[str] = mapped_column(String(20), nullable=False, default="active")
+    is_platform_admin: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False)
@@ -196,10 +199,20 @@ class Message(Base):
 
 class ModelConfig(Base):
     __tablename__ = "model_configs"
-    __table_args__ = (UniqueConstraint("org_id", "name", name="uq_model_configs_org_name"),)
+    __table_args__ = (
+        UniqueConstraint("org_id", "name", name="uq_model_configs_org_name"),
+        Index(
+            "uq_model_configs_platform_default",
+            "scope",
+            unique=True,
+            postgresql_where=text("scope = 'platform' AND is_default"),
+            sqlite_where=text("scope = 'platform' AND is_default = 1"),
+        ),
+    )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    org_id: Mapped[int] = mapped_column(ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False, index=True)
+    org_id: Mapped[int | None] = mapped_column(ForeignKey("organizations.id", ondelete="CASCADE"), nullable=True, index=True)
+    scope: Mapped[str] = mapped_column(String(16), nullable=False, default="org")
     name: Mapped[str] = mapped_column(String(120), nullable=False)
     provider_type: Mapped[str] = mapped_column(String(32), nullable=False, default="openai_compatible")
     base_url: Mapped[str] = mapped_column(String(512), nullable=False, default="")
@@ -215,10 +228,20 @@ class ModelConfig(Base):
 
 class EmbeddingConfig(Base):
     __tablename__ = "embedding_configs"
-    __table_args__ = (UniqueConstraint("org_id", "name", name="uq_embedding_configs_org_name"),)
+    __table_args__ = (
+        UniqueConstraint("org_id", "name", name="uq_embedding_configs_org_name"),
+        Index(
+            "uq_embedding_configs_platform_active",
+            "scope",
+            unique=True,
+            postgresql_where=text("scope = 'platform' AND is_active"),
+            sqlite_where=text("scope = 'platform' AND is_active = 1"),
+        ),
+    )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    org_id: Mapped[int] = mapped_column(ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False, index=True)
+    org_id: Mapped[int | None] = mapped_column(ForeignKey("organizations.id", ondelete="CASCADE"), nullable=True, index=True)
+    scope: Mapped[str] = mapped_column(String(16), nullable=False, default="org")
     name: Mapped[str] = mapped_column(String(120), nullable=False)
     provider_type: Mapped[str] = mapped_column(String(32), nullable=False, default="openai_compatible")
     base_url: Mapped[str] = mapped_column(String(512), nullable=False, default="")
@@ -246,6 +269,29 @@ class AuditLog(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
 
 
+class InviteCode(Base):
+    __tablename__ = "invite_codes"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    code: Mapped[str] = mapped_column(String(32), nullable=False, unique=True, index=True)
+    note: Mapped[str] = mapped_column(String(255), nullable=False, default="")
+    max_uses: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    used_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    bonus_qa: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    created_by: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+
+class PlatformSetting(Base):
+    __tablename__ = "platform_settings"
+
+    key: Mapped[str] = mapped_column(String(64), primary_key=True)
+    value: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False)
+
+
 __all__ = [
     "Organization",
     "User",
@@ -264,5 +310,7 @@ __all__ = [
     "ModelConfig",
     "EmbeddingConfig",
     "AuditLog",
+    "InviteCode",
+    "PlatformSetting",
     "utcnow",
 ]
