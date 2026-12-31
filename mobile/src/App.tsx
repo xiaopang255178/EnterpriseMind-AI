@@ -9,8 +9,8 @@ import { Settings } from './pages/Settings'
 
 type TabId = 'dashboard' | 'knowledge' | 'chat' | 'history' | 'settings'
 
-const APP_VERSION = '1.6.5'
-const APP_VERSION_CODE = 21
+const APP_VERSION = '1.6.6'
+const APP_VERSION_CODE = 22
 
 const TABS: { id: TabId; label: string }[] = [
   { id: 'dashboard', label: '工作台' },

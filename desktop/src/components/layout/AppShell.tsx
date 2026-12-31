@@ -13,6 +13,7 @@ export type NavKey =
   | 'audit'
   | 'analytics'
   | 'settings'
+  | 'platform'
 
 type NavItem = { key: NavKey; label: string }
 
@@ -119,6 +120,13 @@ function NavIcon({ name }: { name: NavKey }) {
         <svg {...s}>
           <path d="M3.5 3.5v17h17" />
           <path d="M8 16.5v-5M12.5 16.5V7.5M17 16.5v-7.5" />
+        </svg>
+      )
+    case 'platform':
+      return (
+        <svg {...s}>
+          <path d="M12 3l8 3v6c0 4.6-3.4 7.6-8 9-4.6-1.4-8-4.4-8-9V6z" />
+          <path d="M9 11.5l2 2 4-4.2" />
         </svg>
       )
     default:
@@ -295,6 +303,26 @@ export function AppShell({
               </div>
             </div>
           ))}
+          {user.is_platform_admin ? (
+            <div>
+              <p className="mt-4 px-2 text-[11px] tracking-wide text-ink-3">平台管理</p>
+              <div className="mt-1 space-y-0.5">
+                <button
+                  type="button"
+                  onClick={() => onNavigate('platform')}
+                  aria-current={current === 'platform' ? 'page' : undefined}
+                  className={`flex h-9 w-full items-center gap-2.5 rounded-[10px] px-2.5 text-left text-[13px] transition-colors ${
+                    current === 'platform' ? 'bg-seal/15 font-medium text-ink' : 'text-ink-2 hover:bg-raised hover:text-ink'
+                  }`}
+                >
+                  <span className={current === 'platform' ? 'text-seal' : 'text-ink-3'}>
+                    <NavIcon name="platform" />
+                  </span>
+                  平台控制台
+                </button>
+              </div>
+            </div>
+          ) : null}
         </nav>
 
         {/* 用量卡片 */}
