@@ -101,6 +101,9 @@ async function request<T>(path: string, init: RequestInit = {}, opts: { auth?: b
 
 const json = (data: unknown) => JSON.stringify(data)
 
+export type RegisterMode = 'open' | 'invite' | 'closed'
+export const getRegistrationPolicy = () => request<{ mode: RegisterMode }>('/auth/registration-policy', {}, { auth: false })
+
 /* ── 认证 ── */
 export async function login(email: string, password: string): Promise<AuthUser> {
   const data = await request<{ token: TokenPair; user: AuthUser }>(
@@ -112,7 +115,7 @@ export async function login(email: string, password: string): Promise<AuthUser> 
   return data.user
 }
 
-export async function register(payload: { name: string; email: string; password: string; org_name?: string }): Promise<AuthUser> {
+export async function register(payload: { name: string; email: string; password: string; org_name?: string; invite_code?: string }): Promise<AuthUser> {
   const data = await request<{ token: TokenPair; user: AuthUser }>(
     '/auth/register',
     { method: 'POST', body: json(payload) },

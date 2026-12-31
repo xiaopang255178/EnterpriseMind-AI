@@ -1,5 +1,5 @@
-import { useState, type FormEvent, type ReactNode } from 'react'
-import { ApiError, login, register, type AuthUser } from './api'
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
+import { ApiError, getRegistrationPolicy, login, register, type AuthUser, type RegisterMode } from './api'
 
 type AuthScreen = 'login' | 'register'
 
@@ -66,9 +66,11 @@ function MobileShell({ children }: { children: ReactNode }) {
 function LoginScreen({
   onAuthenticated,
   go,
+  allowRegister = true,
 }: {
   onAuthenticated: (user: AuthUser) => void
   go: (screen: AuthScreen) => void
+  allowRegister?: boolean
 }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -132,12 +134,16 @@ function LoginScreen({
         {loading ? '登录中…' : '登录'}
       </button>
 
-      <p className="mt-6 text-center text-[14px] text-ap-muted">
-        还没有账户？{' '}
-        <button type="button" onClick={() => go('register')} className={linkBtnCls}>
-          立即注册
-        </button>
-      </p>
+      {allowRegister ? (
+        <p className="mt-6 text-center text-[14px] text-ap-muted">
+          还没有账户？{' '}
+          <button type="button" onClick={() => go('register')} className={linkBtnCls}>
+            立即注册
+          </button>
+        </p>
+      ) : (
+        <p className="mt-6 text-center text-[13px] text-ap-muted">当前未开放自助注册，如需试用请联系平台管理员</p>
+      )}
     </form>
   )
 }
@@ -145,14 +151,17 @@ function LoginScreen({
 function RegisterScreen({
   onAuthenticated,
   go,
+  mode = 'open',
 }: {
   onAuthenticated: (user: AuthUser) => void
   go: (screen: AuthScreen) => void
+  mode?: RegisterMode
 }) {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
+  const [inviteCode, setInviteCode] = useState('')
   const [agree, setAgree] = useState(false)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [loading, setLoading] = useState(false)
@@ -166,13 +175,19 @@ function RegisterScreen({
     if (!EMAIL_RE.test(email.trim())) next.email = '请输入有效的企业邮箱'
     if (password.length < 8) next.password = '密码至少 8 位'
     if (!confirm || confirm !== password) next.confirm = '两次输入的密码不一致'
+    if (mode === 'invite' && !inviteCode.trim()) next.inviteCode = '请输入邀请码'
     if (!agree) next.agree = '请阅读并同意服务条款'
     setErrors(next)
     setFormError('')
     if (Object.keys(next).length > 0) return
     setLoading(true)
     try {
-      const user = await register({ name: name.trim(), email: email.trim(), password })
+      const user = await register({
+        name: name.trim(),
+        email: email.trim(),
+        password,
+        ...(mode === 'invite' ? { invite_code: inviteCode.trim() } : {}),
+      })
       onAuthenticated(user)
     } catch (err) {
       setFormError(err instanceof ApiError ? err.message : '注册失败，请稍后重试')
@@ -181,12 +196,30 @@ function RegisterScreen({
     }
   }
 
+  if (mode === 'closed') {
+    return (
+      <div>
+        <h2 className="text-center text-[34px] font-semibold leading-[1.2] tracking-[-0.01em]">注册</h2>
+        <p className="mt-2 text-center text-[17px] leading-[1.47] text-ap-muted">当前未开放注册</p>
+        <p className="mt-4 text-center text-[14px] leading-[1.6] text-ap-muted">平台管理员已关闭自助注册，请联系管理员获取访问方式。</p>
+        <button type="button" onClick={() => go('login')} className={`${primaryBtnCls} mt-6`}>
+          返回登录
+        </button>
+      </div>
+    )
+  }
+
   return (
     <form onSubmit={submit} noValidate>
       <h2 className="text-center text-[34px] font-semibold leading-[1.2] tracking-[-0.01em]">注册</h2>
-      <p className="mt-2 text-center text-[17px] leading-[1.47] text-ap-muted">创建你的 EnterpriseMind AI 工作区账户</p>
+      <p className="mt-2 text-center text-[17px] leading-[1.47] text-ap-muted">
+        {mode === 'invite' ? '使用邀请码创建你的 EnterpriseMind AI 工作区账户' : '创建你的 EnterpriseMind AI 工作区账户'}
+      </p>
 
       <div className="mt-8 space-y-4">
+        {mode === 'invite' ? (
+          <Field label="邀请码" value={inviteCode} onChange={setInviteCode} placeholder="填写邀请码（例如 ABC23DEF）" error={errors.inviteCode} />
+        ) : null}
         <Field label="姓名" value={name} onChange={setName} placeholder="你的姓名" autoComplete="name" error={errors.name} />
         <Field label="企业邮箱" type="email" value={email} onChange={setEmail} placeholder="name@company.com" autoComplete="email" error={errors.email} />
         <Field label="密码" type="password" value={password} onChange={setPassword} placeholder="至少 8 位密码" autoComplete="new-password" error={errors.password} />
@@ -229,11 +262,19 @@ function RegisterScreen({
 
 export function AuthFlow({ onAuthenticated }: { onAuthenticated: (user: AuthUser) => void }) {
   const [screen, setScreen] = useState<AuthScreen>('login')
+  const [mode, setMode] = useState<RegisterMode>('open')
+  const allowRegister = mode !== 'closed'
+
+  useEffect(() => {
+    getRegistrationPolicy()
+      .then((r) => setMode(r.mode))
+      .catch(() => setMode('open'))
+  }, [])
 
   return (
     <MobileShell>
-      {screen === 'login' ? <LoginScreen onAuthenticated={onAuthenticated} go={setScreen} /> : null}
-      {screen === 'register' ? <RegisterScreen onAuthenticated={onAuthenticated} go={setScreen} /> : null}
+      {screen === 'login' ? <LoginScreen onAuthenticated={onAuthenticated} go={setScreen} allowRegister={allowRegister} /> : null}
+      {screen === 'register' ? <RegisterScreen onAuthenticated={onAuthenticated} go={setScreen} mode={mode} /> : null}
     </MobileShell>
   )
 }
