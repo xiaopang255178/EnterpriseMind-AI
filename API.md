@@ -59,7 +59,7 @@
 
 | 方法 | 路径 | 说明 |
 |---|---|---|
-| POST | /qa/ask | 问答（检索→生成→引用/拒答），统一 `{code,message,data}` 封装，data 含 answer/refused/citations/conversation_id/message_id |
+| POST | /qa/ask | 问答（检索→生成→引用/拒答），统一 `{code,message,data}` 封装，data 含 answer/refused/citations/conversation_id/message_id/latency_ms/confidence/model_source（org/platform/null）/notice |
 | GET | /qa/conversations | 会话列表 |
 | GET | /qa/conversations/{id}/messages | 消息历史 |
 | POST | /qa/messages/{id}/feedback | 回答反馈 |
@@ -90,6 +90,23 @@
 | GET | /audit/logs | 审计日志（分页/模块过滤） |
 | GET | /analytics/overview | 基础数据统计 |
 | GET | /analytics/trend?days=7 | 近 N 天每日问答次数与新增文档数（labels / qa / documents） |
+
+## 平台（platform，仅平台管理员 `is_platform_admin`，否则 403）
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| GET | /platform/overview | 平台总览（组织 / 用户 / 文档 / 会话数、平台模型与 Embedding 是否就绪、注册策略与默认额度） |
+| GET | /platform/organizations?query=&page=&page_size= | 组织列表（成员数 / 文档数 / 会话数 / 额度 / 是否自配模型） |
+| PATCH | /platform/organizations/{id} | 停用 / 启用（status）、调整 `quota_qa_total` / `quota_docs_total` |
+| GET/POST | /platform/models | 平台对话模型 Key 池（scope=platform；Key 只回显掩码 `api_key_masked`） |
+| PATCH/DELETE | /platform/models/{id} | 单条操作（设为默认时自动取消其他默认） |
+| POST | /platform/models/{id}/test | 平台模型连通性测试 |
+| GET/POST | /platform/embeddings | 平台 Embedding Key 池 |
+| PATCH/DELETE | /platform/embeddings/{id} | 单条操作 |
+| POST | /platform/embeddings/{id}/test | Embedding 连通性测试 |
+| GET/POST | /platform/invite-codes | 邀请码列表 / 生成（8 位大写字母+数字，可手填自定义；max_uses / bonus_qa / expires_at / note） |
+| PATCH/DELETE | /platform/invite-codes/{id} | 禁用 / 启用 / 删除 |
+| GET/PUT | /platform/settings | 注册策略（open / invite / closed）与默认额度（default_quota_qa / default_quota_docs） |
 
 ## 系统（system）
 
