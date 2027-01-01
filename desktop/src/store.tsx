@@ -288,6 +288,7 @@ function mapOrg(o: api.PlatformOrg, tiers: PlanTier[]): Org {
     expiresAt: null,
     syncFailures: 0,
     createdAt: toDateStr(o.created_at) ?? '',
+    allowMemberAdd: o.allow_member_add !== false,
   }
 }
 
@@ -309,7 +310,7 @@ export interface Actions {
   testSettings: () => Promise<api.ApiTestResult>
   updateDisplayName: (name: string) => Promise<void>
   changePassword: (password: string) => Promise<void>
-  platformUpdateOrg: (id: string, body: { status?: string; quota_qa_total?: number; quota_docs_total?: number }) => Promise<void>
+  platformUpdateOrg: (id: string, body: { status?: string; quota_qa_total?: number; quota_docs_total?: number; allow_member_add?: boolean }) => Promise<void>
   platformSaveSettings: (body: Partial<api.PlatformSettings>) => Promise<void>
   platformCreateInvite: (body: { code?: string; note?: string; max_uses?: number; bonus_qa?: number; expires_at?: string | null }) => Promise<void>
   platformUpdateInvite: (id: string, body: { enabled?: boolean; note?: string }) => Promise<void>

@@ -32,6 +32,7 @@ export interface Org {
   createdAt: string
   note?: string
   privateDeploy?: boolean
+  allowMemberAdd: boolean // 平台管理员控制：该组织是否允许组织管理员添加成员
 }
 
 export interface KnowledgeBase {

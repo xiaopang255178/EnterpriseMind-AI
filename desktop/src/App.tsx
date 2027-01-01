@@ -13,6 +13,7 @@ import { ApiKeysPage } from './pages/ApiKeysPage'
 import { RedeemPage } from './pages/RedeemPage'
 import { ReferralPage } from './pages/ReferralPage'
 import { ProfilePage } from './pages/ProfilePage'
+import { MembersPage } from './pages/MembersPage'
 import { SettingsPage } from './pages/SettingsPage'
 import { AuthPage } from './pages/AuthPage'
 
@@ -46,6 +47,8 @@ function resolveRoute(path: string): Resolved {
       return { rail: 'workspace', current: 'referral', title: '邀请返利', node: <ReferralPage /> }
     case '/app/profile':
       return { rail: 'workspace', current: 'profile', title: '用户信息', node: <ProfilePage /> }
+    case '/app/members':
+      return { rail: 'workspace', current: 'members', title: '成员管理', node: <MembersPage /> }
     case '/app/settings':
       return { rail: 'workspace', current: 'settings', title: '系统设置', node: <SettingsPage /> }
     case '/login':

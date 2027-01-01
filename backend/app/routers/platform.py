@@ -197,6 +197,7 @@ def platform_organizations(
             "conversations": conv_map.get(o.id, 0),
             "quota_qa_total": o.quota_qa_total,
             "quota_docs_total": o.quota_docs_total,
+            "allow_member_add": o.allow_member_add,
             "has_own_model": o.id in own_model,
             "has_own_embedding": o.id in own_embed,
         }
@@ -209,6 +210,7 @@ class OrgUpdate(BaseModel):
     status: str | None = Field(default=None, pattern="^(active|suspended)$")
     quota_qa_total: int | None = Field(default=None, ge=0, le=1000000)
     quota_docs_total: int | None = Field(default=None, ge=0, le=100000)
+    allow_member_add: bool | None = None
 
 
 @router.patch("/organizations/{org_id}")
@@ -227,13 +229,20 @@ def platform_update_org(
         org.quota_qa_total = body.quota_qa_total
     if body.quota_docs_total is not None:
         org.quota_docs_total = body.quota_docs_total
+    if body.allow_member_add is not None:
+        org.allow_member_add = body.allow_member_add
     _audit(
         db,
         admin,
         "platform_org_update",
         "organization",
         org.id,
-        {"status": org.status, "quota_qa_total": org.quota_qa_total, "quota_docs_total": org.quota_docs_total},
+        {
+            "status": org.status,
+            "quota_qa_total": org.quota_qa_total,
+            "quota_docs_total": org.quota_docs_total,
+            "allow_member_add": org.allow_member_add,
+        },
     )
     db.commit()
     return ok(
@@ -243,6 +252,7 @@ def platform_update_org(
             "status": org.status,
             "quota_qa_total": org.quota_qa_total,
             "quota_docs_total": org.quota_docs_total,
+            "allow_member_add": org.allow_member_add,
         }
     )
 

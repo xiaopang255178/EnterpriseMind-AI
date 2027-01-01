@@ -20,6 +20,7 @@ class Organization(Base):
     status: Mapped[str] = mapped_column(String(20), nullable=False, default="active")
     quota_qa_total: Mapped[int] = mapped_column(Integer, nullable=False, default=100)
     quota_docs_total: Mapped[int] = mapped_column(Integer, nullable=False, default=20)
+    allow_member_add: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False)
 

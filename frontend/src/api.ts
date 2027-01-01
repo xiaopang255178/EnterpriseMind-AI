@@ -137,7 +137,7 @@ export async function logout(): Promise<void> {
 }
 
 /* ── 组织 ── */
-export type Org = { id: number; name: string; slug: string; status: string }
+export type Org = { id: number; name: string; slug: string; status: string; allow_member_add: boolean }
 export const getOrg = (id: number) => request<Org>(`/organizations/${id}`)
 
 /* ── 知识库 ── */
@@ -475,6 +475,7 @@ export type PlatformOrg = {
   quota_docs_total: number
   has_own_model: boolean
   has_own_embedding: boolean
+  allow_member_add: boolean
 }
 
 export type PlatformOrgPage = { items: PlatformOrg[]; total: number; page: number; page_size: number }
@@ -555,8 +556,8 @@ export function platformOrganizations(params: { query?: string; page?: number; p
   return request<PlatformOrgPage>(`/platform/organizations?${q.toString()}`)
 }
 
-export const platformUpdateOrg = (id: number, body: { status?: string; quota_qa_total?: number; quota_docs_total?: number }) =>
-  request<{ id: number; name: string; status: string; quota_qa_total: number; quota_docs_total: number }>(`/platform/organizations/${id}`, {
+export const platformUpdateOrg = (id: number, body: { status?: string; quota_qa_total?: number; quota_docs_total?: number; allow_member_add?: boolean }) =>
+  request<{ id: number; name: string; status: string; quota_qa_total: number; quota_docs_total: number; allow_member_add: boolean }>(`/platform/organizations/${id}`, {
     method: 'PATCH',
     body: json(body),
   })

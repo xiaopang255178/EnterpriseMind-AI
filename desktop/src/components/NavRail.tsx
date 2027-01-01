@@ -20,6 +20,7 @@ const WORKSPACE_ITEMS: RailItem[] = [
   { key: 'redeem', label: '兑换', icon: 'redeem', path: '/app/redeem' },
   { key: 'referral', label: '邀请返利', icon: 'card_giftcard', path: '/app/referral' },
   { key: 'profile', label: '用户信息', icon: 'account_circle', path: '/app/profile' },
+  { key: 'members', label: '成员管理', icon: 'group', path: '/app/members' },
   { key: 'settings', label: '系统设置', icon: 'settings', path: '/app/settings' },
 ]
 

@@ -198,7 +198,7 @@ function seedConversations(docs: RemoteDoc[], sources: DataSource[], now: number
 function seedOrgs(today: string): Org[] {
   const mk = (id: string, name: string, slug: string, tierId: string, status: Org['status'], members: number, qaUsed: number, expiresAt: string | null, extra: Partial<Org> = {}): Org => ({
     id, name, slug, tierId, status, members, qaUsed, qaQuota: null, docQuota: tierId === 'enterprise' ? -1 : 200, expiresAt,
-    syncFailures: 0, createdAt: addDays(today, -120), ...extra,
+    syncFailures: 0, createdAt: addDays(today, -120), allowMemberAdd: true, ...extra,
   })
   return [
     mk('org-demo', '示例科技', 'demo', 'team', 'active', 4, 132, addDays(today, 30), { syncFailures: 1, createdAt: addDays(today, -142), note: '当前工作区' }),

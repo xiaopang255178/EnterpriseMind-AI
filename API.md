@@ -29,6 +29,9 @@
 | 方法 | 路径 | 说明 |
 |---|---|---|
 | GET | /users | 用户列表 |
+| POST | /users | 添加成员（组织所有者 / 管理员；需组织 allow_member_add 为 true；owner 角色仅所有者可授予） |
+| PATCH | /users/{id} | 修改成员（本人可改昵称与密码；修改他人或角色 / 状态需组织所有者 / 管理员） |
+| DELETE | /users/{id} | 移除成员（组织所有者 / 管理员，不能删自己） |
 | GET | /roles | 角色列表 |
 | GET | /permissions | 权限码列表 |
 
@@ -98,7 +101,7 @@
 |---|---|---|
 | GET | /platform/overview | 平台总览（组织 / 用户 / 文档 / 会话数、平台模型与 Embedding 是否就绪、注册策略与默认额度） |
 | GET | /platform/organizations?query=&page=&page_size= | 组织列表（成员数 / 文档数 / 会话数 / 额度 / 是否自配模型） |
-| PATCH | /platform/organizations/{id} | 停用 / 启用（status）、调整 `quota_qa_total` / `quota_docs_total` |
+| PATCH | /platform/organizations/{id} | 停用 / 启用（status）、调整 `quota_qa_total` / `quota_docs_total`、`allow_member_add`（是否允许组织管理员添加成员） |
 | GET/POST | /platform/models | 平台对话模型 Key 池（scope=platform；Key 只回显掩码 `api_key_masked`） |
 | PATCH/DELETE | /platform/models/{id} | 单条操作（设为默认时自动取消其他默认） |
 | POST | /platform/models/{id}/test | 平台模型连通性测试 |

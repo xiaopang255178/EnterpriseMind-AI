@@ -198,6 +198,20 @@ export function AdminOrgsPage() {
     }
   }
 
+  const toggleMemberAdd = async (org: Org) => {
+    const next = !org.allowMemberAdd
+    try {
+      await actions.platformUpdateOrg(org.id, { allow_member_add: next })
+      notify(
+        next
+          ? `已允许「${org.name}」的组织管理员添加成员`
+          : `已关闭「${org.name}」的添加成员权限，该组织内不能再新增成员`,
+      )
+    } catch (e) {
+      notify(e instanceof Error ? e.message : '操作失败，请稍后重试', { tone: 'error' })
+    }
+  }
+
   const selectFromMenu = (org: Org, action: 'edit' | 'toggle' | 'renew' | 'detail') => {
     if (action === 'edit') openQuota(org)
     else if (action === 'toggle') setToggleOrg(org)
@@ -272,7 +286,7 @@ export function AdminOrgsPage() {
         />
       )}
 
-      <p className="hint-text">行操作：编辑额度 · 停用 / 启用 · 续期（套餐与价格统一在「套餐档位」页修改）</p>
+      <p className="hint-text">行操作：编辑额度 · 续期 · 允许 / 关闭组织添加成员 · 停用 / 启用（套餐与价格统一在「套餐档位」页修改）</p>
 
       <Menu
         anchor={menu?.anchor ?? null}
@@ -281,6 +295,13 @@ export function AdminOrgsPage() {
           { label: '查看详情', icon: 'visibility', onSelect: () => menu && selectFromMenu(menu.org, 'detail') },
           { label: '编辑额度', icon: 'tune', onSelect: () => menu && selectFromMenu(menu.org, 'edit') },
           { label: '续期', icon: 'event_repeat', onSelect: () => menu && selectFromMenu(menu.org, 'renew') },
+          {
+            label: menu?.org.allowMemberAdd ? '关闭添加成员' : '允许添加成员',
+            icon: menu?.org.allowMemberAdd ? 'group_off' : 'group_add',
+            onSelect: () => {
+              if (menu) void toggleMemberAdd(menu.org)
+            },
+          },
           {
             label: menu?.org.status === 'disabled' ? '启用组织' : '停用组织',
             icon: menu?.org.status === 'disabled' ? 'check_circle' : 'block',
@@ -302,6 +323,13 @@ export function AdminOrgsPage() {
             <>
               <Button variant="text" onClick={() => setDetailId(null)}>
                 关闭
+              </Button>
+              <Button
+                variant="outlined"
+                icon={detail.allowMemberAdd ? 'group_off' : 'group_add'}
+                onClick={() => void toggleMemberAdd(detail)}
+              >
+                {detail.allowMemberAdd ? '关闭添加成员' : '允许添加成员'}
               </Button>
               <Button variant="outlined" icon="event_repeat" onClick={() => openRenew(detail)}>
                 续期
@@ -332,6 +360,9 @@ export function AdminOrgsPage() {
               </Chip>
               <Chip icon={tierById(state, detail.tierId).icon}>{tierById(state, detail.tierId).name}</Chip>
               {detail.privateDeploy ? <Chip icon="dns">私有化部署</Chip> : null}
+              <Chip icon={detail.allowMemberAdd ? 'group_add' : 'group_off'} error={!detail.allowMemberAdd}>
+                {detail.allowMemberAdd ? '允许添加成员' : '已关闭添加成员'}
+              </Chip>
             </div>
             <div className="detail-grid">
               <span className="detail-key">成员</span>
@@ -353,6 +384,10 @@ export function AdminOrgsPage() {
               <span className="detail-val">{detail.expiresAt ?? '长期有效 / 不设到期日'}</span>
               <span className="detail-key">创建时间</span>
               <span className="detail-val">{formatDate(detail.createdAt)}</span>
+              <span className="detail-key">成员添加</span>
+              <span className="detail-val">
+                {detail.allowMemberAdd ? '允许（组织所有者 / 管理员可添加成员）' : '已关闭（组织内不可新增成员）'}
+              </span>
               <span className="detail-key">备注</span>
               <span className="detail-val">{detail.note ?? '—'}</span>
             </div>

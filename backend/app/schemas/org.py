@@ -20,5 +20,6 @@ class OrgOut(BaseModel):
     name: str
     slug: str
     status: str
+    allow_member_add: bool = True
     created_at: datetime
     updated_at: datetime
