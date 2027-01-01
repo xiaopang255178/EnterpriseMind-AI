@@ -6,12 +6,14 @@ Run from the repo root with:  python deploy/scripts/build_admin_windows.py
 独立管理后台客户端通过 file:// 加载本地 admin.html，必须使用绝对后端地址：构建时从
 desktop/.env.production（或环境变量 VITE_API_BASE_URL）读取后端地址注入 VITE_API_BASE_URL，
 输出到 frontend/dist-admin 再打包。Web 端 /admin/ 仍使用 frontend/dist（相对地址，同源调用）。
+打包时会把安装目录内所有文件/目录的修改时间统一设为本次构建时间，并在桌面已解压的客户端文件夹存在时同步替换其内容。
 Output: release/EnterpriseMind-AI-Admin-Windows-v{version}.zip
 """
 import json
 import os
 import shutil
 import subprocess
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -55,6 +57,35 @@ def build_dist(base: str) -> None:
     print("dist-admin ok, API base embedded:", base)
 
 
+def stamp_tree(root: Path, ts: float) -> None:
+    """把目录内所有文件与目录的修改时间统一为 ts（先子项后父目录）。"""
+    for p in sorted(root.rglob("*"), key=lambda x: len(x.parts), reverse=True):
+        os.utime(p, (ts, ts))
+    os.utime(root, (ts, ts))
+
+
+def sync_desktop(src: Path, name: str) -> None:
+    """若桌面存在已解压的同名客户端文件夹，用新构建内容覆盖（保留构建时间戳）。"""
+    dst = Path.home() / "Desktop" / name
+    if not dst.exists():
+        print("desktop app folder not found, skip sync:", dst)
+        return
+    failed = 0
+    for item in src.iterdir():
+        target = dst / item.name
+        try:
+            if item.is_dir():
+                if target.exists():
+                    shutil.rmtree(target)
+                shutil.copytree(item, target)
+            else:
+                shutil.copy2(item, target)
+        except Exception as e:  # 例如程序正在运行，exe 被占用
+            failed += 1
+            print("  sync failed:", item.name, e)
+    print("desktop app synced:", dst, "(failed items: %d)" % failed)
+
+
 def main() -> None:
     base = api_base()
     build_dist(base)
@@ -95,12 +126,16 @@ def main() -> None:
         encoding="utf-8",
     )
 
+    built_at = time.time()
+    stamp_tree(app_dir, built_at)
+
     OUT_ZIP.parent.mkdir(parents=True, exist_ok=True)
     if OUT_ZIP.exists():
         OUT_ZIP.unlink()
     print("zipping ...")
     archive = shutil.make_archive(str(OUT_ZIP)[:-4], "zip", root_dir=str(BUILD), base_dir=APP_NAME)
     print("done", archive, Path(archive).stat().st_size, "bytes")
+    sync_desktop(app_dir, APP_NAME)
 
 
 if __name__ == "__main__":
