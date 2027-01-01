@@ -1,133 +1,236 @@
-import { useEffect, useMemo, useState } from 'react'
-import { deleteConversation, listConversations, listKbs, type Conversation, type Kb } from '../api'
-import { fmtTime } from '../lib/format'
+import { useMemo, useState } from 'react'
+import { useStore } from '../store'
+import { conversationTimeLabel, kbOptionLabel } from '../lib'
+import type { Conversation } from '../types'
+import { WorkspaceBell } from '../components/Notifications'
+import {
+  Button,
+  Chevron,
+  ConfirmDialog,
+  EmptyState,
+  FilterChip,
+  IconButton,
+  ListRow,
+  Modal,
+  Page,
+  SearchBar,
+  StackList,
+  TextField,
+  ChipGroup,
+  anchorFromEvent,
+  Menu,
+} from '../components/ui'
 
-function SearchIcon() {
-  return (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <circle cx="11" cy="11" r="7" />
-      <path d="M20 20l-3.5-3.5" />
-    </svg>
-  )
-}
+const RANGES = ['全部', '近 7 天', '近 30 天'] as const
 
-export function HistoryPage({ onOpen }: { onOpen: (id: number) => void }) {
-  const [convs, setConvs] = useState<Conversation[]>([])
-  const [kbs, setKbs] = useState<Kb[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
+export function HistoryPage() {
+  const { state, mutate, notify, navigate, actions } = useStore()
   const [query, setQuery] = useState('')
-  const [range, setRange] = useState<'' | '7' | '30'>('')
-
-  async function load() {
-    try {
-      setError('')
-      setConvs(await listConversations())
-    } catch (e) {
-      setError((e as Error).message)
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  useEffect(() => {
-    load()
-    listKbs()
-      .then(setKbs)
-      .catch(() => setKbs([]))
-  }, [])
-
-  const kbName = useMemo(() => Object.fromEntries(kbs.map((k) => [k.id, k.name])), [kbs])
+  const [range, setRange] = useState<(typeof RANGES)[number]>('全部')
+  const [menu, setMenu] = useState<{ conv: Conversation; anchor: ReturnType<typeof anchorFromEvent> } | null>(null)
+  const [renameTarget, setRenameTarget] = useState<Conversation | null>(null)
+  const [renameValue, setRenameValue] = useState('')
+  const [renameError, setRenameError] = useState('')
+  const [deleteTarget, setDeleteTarget] = useState<Conversation | null>(null)
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
-    const cutoff = range === '' ? 0 : Date.now() - Number(range) * 86400000
-    return convs.filter((c) => {
-      if (cutoff && new Date(c.updated_at).getTime() < cutoff) return false
-      return !q || c.title.toLowerCase().includes(q)
-    })
-  }, [convs, query, range])
+    const now = Date.now()
+    return [...state.conversations]
+      .sort((a, b) => b.updatedAt - a.updatedAt)
+      .filter((c) => {
+        const qOk = !q || c.title.toLowerCase().includes(q) || kbOptionLabel(c.kbId, state).toLowerCase().includes(q)
+        const days = (now - c.updatedAt) / 86_400_000
+        const rOk = range === '全部' || (range === '近 7 天' ? days <= 7 : days <= 30)
+        return qOk && rOk
+      })
+  }, [state, query, range])
 
-  async function remove(c: Conversation) {
-    if (!window.confirm(`删除会话「${c.title}」？该操作不可恢复。`)) return
+  const openConversation = (conv: Conversation) => {
+    mutate((d) => {
+      d.activeConversationId = conv.id
+    })
+    navigate('/app/ask', 'slide')
+  }
+
+  const openRename = (conv: Conversation) => {
+    setRenameTarget(conv)
+    setRenameValue(conv.title)
+    setRenameError('')
+  }
+
+  const saveRename = () => {
+    if (!renameTarget) return
+    const clean = renameValue.trim()
+    if (!clean) {
+      setRenameError('会话标题不能为空')
+      return
+    }
+    mutate((d) => {
+      const c = d.conversations.find((x) => x.id === renameTarget.id)
+      if (c) c.title = clean.slice(0, 60)
+    })
+    notify('已更新会话标题')
+    setRenameTarget(null)
+  }
+
+  const confirmDelete = async () => {
+    if (!deleteTarget) return
+    const target = deleteTarget
     try {
-      await deleteConversation(c.id)
-      await load()
+      await actions.deleteConversation(target.id)
+      setDeleteTarget(null)
+      notify(`已删除会话「${target.title}」`)
     } catch (e) {
-      setError((e as Error).message)
+      notify(e instanceof Error ? e.message : '删除失败，请稍后重试', { tone: 'error' })
     }
   }
 
+  const hasFilter = query.trim() !== '' || range !== '全部'
+
   return (
-    <div className="space-y-4">
-      <section className="flex flex-wrap items-center gap-2">
-        <label className="inline-flex h-9 w-64 items-center gap-2 rounded-[10px] border border-rule bg-card px-3 text-ink-3 transition-colors focus-within:border-seal/60">
-          <SearchIcon />
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="搜索会话标题"
-            className="h-full min-w-0 flex-1 bg-transparent text-[12.5px] text-ink outline-none placeholder:text-ink-3"
-          />
-        </label>
-        <select
-          value={range}
-          onChange={(e) => setRange(e.target.value as '' | '7' | '30')}
-          className="h-9 rounded-[10px] border border-rule bg-card px-3 text-[12.5px] text-ink-2 outline-none transition-colors hover:border-rule-strong focus:border-seal/60"
-          aria-label="时间范围"
-        >
-          <option value="">全部时间</option>
-          <option value="7">近 7 天</option>
-          <option value="30">近 30 天</option>
-        </select>
-        <span className="ml-auto text-[12px] tabular-nums text-ink-3">共 {filtered.length} 个会话</span>
-      </section>
+    <Page title="会话记录" actions={<WorkspaceBell />}>
+      <SearchBar value={query} onValueChange={setQuery} placeholder="搜索会话标题" />
 
-      {error ? <p className="rounded-[12px] border border-bad/30 bg-bad/10 px-4 py-3 text-[12.5px] text-bad">{error}</p> : null}
+      <div className="h-row">
+        <ChipGroup>
+          {RANGES.map((r) => (
+            <FilterChip key={r} label={r} selected={range === r} onClick={() => setRange(r)} />
+          ))}
+        </ChipGroup>
+        <span className="hint-text list-count-hint">共 {filtered.length} 条会话</span>
+      </div>
 
-      {loading ? (
-        <p className="text-[13px] text-ink-3">正在加载…</p>
-      ) : filtered.length === 0 ? (
-        <div className="rounded-[16px] border border-dashed border-rule-strong bg-card/60 px-6 py-12 text-center text-[13px] text-ink-3">
-          还没有会话。去「AI 问答」提出第一个问题。
-        </div>
+      {filtered.length > 0 ? (
+        <StackList>
+          {filtered.map((conv) => (
+            <ListRow
+              key={conv.id}
+              icon="forum"
+              title={conv.title}
+              subtitle={`${conversationTimeLabel(conv.updatedAt)} · ${kbOptionLabel(conv.kbId, state)} · ${conv.messageCount > 0 ? `${conv.messageCount} 条消息` : '点击继续对话'}`}
+              onClick={() => openConversation(conv)}
+              trailing={<Chevron />}
+              trailingAction={
+                <IconButton
+                  icon="more_vert"
+                  label={`管理会话 ${conv.title}`}
+                  size="s"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    setMenu({ conv, anchor: anchorFromEvent(e) })
+                  }}
+                />
+              }
+            />
+          ))}
+        </StackList>
       ) : (
-        <div className="overflow-hidden rounded-[16px] border border-rule bg-card">
-          <table className="w-full text-left text-[13px]">
-            <thead>
-              <tr className="border-b border-rule text-[12px] text-ink-3">
-                <th className="px-5 py-3 font-normal">会话</th>
-                <th className="px-4 py-3 font-normal">知识库范围</th>
-                <th className="px-4 py-3 font-normal">最近更新</th>
-                <th className="px-5 py-3 text-right font-normal">操作</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.map((c) => (
-                <tr key={c.id} className="border-b border-rule/70 transition-colors last:border-0 hover:bg-raised/40">
-                  <td className="max-w-[360px] px-5 py-3">
-                    <button type="button" onClick={() => onOpen(c.id)} className="block w-full truncate text-left font-medium text-ink transition-colors hover:text-seal">
-                      {c.title}
-                    </button>
-                  </td>
-                  <td className="px-4 py-3 text-[12.5px] text-ink-2">{c.kb_id ? kbName[c.kb_id] ?? `知识库 #${c.kb_id}` : '全部知识库'}</td>
-                  <td className="px-4 py-3 font-mono text-[11px] tabular-nums text-ink-3">{fmtTime(c.updated_at)}</td>
-                  <td className="px-5 py-3 text-right">
-                    <div className="inline-flex items-center gap-4 text-[12px]">
-                      <button type="button" onClick={() => onOpen(c.id)} className="text-seal transition-colors hover:text-ink">
-                        打开
-                      </button>
-                      <button type="button" onClick={() => remove(c)} className="text-ink-3 transition-colors hover:text-bad">
-                        删除
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <EmptyState
+          icon={hasFilter ? 'search_off' : 'forum'}
+          title={hasFilter ? '没有找到会话' : '还没有会话记录'}
+          description={
+            hasFilter
+              ? '换一个关键词，或把时间范围切回「全部」再试试。'
+              : '去 AI 问答提出第一个问题，会话会自动保存在这里，方便随时回到上下文。'
+          }
+          action={
+            hasFilter ? (
+              <Button
+                variant="outlined"
+                onClick={() => {
+                  setQuery('')
+                  setRange('全部')
+                }}
+              >
+                清除筛选
+              </Button>
+            ) : (
+              <Button variant="filled" icon="auto_awesome" onClick={() => navigate('/app/ask', 'slide')}>
+                去提问
+              </Button>
+            )
+          }
+        />
       )}
-    </div>
+
+      <p className="hint-text">点击任意会话可回到 AI 问答继续追问；历史回答、来源引用与反馈状态都会保留。</p>
+
+      <Menu
+        anchor={menu?.anchor ?? null}
+        onClose={() => setMenu(null)}
+        items={[
+          {
+            label: '打开会话',
+            icon: 'open_in_new',
+            onSelect: () => {
+              if (menu) openConversation(menu.conv)
+            },
+          },
+          {
+            label: '重命名',
+            icon: 'edit',
+            onSelect: () => {
+              if (menu) openRename(menu.conv)
+            },
+          },
+          {
+            label: '删除会话',
+            icon: 'delete',
+            danger: true,
+            onSelect: () => {
+              if (menu) setDeleteTarget(menu.conv)
+            },
+          },
+        ]}
+      />
+
+      <Modal
+        open={!!renameTarget}
+        title="重命名会话"
+        icon="edit"
+        onClose={() => setRenameTarget(null)}
+        size="sm"
+        actions={
+          <>
+            <Button variant="text" onClick={() => setRenameTarget(null)}>
+              取消
+            </Button>
+            <Button variant="filled" onClick={saveRename}>
+              保存
+            </Button>
+          </>
+        }
+      >
+        <TextField
+          variant="outlined"
+          label="会话标题"
+          value={renameValue}
+          onValueChange={(v) => {
+            setRenameValue(v)
+            setRenameError('')
+          }}
+          error={!!renameError}
+          errorText={renameError || undefined}
+          maxLength={60}
+          autoFocus
+          required
+        />
+      </Modal>
+
+      <ConfirmDialog
+        open={!!deleteTarget}
+        title="删除这条会话？"
+        message={
+          deleteTarget
+            ? `「${deleteTarget.title}」及其 ${deleteTarget.messageCount} 条消息记录将被永久删除，无法恢复。`
+            : ''
+        }
+        confirmLabel="删除会话"
+        danger
+        onConfirm={confirmDelete}
+        onClose={() => setDeleteTarget(null)}
+      />
+    </Page>
   )
 }

@@ -37,3 +37,6 @@ Thumbs.db
 release/*.zip
 release/*.apk
 release/release.json
+
+release/EnterpriseMind-AI/
+

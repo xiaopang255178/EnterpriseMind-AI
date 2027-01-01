@@ -1,301 +1,288 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useMemo, useState } from 'react'
+import { useStore } from '../store'
+import { askIntent } from '../intents'
+import { kbSupporting } from '../lib'
+import type { KnowledgeBase } from '../types'
+import { WorkspaceBell } from '../components/Notifications'
 import {
-  archiveKb,
-  createKb,
-  deleteKb,
-  listKbs,
-  updateKb,
-  type Kb,
-} from '../api'
-import { fmtTime } from '../lib/format'
+  Button,
+  Chevron,
+  ConfirmDialog,
+  EmptyState,
+  FilterChip,
+  IconButton,
+  ListRow,
+  Modal,
+  Page,
+  SearchBar,
+  StackList,
+  TextField,
+  ChipGroup,
+  anchorFromEvent,
+  Menu,
+} from '../components/ui'
 
-type FormState = { name: string; category: string; description: string; tags: string }
-
-const EMPTY: FormState = { name: '', category: '', description: '', tags: '' }
-
-function toForm(kb: Kb): FormState {
-  return { name: kb.name, category: kb.category, description: kb.description, tags: kb.tags.join('，') }
-}
-
-function parseTags(raw: string): string[] {
-  return raw
-    .split(/[,，、]/)
-    .map((t) => t.trim())
-    .filter(Boolean)
-}
+const CATEGORIES = ['产品', '研发', '人事', '财务'] as const
+const FILTERS = ['全部', ...CATEGORIES] as const
 
 export function KnowledgePage() {
-  const [kbs, setKbs] = useState<Kb[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
-  const [category, setCategory] = useState('全部')
+  const { state, actions, notify, navigate } = useStore()
   const [query, setQuery] = useState('')
-  const [editing, setEditing] = useState<Kb | null>(null)
-  const [creating, setCreating] = useState(false)
-  const [form, setForm] = useState<FormState>(EMPTY)
-  const [saving, setSaving] = useState(false)
-  const [formError, setFormError] = useState('')
-
-  async function load() {
-    try {
-      setError('')
-      setKbs(await listKbs())
-    } catch (e) {
-      setError((e as Error).message)
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  useEffect(() => {
-    load()
-  }, [])
-
-  const categories = useMemo(() => {
-    const set = new Set<string>()
-    kbs.forEach((k) => k.category && set.add(k.category))
-    return ['全部', ...Array.from(set)]
-  }, [kbs])
+  const [filter, setFilter] = useState<string>('全部')
+  const [editing, setEditing] = useState<{ mode: 'create' | 'edit'; kbId?: string } | null>(null)
+  const [name, setName] = useState('')
+  const [category, setCategory] = useState<string>('产品')
+  const [nameError, setNameError] = useState('')
+  const [deleteTarget, setDeleteTarget] = useState<KnowledgeBase | null>(null)
+  const [menu, setMenu] = useState<{ kb: KnowledgeBase; anchor: ReturnType<typeof anchorFromEvent> } | null>(null)
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
-    return kbs.filter((kb) => {
-      if (category !== '全部' && kb.category !== category) return false
-      if (!q) return true
-      return (
-        kb.name.toLowerCase().includes(q) ||
-        kb.description.toLowerCase().includes(q) ||
-        kb.tags.some((t) => t.toLowerCase().includes(q))
-      )
+    return state.kbs.filter((k) => {
+      const catOk = filter === '全部' || k.category === filter
+      const qOk = !q || k.name.toLowerCase().includes(q) || k.category.toLowerCase().includes(q)
+      return catOk && qOk
     })
-  }, [kbs, category, query])
+  }, [state.kbs, query, filter])
 
-  const docTotal = useMemo(() => kbs.reduce((sum, k) => sum + k.document_count, 0), [kbs])
-
-  function openCreate() {
-    setForm(EMPTY)
-    setFormError('')
-    setEditing(null)
-    setCreating(true)
+  const openCreate = () => {
+    setEditing({ mode: 'create' })
+    setName('')
+    setCategory(filter !== '全部' ? filter : '产品')
+    setNameError('')
   }
 
-  function openEdit(kb: Kb) {
-    setForm(toForm(kb))
-    setFormError('')
-    setCreating(false)
-    setEditing(kb)
+  const openEdit = (kb: KnowledgeBase) => {
+    setEditing({ mode: 'edit', kbId: kb.id })
+    setName(kb.name)
+    setCategory(kb.category || '产品')
+    setNameError('')
   }
 
-  function closeModal() {
-    setCreating(false)
-    setEditing(null)
-  }
-
-  async function submit(e: FormEvent) {
-    e.preventDefault()
-    if (saving) return
-    if (!form.name.trim()) {
-      setFormError('请输入知识库名称')
+  const save = async () => {
+    const clean = name.trim()
+    if (!clean) {
+      setNameError('请输入知识库名称')
       return
     }
-    setSaving(true)
-    setFormError('')
-    const payload = {
-      name: form.name.trim(),
-      category: form.category.trim(),
-      description: form.description.trim(),
-      tags: parseTags(form.tags),
+    const dup = state.kbs.some((k) => k.id !== editing?.kbId && k.name.trim().toLowerCase() === clean.toLowerCase())
+    if (dup) {
+      setNameError('已存在同名知识库，请换一个名称')
+      return
     }
+    const cat = (CATEGORIES as readonly string[]).includes(category) ? category : '产品'
     try {
-      if (editing) await updateKb(editing.id, payload)
-      else await createKb(payload)
-      closeModal()
-      await load()
-    } catch (err) {
-      setFormError((err as Error).message)
-    } finally {
-      setSaving(false)
-    }
-  }
-
-  async function toggleArchive(kb: Kb) {
-    try {
-      if (kb.status === 'archived') await updateKb(kb.id, { status: 'active' })
-      else await archiveKb(kb.id)
-      await load()
+      if (editing?.mode === 'edit' && editing.kbId) {
+        await actions.updateKb(editing.kbId, { name: clean, category: cat })
+        notify(`已保存知识库「${clean}」`)
+      } else {
+        await actions.createKb(clean, cat)
+        notify(`已创建知识库「${clean}」，可前往文档管理为它添加数据源`)
+      }
+      setEditing(null)
     } catch (e) {
-      setError((e as Error).message)
+      setNameError(e instanceof Error ? e.message : '保存失败，请稍后重试')
     }
   }
 
-  async function remove(kb: Kb) {
-    if (!window.confirm(`删除知识库「${kb.name}」及其文档？该操作不可恢复。`)) return
+  const confirmDelete = async () => {
+    if (!deleteTarget) return
+    const target = deleteTarget
     try {
-      await deleteKb(kb.id)
-      await load()
+      await actions.deleteKb(target.id)
+      setDeleteTarget(null)
+      notify(`已删除知识库「${target.name}」`)
     } catch (e) {
-      setError((e as Error).message)
+      notify(e instanceof Error ? e.message : '删除失败，请稍后重试', { tone: 'error' })
     }
   }
 
-  const modalOpen = creating || editing !== null
+  const openAsk = (kb: KnowledgeBase) => {
+    askIntent.preset = { question: '', kbId: kb.id, scopeAll: false }
+    navigate('/app/ask', 'slide')
+  }
+
+  const editingKb = editing?.mode === 'edit' ? state.kbs.find((k) => k.id === editing.kbId) : undefined
+  const hasActiveFilter = query.trim() !== '' || filter !== '全部'
 
   return (
-    <div className="space-y-5">
-      <section className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-5">
-          {categories.map((chip) => (
-            <button
-              key={chip}
-              onClick={() => setCategory(chip)}
-              className={`border-b-2 pb-1.5 text-[13px] transition-colors ${
-                category === chip ? 'border-ink font-medium text-ink' : 'border-transparent text-ink-3 hover:text-ink'
-              }`}
-            >
-              {chip}
-            </button>
+    <Page title="知识库" actions={<WorkspaceBell />}>
+      <div className="h-row gap-12">
+        <SearchBar value={query} onValueChange={setQuery} placeholder="搜索知识库" className="grow" />
+        <Button variant="filled" icon="add" onClick={openCreate}>
+          新建知识库
+        </Button>
+      </div>
+
+      <div className="h-row">
+        <ChipGroup>
+          {FILTERS.map((f) => (
+            <FilterChip key={f} label={f} selected={filter === f} onClick={() => setFilter(f)} />
           ))}
-        </div>
-        <div className="flex items-center gap-2">
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="搜索知识库"
-            className="h-9 w-56 rounded-control border border-rule bg-card px-3 text-[13px] text-ink outline-none placeholder:text-ink-3 focus:border-ink-2"
-          />
-          <button
-            onClick={openCreate}
-            className="h-9 rounded-control ai-gradient px-4 text-[13px] font-medium text-white transition-opacity hover:opacity-90"
-          >
-            新建知识库
-          </button>
-        </div>
-      </section>
+        </ChipGroup>
+        <span className="hint-text list-count-hint">共 {filtered.length} 个知识库</span>
+      </div>
 
-      {error ? <p className="rounded-control border border-rule bg-card px-4 py-3 text-[13px] text-bad">{error}</p> : null}
-
-      <p className="text-[12px] tabular-nums text-ink-3">
-        共 {kbs.length} 个知识库 · {docTotal} 篇文档
-      </p>
-
-      {loading ? (
-        <p className="text-[13px] text-ink-3">正在加载…</p>
-      ) : filtered.length === 0 ? (
-        <div className="rounded-card border border-dashed border-rule-strong bg-card/70 px-6 py-12 text-center text-[13px] text-ink-3">
-          没有匹配的知识库
-        </div>
-      ) : (
-        <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      {filtered.length > 0 ? (
+        <StackList>
           {filtered.map((kb) => (
-            <article
+            <ListRow
               key={kb.id}
-              className="flex flex-col rounded-card border border-rule bg-card p-5 transition-colors hover:border-rule-strong"
-            >
-              <div className="flex items-center justify-between text-[12px] text-ink-3">
-                <span>{kb.category || '未分类'}</span>
-                <span className="font-mono text-[11px] tabular-nums">
-                  {kb.status === 'archived' ? '已归档' : String(kb.id).padStart(2, '0')}
-                </span>
-              </div>
-              <h3 className="mt-3 text-[17px] font-semibold">{kb.name}</h3>
-              <p className="mt-1.5 line-clamp-2 min-h-[2.6em] text-[13px] leading-relaxed text-ink-2">
-                {kb.description || '暂无描述'}
-              </p>
-              <div className="mt-3 flex flex-wrap gap-x-3 text-[12px] text-ink-3">
-                {kb.tags.map((tag) => (
-                  <span key={tag}>#{tag}</span>
-                ))}
-              </div>
-              <div className="mt-4 flex items-center justify-between border-t border-rule pt-3 text-[12px] tabular-nums text-ink-3">
-                <span>
-                  {kb.document_count} 篇文档 · {kb.member_count} 位成员
-                </span>
-                <span>{fmtTime(kb.updated_at)}</span>
-              </div>
-              <div className="mt-3 flex items-center gap-4 text-[12px]">
-                <button onClick={() => openEdit(kb)} className="text-ink-2 transition-colors hover:text-ink">
-                  编辑
-                </button>
-                <button onClick={() => toggleArchive(kb)} className="text-ink-2 transition-colors hover:text-ink">
-                  {kb.status === 'archived' ? '恢复' : '归档'}
-                </button>
-                <button onClick={() => remove(kb)} className="text-ink-3 transition-colors hover:text-bad">
-                  删除
-                </button>
-              </div>
-            </article>
+              icon="library_books"
+              title={kb.name}
+              subtitle={kbSupporting(kb)}
+              onClick={() => openAsk(kb)}
+              trailing={<Chevron />}
+              trailingAction={
+                <IconButton
+                  icon="more_vert"
+                  label={`管理知识库 ${kb.name}`}
+                  size="s"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    setMenu({ kb, anchor: anchorFromEvent(e) })
+                  }}
+                />
+              }
+            />
           ))}
-        </section>
+        </StackList>
+      ) : (
+        <EmptyState
+          icon={hasActiveFilter ? 'search_off' : 'library_books'}
+          title={hasActiveFilter ? '没有找到知识库' : '还没有知识库'}
+          description={
+            hasActiveFilter
+              ? '试试更换关键词或分类标签；也可以直接新建一个知识库。'
+              : '新建知识库后，把远程数据源连接到它，就能在 AI 问答里检索并引用其中的内容。'
+          }
+          action={
+            hasActiveFilter ? (
+              <Button
+                variant="outlined"
+                onClick={() => {
+                  setQuery('')
+                  setFilter('全部')
+                }}
+              >
+                清除筛选
+              </Button>
+            ) : (
+              <Button variant="filled" icon="add" onClick={openCreate}>
+                新建知识库
+              </Button>
+            )
+          }
+        />
       )}
 
-      {modalOpen ? (
-        <div className="fixed inset-0 z-30 grid place-items-center bg-black/60 px-4" onClick={closeModal}>
-          <form
-            onSubmit={submit}
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-[440px] rounded-card border border-rule bg-card p-6"
-          >
-            <h3 className="text-[17px] font-semibold">{editing ? '编辑知识库' : '新建知识库'}</h3>
-            <div className="mt-4 space-y-3">
-              <label className="block">
-                <span className="text-[12px] text-ink-3">名称</span>
-                <input
-                  autoFocus
-                  value={form.name}
-                  onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  placeholder="例如：产品手册库"
-                  className="mt-1 h-9 w-full rounded-control border border-rule bg-paper px-3 text-[13px] outline-none focus:border-ink-2"
-                />
-              </label>
-              <label className="block">
-                <span className="text-[12px] text-ink-3">分类</span>
-                <input
-                  value={form.category}
-                  onChange={(e) => setForm({ ...form, category: e.target.value })}
-                  placeholder="例如：产品"
-                  className="mt-1 h-9 w-full rounded-control border border-rule bg-paper px-3 text-[13px] outline-none focus:border-ink-2"
-                />
-              </label>
-              <label className="block">
-                <span className="text-[12px] text-ink-3">描述</span>
-                <textarea
-                  value={form.description}
-                  onChange={(e) => setForm({ ...form, description: e.target.value })}
-                  rows={3}
-                  placeholder="这个知识库放什么内容"
-                  className="mt-1 w-full resize-none rounded-control border border-rule bg-paper px-3 py-2 text-[13px] outline-none focus:border-ink-2"
-                />
-              </label>
-              <label className="block">
-                <span className="text-[12px] text-ink-3">标签（逗号分隔）</span>
-                <input
-                  value={form.tags}
-                  onChange={(e) => setForm({ ...form, tags: e.target.value })}
-                  placeholder="FAQ，使用指南"
-                  className="mt-1 h-9 w-full rounded-control border border-rule bg-paper px-3 text-[13px] outline-none focus:border-ink-2"
-                />
-              </label>
-            </div>
-            {formError ? <p className="mt-3 text-[12px] text-bad">{formError}</p> : null}
-            <div className="mt-5 flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={closeModal}
-                className="h-9 rounded-control border border-rule px-4 text-[13px] text-ink-2 transition-colors hover:bg-raised"
+      <p className="hint-text">点击知识库行可带着该知识库范围进入 AI 问答；使用行尾 ⋯ 可重命名、调整分类或删除。</p>
+
+      <Menu
+        anchor={menu?.anchor ?? null}
+        onClose={() => setMenu(null)}
+        items={[
+          {
+            label: '编辑知识库',
+            icon: 'edit',
+            onSelect: () => {
+              if (menu) openEdit(menu.kb)
+            },
+          },
+          {
+            label: '用该知识库提问',
+            icon: 'forum',
+            onSelect: () => {
+              if (menu) openAsk(menu.kb)
+            },
+          },
+          {
+            label: '删除知识库',
+            icon: 'delete',
+            danger: true,
+            onSelect: () => {
+              if (menu) setDeleteTarget(menu.kb)
+            },
+          },
+        ]}
+      />
+
+      <Modal
+        open={!!editing}
+        title={editing?.mode === 'edit' ? '编辑知识库' : '新建知识库'}
+        icon={editing?.mode === 'edit' ? 'edit' : 'create_new_folder'}
+        onClose={() => setEditing(null)}
+        size="md"
+        actions={
+          <>
+            {editing?.mode === 'edit' && editingKb ? (
+              <Button
+                variant="text"
+                className="btn-danger-text"
+                onClick={() => {
+                  setEditing(null)
+                  setDeleteTarget(editingKb)
+                }}
               >
-                取消
-              </button>
-              <button
-                type="submit"
-                disabled={saving}
-                className="h-9 rounded-control ai-gradient px-4 text-[13px] font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-50"
-              >
-                {saving ? '保存中…' : '保存'}
-              </button>
-            </div>
-          </form>
+                删除知识库
+              </Button>
+            ) : null}
+            <span className="grow" />
+            <Button variant="text" onClick={() => setEditing(null)}>
+              取消
+            </Button>
+            <Button variant="filled" onClick={save}>
+              {editing?.mode === 'edit' ? '保存修改' : '创建知识库'}
+            </Button>
+          </>
+        }
+      >
+        <TextField
+          variant="outlined"
+          label="知识库名称"
+          leadingIcon="library_books"
+          value={name}
+          onValueChange={(v) => {
+            setName(v)
+            setNameError('')
+          }}
+          error={!!nameError}
+          errorText={nameError || undefined}
+          supportingText={nameError ? undefined : '名称会显示在问答的知识库范围与来源引用中'}
+          maxLength={40}
+          autoFocus
+          required
+        />
+        <div className="form-stack">
+          <span className="field-label">分类</span>
+          <ChipGroup>
+            {CATEGORIES.map((c) => (
+              <FilterChip key={c} label={c} selected={category === c} onClick={() => setCategory(c)} />
+            ))}
+          </ChipGroup>
         </div>
-      ) : null}
-    </div>
+        {editing?.mode === 'create' ? (
+          <div className="modal-note">
+            新建后文档数为 0。请到「文档管理」添加数据源并关联这个知识库；系统只保存连接信息与向量索引，不保存原文。
+          </div>
+        ) : (
+          <div className="modal-note">重命名不会影响已建立的数据源连接和远程文档原文。</div>
+        )}
+      </Modal>
+
+      <ConfirmDialog
+        open={!!deleteTarget}
+        title={deleteTarget ? `删除知识库「${deleteTarget.name}」？` : '删除知识库'}
+        message={
+          deleteTarget
+            ? `将同时移除 ${deleteTarget.docs} 篇文档的索引记录与 ${deleteTarget.sources} 个数据源关联；远程服务器上的原文不会被删除。此操作无法撤销。`
+            : ''
+        }
+        confirmLabel="删除知识库"
+        danger
+        onConfirm={confirmDelete}
+        onClose={() => setDeleteTarget(null)}
+      />
+    </Page>
   )
 }

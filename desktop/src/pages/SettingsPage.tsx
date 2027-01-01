@@ -1,315 +1,258 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useStore } from '../store'
+import { fmtInt, isValidHttpUrl, monthlyLimits } from '../lib'
+import { WorkspaceBell } from '../components/Notifications'
 import {
-  fetchLatestUpdate,
-  getApiConfig,
-  health,
-  saveApiConfig,
-  testApiConfig,
-  type ApiConfig,
-  type ApiTestResult,
-  type AuthUser,
-  type HealthInfo,
-  type UpdateInfo,
-} from '../api'
-import { roleLabel } from '../lib/format'
+  Button,
+  ButtonGroup,
+  FilledCard,
+  Page,
+  TextField,
+} from '../components/ui'
 
-const inputCls = 'mt-1 h-9 w-full rounded-control border border-rule bg-paper px-3 text-[13px] outline-none focus:border-ink-2'
-
-function cmpVersion(a: string, b: string): number {
-  const pa = a.split('.').map((n) => Number(n) || 0)
-  const pb = b.split('.').map((n) => Number(n) || 0)
-  for (let i = 0; i < Math.max(pa.length, pb.length); i += 1) {
-    const d = (pa[i] ?? 0) - (pb[i] ?? 0)
-    if (d !== 0) return d
-  }
-  return 0
-}
-
-export function SettingsPage({
-  user,
-  version,
-  onLogout,
-  platform,
-}: {
-  user: AuthUser
-  version: string
-  onLogout: () => void
-  platform?: 'windows' | 'android'
-}) {
-  const [info, setInfo] = useState<HealthInfo | null>(null)
-  const [loading, setLoading] = useState(false)
-  const [update, setUpdate] = useState<UpdateInfo | null>(null)
-  const [message, setMessage] = useState('')
-
-  const [cfg, setCfg] = useState<ApiConfig | null>(null)
-  const [baseUrl, setBaseUrl] = useState('')
+export function SettingsPage() {
+  const { state, actions, notify } = useStore()
+  const limits = useMemo(() => monthlyLimits(state), [state])
+  const [baseUrl, setBaseUrl] = useState(state.settings.baseUrl)
   const [apiKey, setApiKey] = useState('')
-  const [modelName, setModelName] = useState('')
-  const [timeoutSeconds, setTimeoutSeconds] = useState('60')
-  const [embedUrl, setEmbedUrl] = useState('')
-  const [embedKey, setEmbedKey] = useState('')
-  const [embedModel, setEmbedModel] = useState('')
-  const [saving, setSaving] = useState(false)
-  const [apiMsg, setApiMsg] = useState('')
-  const [apiErr, setApiErr] = useState('')
+  const [chatModel, setChatModel] = useState(state.settings.chatModel)
+  const [embeddingBaseUrl, setEmbeddingBaseUrl] = useState(state.settings.embeddingBaseUrl)
+  const [embeddingModel, setEmbeddingModel] = useState(state.settings.embeddingModel)
+  const [baseUrlError, setBaseUrlError] = useState('')
+  const [apiKeyError, setApiKeyError] = useState('')
+  const [chatModelError, setChatModelError] = useState('')
+  const [embeddingUrlError, setEmbeddingUrlError] = useState('')
+  const [embeddingModelError, setEmbeddingModelError] = useState('')
   const [testing, setTesting] = useState(false)
-  const [testResult, setTestResult] = useState<ApiTestResult | null>(null)
 
-  function fillForm(c: ApiConfig) {
-    setCfg(c)
-    setBaseUrl(c.base_url)
-    setModelName(c.model_name)
-    setTimeoutSeconds(String(c.timeout_seconds || 60))
-    setEmbedUrl(c.embedding_base_url)
-    setEmbedModel(c.embedding_model)
-    setApiKey('')
-    setEmbedKey('')
+  const keyConfigured = !!state.settings.apiKey
+  const qaUsedText = fmtInt(limits.qaUsed)
+  const qaLimitText = limits.qaLimit === null ? '不限' : fmtInt(limits.qaLimit)
+  const businessKbs = state.kbs.filter((k) => k.id !== 'kb-rag').length
+
+  // 后端配置加载完成后回填表单（仅当用户尚未编辑时）
+  const syncedRef = useRef(false)
+  useEffect(() => {
+    if (syncedRef.current) return
+    if (state.settings.baseUrl || state.settings.chatModel || state.settings.apiKey) {
+      syncedRef.current = true
+      setBaseUrl(state.settings.baseUrl)
+      setChatModel(state.settings.chatModel)
+      setEmbeddingBaseUrl(state.settings.embeddingBaseUrl)
+      setEmbeddingModel(state.settings.embeddingModel)
+    }
+  }, [state.settings])
+
+  const validate = (): boolean => {
+    let ok = true
+    setBaseUrlError('')
+    setApiKeyError('')
+    setChatModelError('')
+    setEmbeddingUrlError('')
+    setEmbeddingModelError('')
+
+    if (!baseUrl.trim() || !isValidHttpUrl(baseUrl.trim())) {
+      setBaseUrlError('请输入有效的 API 地址（以 http:// 或 https:// 开头）')
+      ok = false
+    }
+    if (!chatModel.trim()) {
+      setChatModelError('请输入对话模型名')
+      ok = false
+    }
+    if (!keyConfigured && !apiKey.trim()) {
+      setApiKeyError('尚未配置 API Key，请填写后再保存')
+      ok = false
+    }
+    const emb = embeddingBaseUrl.trim()
+    if (emb && !isValidHttpUrl(emb)) {
+      setEmbeddingUrlError('请输入有效的 Embedding 地址（以 http:// 或 https:// 开头）')
+      ok = false
+    }
+    if (emb && !embeddingModel.trim()) {
+      setEmbeddingModelError('填写 Embedding 地址后，请同时填写 Embedding 模型名')
+      ok = false
+    }
+    if (!emb && embeddingModel.trim()) {
+      setEmbeddingModelError('填写 Embedding 模型名时，请同时填写 Embedding 地址；不填地址将使用本地哈希向量')
+      ok = false
+    }
+    return ok
   }
 
-  useEffect(() => {
-    health()
-      .then(setInfo)
-      .catch(() => setInfo(null))
-    getApiConfig()
-      .then(fillForm)
-      .catch(() => setCfg(null))
-  }, [])
-
-  async function submitApi(e: FormEvent) {
-    e.preventDefault()
-    if (saving) return
-    if (!baseUrl.trim() || !modelName.trim()) {
-      setApiErr('请填写 API 地址与对话模型名')
-      setApiMsg('')
+  const save = async () => {
+    if (!validate()) {
+      notify('请先修正标红的配置项', { tone: 'error' })
       return
     }
-    setSaving(true)
-    setApiErr('')
-    setApiMsg('')
     try {
-      const saved = await saveApiConfig({
-        base_url: baseUrl.trim(),
-        api_key: apiKey,
-        model_name: modelName.trim(),
-        timeout_seconds: Number(timeoutSeconds) || 60,
-        embedding_base_url: embedUrl.trim(),
-        embedding_api_key: embedKey,
-        embedding_model: embedModel.trim(),
-        embedding_dimension: 1536,
+      await actions.saveSettings({
+        baseUrl: baseUrl.trim(),
+        apiKey: apiKey.trim(),
+        chatModel: chatModel.trim(),
+        embeddingBaseUrl: embeddingBaseUrl.trim(),
+        embeddingModel: embeddingModel.trim(),
       })
-      fillForm(saved)
-      setApiMsg('API 配置已保存')
-    } catch (err) {
-      setApiErr((err as Error).message)
-    } finally {
-      setSaving(false)
+      setApiKey('')
+      notify('API 配置已保存，下次问答将使用新的模型配置')
+    } catch (e) {
+      notify(e instanceof Error ? e.message : '保存失败，请稍后重试', { tone: 'error' })
     }
   }
 
-  async function runTest() {
+  const testConnection = async () => {
+    if (testing) return
+    if (!validate()) {
+      notify('请先修正标红的配置项，再测试连接', { tone: 'error' })
+      return
+    }
     setTesting(true)
-    setTestResult(null)
-    setApiErr('')
     try {
-      setTestResult(await testApiConfig())
-    } catch (err) {
-      setApiErr((err as Error).message)
+      // 先保存再测试，保证后端用当前填写的配置发起连通性测试
+      await actions.saveSettings({
+        baseUrl: baseUrl.trim(),
+        apiKey: apiKey.trim(),
+        chatModel: chatModel.trim(),
+        embeddingBaseUrl: embeddingBaseUrl.trim(),
+        embeddingModel: embeddingModel.trim(),
+      })
+      setApiKey('')
+      const res = await actions.testSettings()
+      const ok = res.chat.ok
+      notify(
+        ok
+          ? `连接成功：对话模型 ${res.chat.latency_ms}ms${res.embedding.ok ? ` · Embedding ${res.embedding.latency_ms}ms` : ''}`
+          : `连接失败：${res.chat.message || '请检查地址与 API Key'}`,
+        ok ? undefined : { tone: 'error' },
+      )
+    } catch (e) {
+      notify(e instanceof Error ? e.message : '测试失败，请稍后重试', { tone: 'error' })
     } finally {
       setTesting(false)
     }
   }
 
-  async function checkUpdate() {
-    if (!platform) return
-    setLoading(true)
-    setMessage('')
-    try {
-      const latest = await fetchLatestUpdate(platform)
-      if (latest && cmpVersion(latest.version, version) > 0) {
-        setUpdate(latest)
-        setMessage(`发现新版本 v${latest.version}`)
-      } else {
-        setUpdate(null)
-        setMessage(latest ? `当前已是最新版本 v${version}` : '未获取到版本信息')
-      }
-    } catch {
-      setUpdate(null)
-      setMessage('无法连接更新服务，请检查服务器地址')
-    } finally {
-      setLoading(false)
-    }
-  }
-
   return (
-    <div className="max-w-2xl space-y-4">
-      <section className="rounded-card border border-rule bg-card p-6">
-        <div className="flex items-baseline gap-2">
-          <span className="font-mono text-[11px] tabular-nums text-ink-3">01</span>
-          <h3 className="text-[15px] font-semibold">API 配置</h3>
-        </div>
-        <p className="mt-1 text-[12px] text-ink-3">
-          填入 OpenAI 兼容的 API 地址（之后可换成你自己的 API 域名）与密钥；保存后问答与文档向量化都会使用这里配置的接口
-        </p>
+    <Page title="系统设置" actions={<WorkspaceBell />}>
+      <div className="v-col" style={{ gap: 4 }}>
+        <h2 className="section-heading sh-lg">API 配置</h2>
+        <p className="hint-text">配置组织自己的 OpenAI 兼容模型与 Embedding 接口；留空 API Key 不会覆盖已保存的密钥。</p>
+      </div>
 
-        <form onSubmit={submitApi} className="mt-4 space-y-3">
-          <label className="block">
-            <span className="text-[12px] text-ink-3">API 地址（Base URL）</span>
-            <input value={baseUrl} onChange={(e) => setBaseUrl(e.target.value)} placeholder="https://api.example.com/v1" className={inputCls} />
-          </label>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <label className="block">
-              <span className="text-[12px] text-ink-3">
-                API Key{cfg?.has_api_key ? '（已配置，留空表示不修改）' : ''}
-              </span>
-              <input type="password" value={apiKey} onChange={(e) => setApiKey(e.target.value)} placeholder="sk-..." className={inputCls} />
-            </label>
-            <label className="block">
-              <span className="text-[12px] text-ink-3">对话模型名</span>
-              <input value={modelName} onChange={(e) => setModelName(e.target.value)} placeholder="deepseek-chat / qwen-plus" className={inputCls} />
-            </label>
-          </div>
-          <label className="block sm:w-1/2">
-            <span className="text-[12px] text-ink-3">超时（秒）</span>
-            <input type="number" min={1} max={600} value={timeoutSeconds} onChange={(e) => setTimeoutSeconds(e.target.value)} className={inputCls} />
-          </label>
+      {/* Base URL + 平台 Key 兜底 */}
+      <div className="settings-row">
+        <TextField
+          variant="outlined"
+          label="API 地址（Base URL）"
+          leadingIcon="link"
+          value={baseUrl}
+          onValueChange={(v) => {
+            setBaseUrl(v)
+            setBaseUrlError('')
+          }}
+          supportingText="OpenAI 兼容接口，例如 https://api.example.com/v1"
+          error={!!baseUrlError}
+          errorText={baseUrlError || undefined}
+          placeholder="https://api.example.com/v1"
+          required
+        />
+        <FilledCard
+          className="settings-side-card"
+          height={200}
+          title="平台 Key 兜底"
+          body="组织未自配模型时，问答自动使用平台默认 Key（由平台管理员在管理后台「模型 Key 池」配置）；自配失败不会自动回退平台 Key。"
+          trailing={<span className="card-glyph"><span className="material-symbols-rounded" aria-hidden="true">shield</span></span>}
+        />
+      </div>
 
-          <div className="border-t border-rule pt-3">
-            <p className="text-[12px] text-ink-3">Embedding（可选，用于文档向量化与检索）</p>
-            <div className="mt-2 grid gap-3 sm:grid-cols-2">
-              <label className="block">
-                <span className="text-[12px] text-ink-3">Embedding 地址</span>
-                <input value={embedUrl} onChange={(e) => setEmbedUrl(e.target.value)} placeholder="https://api.example.com/v1" className={inputCls} />
-              </label>
-              <label className="block">
-                <span className="text-[12px] text-ink-3">Embedding 模型名</span>
-                <input value={embedModel} onChange={(e) => setEmbedModel(e.target.value)} placeholder="text-embedding-3-small" className={inputCls} />
-              </label>
-              <label className="block">
-                <span className="text-[12px] text-ink-3">
-                  Embedding Key{cfg?.embedding_has_api_key ? '（已配置，留空表示不修改）' : ''}
-                </span>
-                <input type="password" value={embedKey} onChange={(e) => setEmbedKey(e.target.value)} placeholder="留空则与上方共用或保持原值" className={inputCls} />
-              </label>
-              <label className="block">
-                <span className="text-[12px] text-ink-3">向量维度</span>
-                <input value="1536" disabled className={`${inputCls} opacity-60`} />
-              </label>
-            </div>
-            <p className="mt-1.5 text-[11px] text-ink-3">当前向量列固定为 1536 维，请使用 1536 维的 Embedding 模型</p>
-          </div>
+      <TextField
+        variant="outlined"
+        label="API Key"
+        leadingIcon="key"
+        type="password"
+        value={apiKey}
+        onValueChange={(v) => {
+          setApiKey(v)
+          setApiKeyError('')
+        }}
+        supportingText={keyConfigured ? '已配置，留空表示不修改' : '尚未配置平台 Key 兜底时可使用平台默认 Key；填写后优先使用你的 Key'}
+        error={!!apiKeyError}
+        errorText={apiKeyError || undefined}
+        placeholder={keyConfigured ? '••••••••••••••••••••' : 'sk-...'}
+      />
 
-          {apiErr ? <p className="text-[12px] text-bad">{apiErr}</p> : null}
-          {apiMsg ? <p className="text-[12px] text-good">{apiMsg}</p> : null}
+      <TextField
+        variant="outlined"
+        label="对话模型名"
+        leadingIcon="smart_toy"
+        value={chatModel}
+        onValueChange={(v) => {
+          setChatModel(v)
+          setChatModelError('')
+        }}
+        supportingText="例如 deepseek-chat"
+        error={!!chatModelError}
+        errorText={chatModelError || undefined}
+        placeholder="例如 deepseek-chat"
+        required
+      />
 
-          <div className="flex flex-wrap items-center gap-2 pt-1">
-            <button
-              type="submit"
-              disabled={saving}
-              className="h-9 rounded-control ai-gradient px-4 text-[13px] font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-50"
-            >
-              {saving ? '保存中…' : '保存配置'}
-            </button>
-            <button
-              type="button"
-              onClick={runTest}
-              disabled={testing}
-              className="h-9 rounded-control border border-rule px-4 text-[13px] text-ink-2 transition-colors hover:bg-raised hover:text-ink disabled:opacity-50"
-            >
-              {testing ? '测试中…' : '测试连接'}
-            </button>
-          </div>
+      {/* Embedding 地址 + 团队用量 */}
+      <div className="settings-row">
+        <TextField
+          variant="outlined"
+          label="Embedding 地址（可选）"
+          leadingIcon="hub"
+          value={embeddingBaseUrl}
+          onValueChange={(v) => {
+            setEmbeddingBaseUrl(v)
+            setEmbeddingUrlError('')
+          }}
+          supportingText="未填写时使用本地哈希向量"
+          error={!!embeddingUrlError}
+          errorText={embeddingUrlError || undefined}
+          placeholder="https://api.example.com/v1"
+        />
+        <FilledCard
+          className="settings-side-card"
+          height={160}
+          title="团队用量"
+          body={`累计问答 ${qaUsedText} / ${qaLimitText} 次 · 知识库 ${businessKbs} 个 · 数据源 ${fmtInt(state.stats.sources)} 个`}
+          trailing={<span className="card-glyph"><span className="material-symbols-rounded" aria-hidden="true">groups</span></span>}
+        />
+      </div>
 
-          {testResult ? (
-            <div className="space-y-1 text-[12px]">
-              <p className={testResult.chat.ok ? 'text-good' : 'text-bad'}>
-                对话模型：{testResult.chat.ok ? `连接成功 · ${testResult.chat.latency_ms}ms` : testResult.chat.message}
-              </p>
-              <p className={testResult.embedding.ok ? 'text-good' : 'text-bad'}>
-                Embedding：{testResult.embedding.ok ? `连接成功 · ${testResult.embedding.latency_ms}ms` : testResult.embedding.message}
-              </p>
-            </div>
-          ) : null}
-        </form>
-      </section>
+      <TextField
+        variant="outlined"
+        label="Embedding 模型名"
+        leadingIcon="scatter_plot"
+        value={embeddingModel}
+        onValueChange={(v) => {
+          setEmbeddingModel(v)
+          setEmbeddingModelError('')
+        }}
+        supportingText="例如 text-embedding-3-small · 向量维度固定 1536"
+        error={!!embeddingModelError}
+        errorText={embeddingModelError || undefined}
+        placeholder="例如 text-embedding-3-small"
+      />
 
-      <section className="rounded-card border border-rule bg-card p-6">
-        <div className="flex items-baseline gap-2">
-          <span className="font-mono text-[11px] tabular-nums text-ink-3">02</span>
-          <h3 className="text-[15px] font-semibold">当前账号</h3>
-        </div>
-        <dl className="mt-4 space-y-2.5 text-[13px]">
-          <div className="flex justify-between gap-4">
-            <dt className="text-ink-3">姓名</dt>
-            <dd className="text-ink">{user.display_name}</dd>
-          </div>
-          <div className="flex justify-between gap-4">
-            <dt className="text-ink-3">邮箱</dt>
-            <dd className="text-ink-2">{user.email}</dd>
-          </div>
-          <div className="flex justify-between gap-4">
-            <dt className="text-ink-3">角色</dt>
-            <dd className="text-ink-2">{user.roles.length > 0 ? user.roles.map(roleLabel).join('、') : '—'}</dd>
-          </div>
-        </dl>
-        <button onClick={onLogout} className="mt-4 h-9 rounded-control border border-rule px-4 text-[13px] text-ink-2 transition-colors hover:bg-raised hover:text-ink">
-          退出登录
-        </button>
-      </section>
+      <div className="h-row">
+        <ButtonGroup>
+          <Button variant="filled" icon="save" onClick={save}>
+            保存配置
+          </Button>
+          <Button variant="outlined" icon="wifi_tethering" disabled={testing} onClick={testConnection}>
+            {testing ? '测试中…' : '测试连接'}
+          </Button>
+        </ButtonGroup>
+        <span className="hint-text">
+          {keyConfigured ? '当前已配置组织自有 API Key；留空保存不会覆盖已有密钥。' : '当前未配置自有 API Key，问答将使用平台默认 Key。'}
+        </span>
+      </div>
 
-      <section className="rounded-card border border-rule bg-card p-6">
-        <div className="flex items-baseline gap-2">
-          <span className="font-mono text-[11px] tabular-nums text-ink-3">03</span>
-          <h3 className="text-[15px] font-semibold">系统信息</h3>
-        </div>
-        {info ? (
-          <dl className="mt-4 space-y-2.5 text-[13px]">
-            <div className="flex justify-between gap-4">
-              <dt className="text-ink-3">服务</dt>
-              <dd className="text-ink-2">{info.service}</dd>
-            </div>
-            <div className="flex justify-between gap-4">
-              <dt className="text-ink-3">服务版本</dt>
-              <dd className="font-mono tabular-nums text-ink-2">v{info.version}</dd>
-            </div>
-            <div className="flex justify-between gap-4">
-              <dt className="text-ink-3">运行环境</dt>
-              <dd className="text-ink-2">{info.environment}</dd>
-            </div>
-            <div className="flex justify-between gap-4">
-              <dt className="text-ink-3">客户端版本</dt>
-              <dd className="font-mono tabular-nums text-ink-2">v{version}</dd>
-            </div>
-          </dl>
-        ) : (
-          <p className="mt-3 text-[13px] text-ink-3">无法获取服务信息</p>
-        )}
-      </section>
-
-      {platform ? (
-        <section className="rounded-card border border-rule bg-card p-6">
-          <div className="flex items-baseline gap-2">
-            <span className="font-mono text-[11px] tabular-nums text-ink-3">04</span>
-            <h3 className="text-[15px] font-semibold">版本与更新</h3>
-          </div>
-          <p className="mt-1 text-[12px] text-ink-3">{platform === 'windows' ? 'PC 桌面端' : '移动端'} · 检查并下载最新版本</p>
-          <button
-            onClick={checkUpdate}
-            disabled={loading}
-            className="mt-4 h-9 rounded-control ai-gradient px-4 text-[13px] font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-50"
-          >
-            {loading ? '检查中…' : '检查更新'}
-          </button>
-          {message ? <p className="mt-4 text-[13px] text-ink-2">{message}</p> : null}
-          {update ? (
-            <div className="mt-2">
-              <a href={update.download_url} target="_blank" rel="noreferrer" className="text-[13px] text-seal underline underline-offset-4">
-                下载新版本 v{update.version}
-              </a>
-              {update.notes ? <p className="mt-1 text-[11px] text-ink-3">{update.notes}</p> : null}
-            </div>
-          ) : null}
-        </section>
-      ) : null}
-    </div>
+      <p className="hint-text">
+        模型与 Embedding 均要求 OpenAI 兼容协议（也支持 Ollama 本地地址）；保存后仅影响当前组织，不会修改平台 Key 池。
+      </p>
+    </Page>
   )
 }

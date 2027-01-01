@@ -1,6 +1,6 @@
 # EnterpriseMind AI 设计规范（Design System）
 
-> v1.5.0 · 2026-12-30 · 适用于 Web 管理端 / 桌面端（PC）与移动端（Android）；认证页沿用 Apple 风格
+> v1.7.0 · 2027-01-01 · PC 端（Web 管理端 + Windows 桌面端）改为 Material 3 Expressive 深色风格（见 frontend/src/index.css 的 M3 角色 token，Purple 配色）；移动端仍为 v1.5.0 深色工作台
 
 ## 1. 设计方向
 

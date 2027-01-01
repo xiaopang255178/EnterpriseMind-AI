@@ -1,0 +1,5174 @@
+{
+ "title": "EnterpriseMind AI",
+ "brief": "企业级 RAG 知识库与智能问答平台的 PC 端（工作区 + 独立管理后台）：知识库驾驶舱、带来源引用的 AI 问答、远程数据源（文档不落本平台）、套餐 / 兑换 / 邀请返利 / API 密钥，以及可售卖用的管理后台。",
+ "frame": "phone",
+ "platform": "web",
+ "paletteKey": "purple",
+ "theme": {
+  "dark": true,
+  "bothModes": false,
+  "contrast": "standard",
+  "shape": "rounded",
+  "font": "roboto",
+  "emphasized": false,
+  "motion": "expressive"
+ },
+ "frames": [
+  {
+   "id": "landing",
+   "name": "落地页",
+   "x": 0,
+   "y": 0,
+   "w": 1280,
+   "h": 800,
+   "note": "对外官网：价值主张、三条卖点、套餐入口与进入工作区 / 登录占位。"
+  },
+  {
+   "id": "home",
+   "name": "首页 · 知识库驾驶舱",
+   "x": 1360,
+   "y": 0,
+   "w": 1280,
+   "h": 800,
+   "note": "仿 IQ Radar：工具栏（eyebrow + 大标题 + 摘要 chips + 右侧操作）+ 三个面板（为你推荐 / 知识库覆盖矩阵 / 知识健康度）。"
+  },
+  {
+   "id": "ask",
+   "name": "AI 问答",
+   "x": 2720,
+   "y": 0,
+   "w": 1280,
+   "h": 800,
+   "note": "提问、检索范围 chips、知识库 chips、回答卡（置信度 / 耗时 / 来源）、反馈按钮、右侧指标 chips 与来源引用；含额度用尽 snackbar。"
+  },
+  {
+   "id": "kb",
+   "name": "知识库",
+   "x": 4080,
+   "y": 0,
+   "w": 1280,
+   "h": 800,
+   "note": "搜索 + 分类 chips + 知识库列表行（文档 / 数据源 / 覆盖 / 成员）。"
+  },
+  {
+   "id": "docs",
+   "name": "文档管理 · 数据源",
+   "x": 5440,
+   "y": 0,
+   "w": 1280,
+   "h": 800,
+   "note": "文档不落本平台：只存连接信息与向量索引；数据源连接器列表（含 1 个同步失败行）。"
+  },
+  {
+   "id": "history",
+   "name": "会话记录",
+   "x": 6800,
+   "y": 0,
+   "w": 1280,
+   "h": 800,
+   "note": "搜索 + 时间筛选 chips + 会话列表行，点击回到 AI 问答。"
+  },
+  {
+   "id": "billing",
+   "name": "套餐与账单",
+   "x": 8160,
+   "y": 0,
+   "w": 1280,
+   "h": 800,
+   "note": "当前套餐卡 + 升级 / 续费 + 用量明细行（含已用尽示例）+ 右侧套餐档位与去兑换。"
+  },
+  {
+   "id": "apikeys",
+   "name": "API 密钥",
+   "x": 9520,
+   "y": 0,
+   "w": 1280,
+   "h": 800,
+   "note": "调用平台 API 的密钥：说明卡 + 新建密钥 + 密钥列表（掩码 / 最近使用 / 可读知识库）。"
+  },
+  {
+   "id": "redeem",
+   "name": "兑换",
+   "x": 10880,
+   "y": 0,
+   "w": 1280,
+   "h": 800,
+   "note": "输入兑换码 + 立即兑换 + 可兑换内容 + 最近兑换记录。"
+  },
+  {
+   "id": "invite",
+   "name": "邀请返利",
+   "x": 12240,
+   "y": 0,
+   "w": 1280,
+   "h": 800,
+   "note": "摘要 chips + 邀请链接卡 + 复制按钮 + 邀请记录行。"
+  },
+  {
+   "id": "profile",
+   "name": "用户信息管理",
+   "x": 13600,
+   "y": 0,
+   "w": 1280,
+   "h": 800,
+   "note": "账户信息行 + 安全行（修改密码 / 退出登录）+ 套餐卡。"
+  },
+  {
+   "id": "settings",
+   "name": "系统设置",
+   "x": 14960,
+   "y": 0,
+   "w": 1280,
+   "h": 800,
+   "note": "API 配置（Base URL / API Key / 对话模型 / Embedding）+ 平台 Key 兜底与团队用量。"
+  },
+  {
+   "id": "ad-overview",
+   "name": "运营总览（管理后台）",
+   "x": 16320,
+   "y": 0,
+   "w": 1280,
+   "h": 800,
+   "note": "管理后台独立屏组：摘要 chips + 最近组织列表行 + 平台告警 + 本月邀请返利。"
+  },
+  {
+   "id": "ad-orgs",
+   "name": "组织与套餐（管理后台）",
+   "x": 17680,
+   "y": 0,
+   "w": 1280,
+   "h": 800,
+   "note": "搜索 + 筛选 chips + 组织行（套餐 / 成员 / 用量 / 到期 / ⋯ 行操作：编辑额度、停用、续期）。"
+  },
+  {
+   "id": "ad-tiers",
+   "name": "套餐档位（管理后台）",
+   "x": 19040,
+   "y": 0,
+   "w": 1280,
+   "h": 800,
+   "note": "四档套餐集中管理：价格 / 问答额度 / 数据源 / 成员 / 密钥 / 返利，行内编辑，随时可改。"
+  },
+  {
+   "id": "ad-keys",
+   "name": "模型 Key 池（管理后台）",
+   "x": 20400,
+   "y": 0,
+   "w": 1280,
+   "h": 800,
+   "note": "平台对话模型与平台 Embedding 的 Key 池：掩码、默认、停用、新增。"
+  },
+  {
+   "id": "ad-invites",
+   "name": "邀请码与注册策略（管理后台）",
+   "x": 21760,
+   "y": 0,
+   "w": 1280,
+   "h": 800,
+   "note": "注册策略 chips（开放 / 邀请码 / 关闭）+ 新组织默认额度 + 邀请码列表。"
+  },
+  {
+   "id": "ad-redeem",
+   "name": "兑换码管理（管理后台）",
+   "x": 23120,
+   "y": 0,
+   "w": 1280,
+   "h": 800,
+   "note": "生成兑换码（面额 / 数量 / 有效期）+ 生成并导出 CSV + 最近生成的兑换码列表。"
+  }
+ ],
+ "groups": [
+  {
+   "id": "g-land-top",
+   "x": 0,
+   "y": 0,
+   "axis": "x",
+   "items": [
+    {
+     "id": "top-land",
+     "kind": "topAppBar",
+     "label": "EnterpriseMind AI",
+     "icon": null,
+     "variant": "filled",
+     "icon2": "login",
+     "size": 1280
+    }
+   ]
+  },
+  {
+   "id": "g-land-hero",
+   "x": 64,
+   "y": 120,
+   "axis": "x",
+   "items": [
+    {
+     "id": "land-title",
+     "kind": "text",
+     "label": "把企业知识变成可引用的答案",
+     "icon": null,
+     "variant": "filled",
+     "size": 36,
+     "bold": true
+    }
+   ]
+  },
+  {
+   "id": "g-land-sub",
+   "x": 64,
+   "y": 176,
+   "axis": "x",
+   "items": [
+    {
+     "id": "land-sub",
+     "kind": "text",
+     "label": "知识库 + RAG 问答 + 数据源连接：文档不落本平台，每个回答带来源引用。",
+     "icon": null,
+     "variant": "filled",
+     "size": 18,
+     "bold": false
+    }
+   ]
+  },
+  {
+   "id": "g-land-btns",
+   "x": 64,
+   "y": 236,
+   "axis": "x",
+   "items": [
+    {
+     "id": "land-go",
+     "kind": "button",
+     "label": "进入工作区",
+     "icon": "auto_awesome",
+     "variant": "filled",
+     "size": 182,
+     "action": {
+      "to": "home",
+      "transition": "slideLeft"
+     }
+    },
+    {
+     "id": "land-price",
+     "kind": "button",
+     "label": "查看套餐",
+     "icon": "receipt_long",
+     "variant": "outlined",
+     "size": 182,
+     "action": {
+      "to": "billing",
+      "transition": "slideLeft"
+     }
+    }
+   ]
+  },
+  {
+   "id": "g-land-points",
+   "x": 64,
+   "y": 320,
+   "axis": "y",
+   "items": [
+    {
+     "id": "land-p1",
+     "kind": "listItem",
+     "label": "文档不落本平台",
+     "icon": "shield",
+     "variant": "filled",
+     "supporting": "只保存数据源连接与向量索引，原文从你的服务器按需读取",
+     "size": 560
+    },
+    {
+     "id": "land-p2",
+     "kind": "listItem",
+     "label": "回答必带来源引用",
+     "icon": "fact_check",
+     "variant": "filled",
+     "supporting": "每条回答标注引用片段与置信度，可追溯、可反馈",
+     "size": 560
+    },
+    {
+     "id": "land-p3",
+     "kind": "listItem",
+     "label": "按组织隔离与权限",
+     "icon": "group",
+     "variant": "filled",
+     "supporting": "组织 / 角色 / 知识库成员三级权限，审计全记录",
+     "size": 560
+    }
+   ]
+  },
+  {
+   "id": "g-land-price-title",
+   "x": 64,
+   "y": 548,
+   "axis": "x",
+   "items": [
+    {
+     "id": "land-price-head",
+     "kind": "text",
+     "label": "套餐",
+     "icon": null,
+     "variant": "filled",
+     "size": 18,
+     "bold": true
+    }
+   ]
+  },
+  {
+   "id": "g-land-prices",
+   "x": 64,
+   "y": 584,
+   "axis": "x",
+   "items": [
+    {
+     "id": "land-c1",
+     "kind": "chip",
+     "label": "免费版",
+     "icon": "layers",
+     "variant": "filled"
+    },
+    {
+     "id": "land-c2",
+     "kind": "chip",
+     "label": "专业版 ¥99/月",
+     "icon": "workspace_premium",
+     "variant": "filled"
+    },
+    {
+     "id": "land-c3",
+     "kind": "chip",
+     "label": "团队版 ¥399/月",
+     "icon": "groups",
+     "variant": "filled"
+    },
+    {
+     "id": "land-c4",
+     "kind": "chip",
+     "label": "企业版 定制",
+     "icon": "business",
+     "variant": "filled"
+    }
+   ]
+  },
+  {
+   "id": "g-land-login",
+   "x": 64,
+   "y": 640,
+   "axis": "x",
+   "items": [
+    {
+     "id": "land-login",
+     "kind": "text",
+     "label": "已有账号？登录 / 注册",
+     "icon": null,
+     "variant": "filled",
+     "size": 14,
+     "bold": false
+    }
+   ]
+  },
+  {
+   "id": "g-land-visual",
+   "x": 700,
+   "y": 120,
+   "axis": "x",
+   "items": [
+    {
+     "id": "land-img",
+     "kind": "image",
+     "label": "",
+     "icon": null,
+     "variant": "filled",
+     "size": 420,
+     "note": "产品界面预览图占位（可在 M3E 中用 https 图片替换 src）"
+    }
+   ]
+  },
+  {
+   "id": "g-home-rail",
+   "x": 1360,
+   "y": 0,
+   "axis": "x",
+   "items": [
+    {
+     "id": "rail-home",
+     "kind": "navRail",
+     "label": "",
+     "icon": null,
+     "variant": "filled",
+     "tabs": [
+      {
+       "icon": "space_dashboard",
+       "label": "首页"
+      },
+      {
+       "icon": "forum",
+       "label": "AI 问答"
+      },
+      {
+       "icon": "library_books",
+       "label": "知识库"
+      },
+      {
+       "icon": "database",
+       "label": "文档管理"
+      },
+      {
+       "icon": "history",
+       "label": "会话记录"
+      },
+      {
+       "icon": "receipt_long",
+       "label": "套餐与账单"
+      },
+      {
+       "icon": "vpn_key",
+       "label": "API 密钥"
+      },
+      {
+       "icon": "redeem",
+       "label": "兑换"
+      },
+      {
+       "icon": "card_giftcard",
+       "label": "邀请返利"
+      },
+      {
+       "icon": "account_circle",
+       "label": "用户信息"
+      },
+      {
+       "icon": "settings",
+       "label": "系统设置"
+      }
+     ],
+     "selected": 0,
+     "railExpanded": true,
+     "size2": 800,
+     "actions": {
+      "tab:0": {
+       "to": "home",
+       "transition": "fade"
+      },
+      "tab:1": {
+       "to": "ask",
+       "transition": "fade"
+      },
+      "tab:2": {
+       "to": "kb",
+       "transition": "fade"
+      },
+      "tab:3": {
+       "to": "docs",
+       "transition": "fade"
+      },
+      "tab:4": {
+       "to": "history",
+       "transition": "fade"
+      },
+      "tab:5": {
+       "to": "billing",
+       "transition": "fade"
+      },
+      "tab:6": {
+       "to": "apikeys",
+       "transition": "fade"
+      },
+      "tab:7": {
+       "to": "redeem",
+       "transition": "fade"
+      },
+      "tab:8": {
+       "to": "invite",
+       "transition": "fade"
+      },
+      "tab:9": {
+       "to": "profile",
+       "transition": "fade"
+      },
+      "tab:10": {
+       "to": "settings",
+       "transition": "fade"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "g-home-top",
+   "x": 1604,
+   "y": 0,
+   "axis": "x",
+   "items": [
+    {
+     "id": "top-home",
+     "kind": "topAppBar",
+     "label": "首页",
+     "icon": null,
+     "variant": "filled",
+     "icon2": "notifications",
+     "size": 1012
+    }
+   ]
+  },
+  {
+   "id": "g-home-eyebrow",
+   "x": 1604,
+   "y": 104,
+   "axis": "x",
+   "items": [
+    {
+     "id": "home-eyebrow",
+     "kind": "text",
+     "label": "工作区 · 总览",
+     "icon": null,
+     "variant": "filled",
+     "size": 12,
+     "bold": true
+    }
+   ]
+  },
+  {
+   "id": "g-home-title",
+   "x": 1604,
+   "y": 122,
+   "axis": "x",
+   "items": [
+    {
+     "id": "home-title",
+     "kind": "text",
+     "label": "知识库驾驶舱",
+     "icon": null,
+     "variant": "filled",
+     "size": 28,
+     "bold": true
+    }
+   ]
+  },
+  {
+   "id": "g-home-chips",
+   "x": 1604,
+   "y": 172,
+   "axis": "x",
+   "items": [
+    {
+     "id": "home-c1",
+     "kind": "chip",
+     "label": "4 个知识库",
+     "icon": "library_books",
+     "variant": "filled"
+    },
+    {
+     "id": "home-c2",
+     "kind": "chip",
+     "label": "86 篇文档",
+     "icon": "description",
+     "variant": "filled"
+    },
+    {
+     "id": "home-c3",
+     "kind": "chip",
+     "label": "12 个数据源",
+     "icon": "database",
+     "variant": "filled"
+    },
+    {
+     "id": "home-c4",
+     "kind": "chip",
+     "label": "本月 132 次问答",
+     "icon": "forum",
+     "variant": "filled"
+    }
+   ]
+  },
+  {
+   "id": "g-home-updated",
+   "x": 2260,
+   "y": 124,
+   "axis": "x",
+   "items": [
+    {
+     "id": "home-updated",
+     "kind": "text",
+     "label": "更新于 2 分钟前",
+     "icon": null,
+     "variant": "filled",
+     "size": 12,
+     "bold": false
+    }
+   ]
+  },
+  {
+   "id": "g-home-refresh",
+   "x": 2432,
+   "y": 112,
+   "axis": "x",
+   "items": [
+    {
+     "id": "home-refresh",
+     "kind": "iconButton",
+     "label": "",
+     "icon": "refresh",
+     "variant": "text",
+     "note": "刷新驾驶舱数据"
+    }
+   ]
+  },
+  {
+   "id": "g-home-go",
+   "x": 2492,
+   "y": 112,
+   "axis": "x",
+   "items": [
+    {
+     "id": "home-go",
+     "kind": "button",
+     "label": "去提问",
+     "icon": "auto_awesome",
+     "variant": "filled",
+     "action": {
+      "to": "ask",
+      "transition": "slideLeft"
+     }
+    }
+   ]
+  },
+  {
+   "id": "g-home-rec-title",
+   "x": 1604,
+   "y": 228,
+   "axis": "x",
+   "items": [
+    {
+     "id": "home-rec-title",
+     "kind": "text",
+     "label": "为你推荐",
+     "icon": null,
+     "variant": "filled",
+     "size": 16,
+     "bold": true
+    }
+   ]
+  },
+  {
+   "id": "g-home-rec",
+   "x": 1604,
+   "y": 260,
+   "axis": "y",
+   "items": [
+    {
+     "id": "home-rec-1",
+     "kind": "listItem",
+     "label": "日常问答",
+     "icon": "help",
+     "variant": "filled",
+     "supporting": "推荐知识库：产品手册 ·「知识库支持哪些文档格式？」",
+     "size": 640,
+     "action": {
+      "to": "ask",
+      "transition": "slideLeft"
+     },
+     "icon2": "chevron_right"
+    },
+    {
+     "id": "home-rec-2",
+     "kind": "listItem",
+     "label": "新员工入职",
+     "icon": "badge",
+     "variant": "filled",
+     "supporting": "推荐知识库：人事制度 ·「入职需要准备什么材料？」",
+     "size": 640,
+     "action": {
+      "to": "ask",
+      "transition": "slideLeft"
+     },
+     "icon2": "chevron_right"
+    },
+    {
+     "id": "home-rec-3",
+     "kind": "listItem",
+     "label": "研发查规范",
+     "icon": "terminal",
+     "variant": "filled",
+     "supporting": "推荐知识库：研发规范 ·「接口鉴权怎么规定？」",
+     "size": 640,
+     "action": {
+      "to": "ask",
+      "transition": "slideLeft"
+     },
+     "icon2": "chevron_right"
+    }
+   ]
+  },
+  {
+   "id": "g-home-matrix-title",
+   "x": 1604,
+   "y": 488,
+   "axis": "x",
+   "items": [
+    {
+     "id": "home-matrix-title",
+     "kind": "text",
+     "label": "知识库覆盖矩阵",
+     "icon": null,
+     "variant": "filled",
+     "size": 16,
+     "bold": true
+    }
+   ]
+  },
+  {
+   "id": "g-home-matrix",
+   "x": 1604,
+   "y": 516,
+   "axis": "y",
+   "items": [
+    {
+     "id": "home-mx-1",
+     "kind": "listItem",
+     "label": "产品手册",
+     "icon": "library_books",
+     "variant": "filled",
+     "supporting": "文档 24 · 数据源 2 · 问答 56 次 · 覆盖 96%",
+     "size": 640
+    },
+    {
+     "id": "home-mx-2",
+     "kind": "listItem",
+     "label": "研发规范",
+     "icon": "library_books",
+     "variant": "filled",
+     "supporting": "文档 18 · 数据源 2 · 问答 34 次 · 覆盖 91%",
+     "size": 640
+    }
+   ]
+  },
+  {
+   "id": "g-home-sel-chips",
+   "x": 1604,
+   "y": 668,
+   "axis": "x",
+   "items": [
+    {
+     "id": "home-sel-1",
+     "kind": "chip",
+     "label": "已选中：产品手册",
+     "icon": "check_circle",
+     "variant": "filled"
+    },
+    {
+     "id": "home-sel-2",
+     "kind": "chip",
+     "label": "覆盖 96%",
+     "icon": "verified",
+     "variant": "filled"
+    },
+    {
+     "id": "home-sel-3",
+     "kind": "chip",
+     "label": "问答 56 次",
+     "icon": "forum",
+     "variant": "filled"
+    }
+   ]
+  },
+  {
+   "id": "g-home-trend",
+   "x": 1604,
+   "y": 712,
+   "axis": "x",
+   "items": [
+    {
+     "id": "home-trend",
+     "kind": "text",
+     "label": "近 7 天问答 8 → 21 ↑ · 趋势图（M3E 无图表部件，用文字近似）",
+     "icon": null,
+     "variant": "filled",
+     "size": 13,
+     "bold": false
+    }
+   ]
+  },
+  {
+   "id": "g-home-health-title",
+   "x": 2264,
+   "y": 228,
+   "axis": "x",
+   "items": [
+    {
+     "id": "home-health-title",
+     "kind": "text",
+     "label": "知识健康度",
+     "icon": null,
+     "variant": "filled",
+     "size": 16,
+     "bold": true
+    }
+   ]
+  },
+  {
+   "id": "g-home-health-chips",
+   "x": 2264,
+   "y": 260,
+   "axis": "x",
+   "items": [
+    {
+     "id": "home-h1",
+     "kind": "chip",
+     "label": "覆盖 92",
+     "icon": "check_circle",
+     "variant": "filled"
+    },
+    {
+     "id": "home-h2",
+     "kind": "chip",
+     "label": "时效 78",
+     "icon": "schedule",
+     "variant": "filled"
+    }
+   ]
+  },
+  {
+   "id": "g-home-health-chips2",
+   "x": 2264,
+   "y": 300,
+   "axis": "x",
+   "items": [
+    {
+     "id": "home-h3",
+     "kind": "chip",
+     "label": "引用率 88",
+     "icon": "format_quote",
+     "variant": "filled"
+    },
+    {
+     "id": "home-h4",
+     "kind": "chip",
+     "label": "满意度 4.8",
+     "icon": "sentiment_satisfied",
+     "variant": "filled"
+    }
+   ]
+  },
+  {
+   "id": "g-home-health-chips3",
+   "x": 2264,
+   "y": 340,
+   "axis": "x",
+   "items": [
+    {
+     "id": "home-h5",
+     "kind": "chip",
+     "label": "数据源健康 12/12",
+     "icon": "database",
+     "variant": "filled"
+    }
+   ]
+  },
+  {
+   "id": "g-home-health-list",
+   "x": 2264,
+   "y": 384,
+   "axis": "y",
+   "items": [
+    {
+     "id": "home-hl-1",
+     "kind": "listItem",
+     "label": "产品手册",
+     "icon": "library_books",
+     "variant": "filled",
+     "supporting": "综合 92 分 · 5 个维度（覆盖 / 时效 / 引用 / 满意度 / 数据源）",
+     "size": 340
+    },
+    {
+     "id": "home-hl-2",
+     "kind": "listItem",
+     "label": "研发规范",
+     "icon": "library_books",
+     "variant": "filled",
+     "supporting": "综合 84 分",
+     "size": 340
+    },
+    {
+     "id": "home-hl-3",
+     "kind": "listItem",
+     "label": "人事制度",
+     "icon": "library_books",
+     "variant": "filled",
+     "supporting": "综合 79 分",
+     "size": 340
+    }
+   ]
+  },
+  {
+   "id": "g-ask-rail",
+   "x": 2720,
+   "y": 0,
+   "axis": "x",
+   "items": [
+    {
+     "id": "rail-ask",
+     "kind": "navRail",
+     "label": "",
+     "icon": null,
+     "variant": "filled",
+     "tabs": [
+      {
+       "icon": "space_dashboard",
+       "label": "首页"
+      },
+      {
+       "icon": "forum",
+       "label": "AI 问答"
+      },
+      {
+       "icon": "library_books",
+       "label": "知识库"
+      },
+      {
+       "icon": "database",
+       "label": "文档管理"
+      },
+      {
+       "icon": "history",
+       "label": "会话记录"
+      },
+      {
+       "icon": "receipt_long",
+       "label": "套餐与账单"
+      },
+      {
+       "icon": "vpn_key",
+       "label": "API 密钥"
+      },
+      {
+       "icon": "redeem",
+       "label": "兑换"
+      },
+      {
+       "icon": "card_giftcard",
+       "label": "邀请返利"
+      },
+      {
+       "icon": "account_circle",
+       "label": "用户信息"
+      },
+      {
+       "icon": "settings",
+       "label": "系统设置"
+      }
+     ],
+     "selected": 1,
+     "railExpanded": true,
+     "size2": 800,
+     "actions": {
+      "tab:0": {
+       "to": "home",
+       "transition": "fade"
+      },
+      "tab:1": {
+       "to": "ask",
+       "transition": "fade"
+      },
+      "tab:2": {
+       "to": "kb",
+       "transition": "fade"
+      },
+      "tab:3": {
+       "to": "docs",
+       "transition": "fade"
+      },
+      "tab:4": {
+       "to": "history",
+       "transition": "fade"
+      },
+      "tab:5": {
+       "to": "billing",
+       "transition": "fade"
+      },
+      "tab:6": {
+       "to": "apikeys",
+       "transition": "fade"
+      },
+      "tab:7": {
+       "to": "redeem",
+       "transition": "fade"
+      },
+      "tab:8": {
+       "to": "invite",
+       "transition": "fade"
+      },
+      "tab:9": {
+       "to": "profile",
+       "transition": "fade"
+      },
+      "tab:10": {
+       "to": "settings",
+       "transition": "fade"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "g-ask-top",
+   "x": 2964,
+   "y": 0,
+   "axis": "x",
+   "items": [
+    {
+     "id": "top-ask",
+     "kind": "topAppBar",
+     "label": "AI 问答",
+     "icon": null,
+     "variant": "filled",
+     "icon2": "notifications",
+     "size": 1012
+    }
+   ]
+  },
+  {
+   "id": "g-ask-input",
+   "x": 2964,
+   "y": 104,
+   "axis": "x",
+   "items": [
+    {
+     "id": "ask-input",
+     "kind": "textField",
+     "label": "输入关于企业知识的问题…",
+     "icon": "edit",
+     "variant": "filled",
+     "supporting": "按 Enter 发送，Shift+Enter 换行",
+     "size": 640
+    }
+   ]
+  },
+  {
+   "id": "g-ask-filters",
+   "x": 2964,
+   "y": 184,
+   "axis": "x",
+   "items": [
+    {
+     "id": "ask-f1",
+     "kind": "chip",
+     "label": "全部知识库",
+     "icon": "folder_open",
+     "variant": "filled",
+     "checked": true
+    },
+    {
+     "id": "ask-f2",
+     "kind": "chip",
+     "label": "时间范围：全部",
+     "icon": "schedule",
+     "variant": "filled"
+    },
+    {
+     "id": "ask-f3",
+     "kind": "chip",
+     "label": "来源：全部数据源",
+     "icon": "database",
+     "variant": "filled"
+    }
+   ]
+  },
+  {
+   "id": "g-ask-btns",
+   "x": 3420,
+   "y": 228,
+   "axis": "x",
+   "items": [
+    {
+     "id": "ask-new",
+     "kind": "button",
+     "label": "新对话",
+     "icon": "add",
+     "variant": "text"
+    },
+    {
+     "id": "ask-send",
+     "kind": "button",
+     "label": "Ask AI",
+     "icon": "auto_awesome",
+     "variant": "filled",
+     "note": "提交问题：检索所选知识库并生成带来源引用的回答。"
+    }
+   ]
+  },
+  {
+   "id": "g-ask-kbchips",
+   "x": 2964,
+   "y": 268,
+   "axis": "x",
+   "items": [
+    {
+     "id": "ask-k1",
+     "kind": "chip",
+     "label": "产品手册",
+     "icon": "menu_book",
+     "variant": "filled",
+     "checked": true
+    },
+    {
+     "id": "ask-k2",
+     "kind": "chip",
+     "label": "研发规范",
+     "icon": "menu_book",
+     "variant": "filled"
+    },
+    {
+     "id": "ask-k3",
+     "kind": "chip",
+     "label": "人事制度",
+     "icon": "menu_book",
+     "variant": "filled"
+    },
+    {
+     "id": "ask-k4",
+     "kind": "chip",
+     "label": "客户案例",
+     "icon": "menu_book",
+     "variant": "filled"
+    }
+   ]
+  },
+  {
+   "id": "g-ask-q",
+   "x": 2964,
+   "y": 316,
+   "axis": "x",
+   "items": [
+    {
+     "id": "ask-q",
+     "kind": "text",
+     "label": "知识库支持哪些文档格式？",
+     "icon": null,
+     "variant": "filled",
+     "size": 20,
+     "bold": true
+    }
+   ]
+  },
+  {
+   "id": "g-ask-card",
+   "x": 2964,
+   "y": 352,
+   "axis": "x",
+   "items": [
+    {
+     "id": "ask-card",
+     "kind": "card",
+     "label": "AI 回答 · 置信度 76% · 响应 91ms",
+     "icon": "auto_awesome",
+     "variant": "filled",
+     "supporting": "企业级知识库平台支持多租户隔离与 RAG 问答；文档解析支持 PDF、DOCX、TXT 三种格式。相关来源：[1] 产品手册.pdf、[2] 员工手册 2026.pdf",
+     "noImage": true,
+     "size": 640,
+     "size2": 200,
+     "note": "回答卡：置信度徽章、响应耗时、相关来源；若源端读取失败，底部提示「源端读取失败，仅展示索引摘要」。"
+    }
+   ]
+  },
+  {
+   "id": "g-ask-acts",
+   "x": 2964,
+   "y": 564,
+   "axis": "x",
+   "items": [
+    {
+     "id": "ask-copy",
+     "kind": "button",
+     "label": "复制",
+     "icon": "content_copy",
+     "variant": "text"
+    },
+    {
+     "id": "ask-up",
+     "kind": "button",
+     "label": "有帮助",
+     "icon": "thumb_up",
+     "variant": "text"
+    },
+    {
+     "id": "ask-down",
+     "kind": "button",
+     "label": "需改进",
+     "icon": "thumb_down",
+     "variant": "text"
+    }
+   ]
+  },
+  {
+   "id": "g-ask-bookmark",
+   "x": 3572,
+   "y": 564,
+   "axis": "x",
+   "items": [
+    {
+     "id": "ask-bookmark",
+     "kind": "iconButton",
+     "label": "",
+     "icon": "bookmark_border",
+     "variant": "text",
+     "note": "收藏这条回答"
+    }
+   ]
+  },
+  {
+   "id": "g-ask-quota",
+   "x": 2964,
+   "y": 632,
+   "axis": "x",
+   "items": [
+    {
+     "id": "ask-quota-chip",
+     "kind": "chip",
+     "label": "今日平台额度 120 / 150 · 剩余 30 次",
+     "icon": "bolt",
+     "variant": "filled"
+    }
+   ]
+  },
+  {
+   "id": "g-ask-snack",
+   "x": 2964,
+   "y": 700,
+   "axis": "x",
+   "items": [
+    {
+     "id": "ask-snack",
+     "kind": "snackbar",
+     "label": "今日额度已用完：可兑换 / 升级套餐，或在系统设置填自己的 API Key",
+     "icon": null,
+     "variant": "filled",
+     "supporting": "去兑换"
+    }
+   ]
+  },
+  {
+   "id": "g-ask-kpis",
+   "x": 3624,
+   "y": 104,
+   "axis": "x",
+   "items": [
+    {
+     "id": "ask-kpi-time",
+     "kind": "chip",
+     "label": "响应 91ms",
+     "icon": "bolt",
+     "variant": "tonal"
+    },
+    {
+     "id": "ask-kpi-src",
+     "kind": "chip",
+     "label": "来源 2 条",
+     "icon": "layers",
+     "variant": "tonal"
+    },
+    {
+     "id": "ask-kpi-conf",
+     "kind": "chip",
+     "label": "置信度 76%",
+     "icon": "verified",
+     "variant": "tonal"
+    }
+   ]
+  },
+  {
+   "id": "g-ask-src-title",
+   "x": 3624,
+   "y": 150,
+   "axis": "x",
+   "items": [
+    {
+     "id": "ask-src-title",
+     "kind": "text",
+     "label": "来源引用（2 条）",
+     "icon": null,
+     "variant": "filled",
+     "size": 14,
+     "bold": true
+    }
+   ]
+  },
+  {
+   "id": "g-ask-src",
+   "x": 3624,
+   "y": 180,
+   "axis": "y",
+   "items": [
+    {
+     "id": "ask-src-1",
+     "kind": "listItem",
+     "label": "产品手册.pdf",
+     "icon": "description",
+     "variant": "filled",
+     "supporting": "文档 #2 · 相关度最高：支持多租户隔离与 RAG 问答",
+     "size": 340
+    },
+    {
+     "id": "ask-src-2",
+     "kind": "listItem",
+     "label": "员工手册 2026.pdf",
+     "icon": "description",
+     "variant": "filled",
+     "supporting": "文档 #7 · 仅支持 PDF / DOCX / TXT",
+     "size": 340
+    }
+   ]
+  },
+  {
+   "id": "g-ask-allconv",
+   "x": 3624,
+   "y": 336,
+   "axis": "x",
+   "items": [
+    {
+     "id": "ask-allconv",
+     "kind": "button",
+     "label": "查看全部会话",
+     "icon": "history",
+     "variant": "text",
+     "action": {
+      "to": "history",
+      "transition": "slideLeft"
+     }
+    }
+   ]
+  },
+  {
+   "id": "g-kb-rail",
+   "x": 4080,
+   "y": 0,
+   "axis": "x",
+   "items": [
+    {
+     "id": "rail-kb",
+     "kind": "navRail",
+     "label": "",
+     "icon": null,
+     "variant": "filled",
+     "tabs": [
+      {
+       "icon": "space_dashboard",
+       "label": "首页"
+      },
+      {
+       "icon": "forum",
+       "label": "AI 问答"
+      },
+      {
+       "icon": "library_books",
+       "label": "知识库"
+      },
+      {
+       "icon": "database",
+       "label": "文档管理"
+      },
+      {
+       "icon": "history",
+       "label": "会话记录"
+      },
+      {
+       "icon": "receipt_long",
+       "label": "套餐与账单"
+      },
+      {
+       "icon": "vpn_key",
+       "label": "API 密钥"
+      },
+      {
+       "icon": "redeem",
+       "label": "兑换"
+      },
+      {
+       "icon": "card_giftcard",
+       "label": "邀请返利"
+      },
+      {
+       "icon": "account_circle",
+       "label": "用户信息"
+      },
+      {
+       "icon": "settings",
+       "label": "系统设置"
+      }
+     ],
+     "selected": 2,
+     "railExpanded": true,
+     "size2": 800,
+     "actions": {
+      "tab:0": {
+       "to": "home",
+       "transition": "fade"
+      },
+      "tab:1": {
+       "to": "ask",
+       "transition": "fade"
+      },
+      "tab:2": {
+       "to": "kb",
+       "transition": "fade"
+      },
+      "tab:3": {
+       "to": "docs",
+       "transition": "fade"
+      },
+      "tab:4": {
+       "to": "history",
+       "transition": "fade"
+      },
+      "tab:5": {
+       "to": "billing",
+       "transition": "fade"
+      },
+      "tab:6": {
+       "to": "apikeys",
+       "transition": "fade"
+      },
+      "tab:7": {
+       "to": "redeem",
+       "transition": "fade"
+      },
+      "tab:8": {
+       "to": "invite",
+       "transition": "fade"
+      },
+      "tab:9": {
+       "to": "profile",
+       "transition": "fade"
+      },
+      "tab:10": {
+       "to": "settings",
+       "transition": "fade"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "g-kb-top",
+   "x": 4324,
+   "y": 0,
+   "axis": "x",
+   "items": [
+    {
+     "id": "top-kb",
+     "kind": "topAppBar",
+     "label": "知识库",
+     "icon": null,
+     "variant": "filled",
+     "icon2": "notifications",
+     "size": 1012
+    }
+   ]
+  },
+  {
+   "id": "g-kb-search",
+   "x": 4324,
+   "y": 104,
+   "axis": "x",
+   "items": [
+    {
+     "id": "kb-search",
+     "kind": "searchBar",
+     "label": "搜索知识库",
+     "icon": "search",
+     "variant": "filled",
+     "icon2": null,
+     "size": 500
+    }
+   ]
+  },
+  {
+   "id": "g-kb-new",
+   "x": 4840,
+   "y": 104,
+   "axis": "x",
+   "items": [
+    {
+     "id": "kb-new",
+     "kind": "button",
+     "label": "新建知识库",
+     "icon": "add",
+     "variant": "filled"
+    }
+   ]
+  },
+  {
+   "id": "g-kb-chips",
+   "x": 4324,
+   "y": 172,
+   "axis": "x",
+   "items": [
+    {
+     "id": "kb-c1",
+     "kind": "chip",
+     "label": "全部",
+     "icon": null,
+     "variant": "filled",
+     "checked": true
+    },
+    {
+     "id": "kb-c2",
+     "kind": "chip",
+     "label": "产品",
+     "icon": null,
+     "variant": "filled"
+    },
+    {
+     "id": "kb-c3",
+     "kind": "chip",
+     "label": "研发",
+     "icon": null,
+     "variant": "filled"
+    },
+    {
+     "id": "kb-c4",
+     "kind": "chip",
+     "label": "人事",
+     "icon": null,
+     "variant": "filled"
+    },
+    {
+     "id": "kb-c5",
+     "kind": "chip",
+     "label": "财务",
+     "icon": null,
+     "variant": "filled"
+    }
+   ]
+  },
+  {
+   "id": "g-kb-list",
+   "x": 4324,
+   "y": 216,
+   "axis": "y",
+   "items": [
+    {
+     "id": "kb-1",
+     "kind": "listItem",
+     "label": "产品手册",
+     "icon": "library_books",
+     "variant": "filled",
+     "supporting": "文档 24 · 数据源 2 个 · 覆盖 96% · 成员 3",
+     "size": 1012,
+     "action": {
+      "to": "ask",
+      "transition": "slideLeft"
+     },
+     "icon2": "chevron_right"
+    },
+    {
+     "id": "kb-2",
+     "kind": "listItem",
+     "label": "研发规范",
+     "icon": "library_books",
+     "variant": "filled",
+     "supporting": "文档 18 · 数据源 2 个 · 覆盖 91% · 成员 2",
+     "size": 1012,
+     "action": {
+      "to": "ask",
+      "transition": "slideLeft"
+     },
+     "icon2": "chevron_right"
+    },
+    {
+     "id": "kb-3",
+     "kind": "listItem",
+     "label": "人事制度",
+     "icon": "library_books",
+     "variant": "filled",
+     "supporting": "文档 9 · 数据源 1 个 · 覆盖 84% · 成员 2",
+     "size": 1012,
+     "action": {
+      "to": "ask",
+      "transition": "slideLeft"
+     },
+     "icon2": "chevron_right"
+    },
+    {
+     "id": "kb-4",
+     "kind": "listItem",
+     "label": "客户案例",
+     "icon": "library_books",
+     "variant": "filled",
+     "supporting": "文档 6 · 数据源 1 个 · 覆盖 72% · 成员 1",
+     "size": 1012,
+     "action": {
+      "to": "ask",
+      "transition": "slideLeft"
+     },
+     "icon2": "chevron_right"
+    },
+    {
+     "id": "kb-5",
+     "kind": "listItem",
+     "label": "财务流程",
+     "icon": "library_books",
+     "variant": "filled",
+     "supporting": "文档 5 · 数据源 1 个 · 覆盖 68% · 成员 1",
+     "size": 1012,
+     "action": {
+      "to": "ask",
+      "transition": "slideLeft"
+     },
+     "icon2": "chevron_right"
+    },
+    {
+     "id": "kb-6",
+     "kind": "listItem",
+     "label": "RAG 线上验证库",
+     "icon": "library_books",
+     "variant": "filled",
+     "supporting": "文档 1 · 数据源 1 个 · 覆盖 60% · 成员 1",
+     "size": 1012,
+     "action": {
+      "to": "ask",
+      "transition": "slideLeft"
+     },
+     "icon2": "chevron_right"
+    }
+   ]
+  },
+  {
+   "id": "g-docs-rail",
+   "x": 5440,
+   "y": 0,
+   "axis": "x",
+   "items": [
+    {
+     "id": "rail-docs",
+     "kind": "navRail",
+     "label": "",
+     "icon": null,
+     "variant": "filled",
+     "tabs": [
+      {
+       "icon": "space_dashboard",
+       "label": "首页"
+      },
+      {
+       "icon": "forum",
+       "label": "AI 问答"
+      },
+      {
+       "icon": "library_books",
+       "label": "知识库"
+      },
+      {
+       "icon": "database",
+       "label": "文档管理"
+      },
+      {
+       "icon": "history",
+       "label": "会话记录"
+      },
+      {
+       "icon": "receipt_long",
+       "label": "套餐与账单"
+      },
+      {
+       "icon": "vpn_key",
+       "label": "API 密钥"
+      },
+      {
+       "icon": "redeem",
+       "label": "兑换"
+      },
+      {
+       "icon": "card_giftcard",
+       "label": "邀请返利"
+      },
+      {
+       "icon": "account_circle",
+       "label": "用户信息"
+      },
+      {
+       "icon": "settings",
+       "label": "系统设置"
+      }
+     ],
+     "selected": 3,
+     "railExpanded": true,
+     "size2": 800,
+     "actions": {
+      "tab:0": {
+       "to": "home",
+       "transition": "fade"
+      },
+      "tab:1": {
+       "to": "ask",
+       "transition": "fade"
+      },
+      "tab:2": {
+       "to": "kb",
+       "transition": "fade"
+      },
+      "tab:3": {
+       "to": "docs",
+       "transition": "fade"
+      },
+      "tab:4": {
+       "to": "history",
+       "transition": "fade"
+      },
+      "tab:5": {
+       "to": "billing",
+       "transition": "fade"
+      },
+      "tab:6": {
+       "to": "apikeys",
+       "transition": "fade"
+      },
+      "tab:7": {
+       "to": "redeem",
+       "transition": "fade"
+      },
+      "tab:8": {
+       "to": "invite",
+       "transition": "fade"
+      },
+      "tab:9": {
+       "to": "profile",
+       "transition": "fade"
+      },
+      "tab:10": {
+       "to": "settings",
+       "transition": "fade"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "g-docs-top",
+   "x": 5684,
+   "y": 0,
+   "axis": "x",
+   "items": [
+    {
+     "id": "top-docs",
+     "kind": "topAppBar",
+     "label": "文档管理",
+     "icon": null,
+     "variant": "filled",
+     "icon2": "notifications",
+     "size": 1012
+    }
+   ]
+  },
+  {
+   "id": "g-docs-notice",
+   "x": 5684,
+   "y": 104,
+   "axis": "x",
+   "items": [
+    {
+     "id": "docs-notice",
+     "kind": "card",
+     "label": "文档不落本平台",
+     "icon": "shield",
+     "variant": "filled",
+     "supporting": "只保存数据源连接信息与向量索引；问答时从你的服务器按需读取原文，不复制、不留存原始文件。",
+     "noImage": true,
+     "size": 1012,
+     "size2": 96,
+     "note": "全站没有「上传文件到本平台」，文档一律通过数据源连接器远程读取。"
+    }
+   ]
+  },
+  {
+   "id": "g-docs-title",
+   "x": 5684,
+   "y": 212,
+   "axis": "x",
+   "items": [
+    {
+     "id": "docs-title",
+     "kind": "text",
+     "label": "数据源连接器",
+     "icon": null,
+     "variant": "filled",
+     "size": 18,
+     "bold": true
+    }
+   ]
+  },
+  {
+   "id": "g-docs-add",
+   "x": 6556,
+   "y": 204,
+   "axis": "x",
+   "items": [
+    {
+     "id": "docs-add",
+     "kind": "button",
+     "label": "添加数据源",
+     "icon": "add",
+     "variant": "filled"
+    }
+   ]
+  },
+  {
+   "id": "g-docs-list",
+   "x": 5684,
+   "y": 258,
+   "axis": "y",
+   "items": [
+    {
+     "id": "docs-1",
+     "kind": "listItem",
+     "label": "阿里云 OSS",
+     "icon": "cloud",
+     "variant": "filled",
+     "supporting": "已连接 · 文档 12 · 最近同步 2 分钟前",
+     "size": 1012,
+     "icon2": "chevron_right"
+    },
+    {
+     "id": "docs-2",
+     "kind": "listItem",
+     "label": "飞书云文档",
+     "icon": "description",
+     "variant": "filled",
+     "supporting": "已连接 · 文档 8 · 最近同步 10 分钟前",
+     "size": 1012,
+     "icon2": "chevron_right"
+    },
+    {
+     "id": "docs-3",
+     "kind": "listItem",
+     "label": "Notion",
+     "icon": "article",
+     "variant": "filled",
+     "supporting": "已连接 · 文档 9 · 最近同步 1 小时前",
+     "size": 1012,
+     "icon2": "chevron_right"
+    },
+    {
+     "id": "docs-4",
+     "kind": "listItem",
+     "label": "WebDAV 文件服务器",
+     "icon": "sync_problem",
+     "variant": "filled",
+     "supporting": "同步失败：凭据过期，点击重试",
+     "size": 1012,
+     "icon2": "refresh"
+    },
+    {
+     "id": "docs-5",
+     "kind": "listItem",
+     "label": "HTTP 接口（自建文档服务）",
+     "icon": "api",
+     "variant": "filled",
+     "supporting": "已连接 · 文档 14 · 最近同步 3 分钟前",
+     "size": 1012,
+     "icon2": "chevron_right"
+    }
+   ]
+  },
+  {
+   "id": "g-docs-foot",
+   "x": 5684,
+   "y": 636,
+   "axis": "x",
+   "items": [
+    {
+     "id": "docs-foot",
+     "kind": "text",
+     "label": "已连接 4 · 同步失败 1 · 平均同步耗时 1.2s",
+     "icon": null,
+     "variant": "filled",
+     "size": 12,
+     "bold": false
+    }
+   ]
+  },
+  {
+   "id": "g-history-rail",
+   "x": 6800,
+   "y": 0,
+   "axis": "x",
+   "items": [
+    {
+     "id": "rail-history",
+     "kind": "navRail",
+     "label": "",
+     "icon": null,
+     "variant": "filled",
+     "tabs": [
+      {
+       "icon": "space_dashboard",
+       "label": "首页"
+      },
+      {
+       "icon": "forum",
+       "label": "AI 问答"
+      },
+      {
+       "icon": "library_books",
+       "label": "知识库"
+      },
+      {
+       "icon": "database",
+       "label": "文档管理"
+      },
+      {
+       "icon": "history",
+       "label": "会话记录"
+      },
+      {
+       "icon": "receipt_long",
+       "label": "套餐与账单"
+      },
+      {
+       "icon": "vpn_key",
+       "label": "API 密钥"
+      },
+      {
+       "icon": "redeem",
+       "label": "兑换"
+      },
+      {
+       "icon": "card_giftcard",
+       "label": "邀请返利"
+      },
+      {
+       "icon": "account_circle",
+       "label": "用户信息"
+      },
+      {
+       "icon": "settings",
+       "label": "系统设置"
+      }
+     ],
+     "selected": 4,
+     "railExpanded": true,
+     "size2": 800,
+     "actions": {
+      "tab:0": {
+       "to": "home",
+       "transition": "fade"
+      },
+      "tab:1": {
+       "to": "ask",
+       "transition": "fade"
+      },
+      "tab:2": {
+       "to": "kb",
+       "transition": "fade"
+      },
+      "tab:3": {
+       "to": "docs",
+       "transition": "fade"
+      },
+      "tab:4": {
+       "to": "history",
+       "transition": "fade"
+      },
+      "tab:5": {
+       "to": "billing",
+       "transition": "fade"
+      },
+      "tab:6": {
+       "to": "apikeys",
+       "transition": "fade"
+      },
+      "tab:7": {
+       "to": "redeem",
+       "transition": "fade"
+      },
+      "tab:8": {
+       "to": "invite",
+       "transition": "fade"
+      },
+      "tab:9": {
+       "to": "profile",
+       "transition": "fade"
+      },
+      "tab:10": {
+       "to": "settings",
+       "transition": "fade"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "g-history-top",
+   "x": 7044,
+   "y": 0,
+   "axis": "x",
+   "items": [
+    {
+     "id": "top-history",
+     "kind": "topAppBar",
+     "label": "会话记录",
+     "icon": null,
+     "variant": "filled",
+     "icon2": "notifications",
+     "size": 1012
+    }
+   ]
+  },
+  {
+   "id": "g-his-search",
+   "x": 7044,
+   "y": 104,
+   "axis": "x",
+   "items": [
+    {
+     "id": "his-search",
+     "kind": "searchBar",
+     "label": "搜索会话标题",
+     "icon": "search",
+     "variant": "filled",
+     "icon2": null,
+     "size": 500
+    }
+   ]
+  },
+  {
+   "id": "g-his-chips",
+   "x": 7044,
+   "y": 172,
+   "axis": "x",
+   "items": [
+    {
+     "id": "his-c1",
+     "kind": "chip",
+     "label": "全部",
+     "icon": null,
+     "variant": "filled",
+     "checked": true
+    },
+    {
+     "id": "his-c2",
+     "kind": "chip",
+     "label": "近 7 天",
+     "icon": null,
+     "variant": "filled"
+    },
+    {
+     "id": "his-c3",
+     "kind": "chip",
+     "label": "近 30 天",
+     "icon": null,
+     "variant": "filled"
+    }
+   ]
+  },
+  {
+   "id": "g-his-list",
+   "x": 7044,
+   "y": 216,
+   "axis": "y",
+   "items": [
+    {
+     "id": "his-1",
+     "kind": "listItem",
+     "label": "知识库支持哪些文档格式？",
+     "icon": "forum",
+     "variant": "filled",
+     "supporting": "今天 21:22 · 产品手册 · 2 条消息",
+     "size": 1012,
+     "action": {
+      "to": "ask",
+      "transition": "slideLeft"
+     },
+     "icon2": "chevron_right"
+    },
+    {
+     "id": "his-2",
+     "kind": "listItem",
+     "label": "如何申请系统权限？",
+     "icon": "forum",
+     "variant": "filled",
+     "supporting": "今天 14:05 · 研发规范 · 4 条消息",
+     "size": 1012,
+     "action": {
+      "to": "ask",
+      "transition": "slideLeft"
+     },
+     "icon2": "chevron_right"
+    },
+    {
+     "id": "his-3",
+     "kind": "listItem",
+     "label": "新人入职需要了解什么？",
+     "icon": "forum",
+     "variant": "filled",
+     "supporting": "昨天 18:30 · 人事制度 · 6 条消息",
+     "size": 1012,
+     "action": {
+      "to": "ask",
+      "transition": "slideLeft"
+     },
+     "icon2": "chevron_right"
+    },
+    {
+     "id": "his-4",
+     "kind": "listItem",
+     "label": "差旅报销标准是多少？",
+     "icon": "forum",
+     "variant": "filled",
+     "supporting": "12-29 10:12 · 财务流程 · 2 条消息",
+     "size": 1012,
+     "action": {
+      "to": "ask",
+      "transition": "slideLeft"
+     },
+     "icon2": "chevron_right"
+    },
+    {
+     "id": "his-5",
+     "kind": "listItem",
+     "label": "接口鉴权怎么规定？",
+     "icon": "forum",
+     "variant": "filled",
+     "supporting": "12-28 16:40 · 研发规范 · 3 条消息",
+     "size": 1012,
+     "action": {
+      "to": "ask",
+      "transition": "slideLeft"
+     },
+     "icon2": "chevron_right"
+    }
+   ]
+  },
+  {
+   "id": "g-billing-rail",
+   "x": 8160,
+   "y": 0,
+   "axis": "x",
+   "items": [
+    {
+     "id": "rail-billing",
+     "kind": "navRail",
+     "label": "",
+     "icon": null,
+     "variant": "filled",
+     "tabs": [
+      {
+       "icon": "space_dashboard",
+       "label": "首页"
+      },
+      {
+       "icon": "forum",
+       "label": "AI 问答"
+      },
+      {
+       "icon": "library_books",
+       "label": "知识库"
+      },
+      {
+       "icon": "database",
+       "label": "文档管理"
+      },
+      {
+       "icon": "history",
+       "label": "会话记录"
+      },
+      {
+       "icon": "receipt_long",
+       "label": "套餐与账单"
+      },
+      {
+       "icon": "vpn_key",
+       "label": "API 密钥"
+      },
+      {
+       "icon": "redeem",
+       "label": "兑换"
+      },
+      {
+       "icon": "card_giftcard",
+       "label": "邀请返利"
+      },
+      {
+       "icon": "account_circle",
+       "label": "用户信息"
+      },
+      {
+       "icon": "settings",
+       "label": "系统设置"
+      }
+     ],
+     "selected": 5,
+     "railExpanded": true,
+     "size2": 800,
+     "actions": {
+      "tab:0": {
+       "to": "home",
+       "transition": "fade"
+      },
+      "tab:1": {
+       "to": "ask",
+       "transition": "fade"
+      },
+      "tab:2": {
+       "to": "kb",
+       "transition": "fade"
+      },
+      "tab:3": {
+       "to": "docs",
+       "transition": "fade"
+      },
+      "tab:4": {
+       "to": "history",
+       "transition": "fade"
+      },
+      "tab:5": {
+       "to": "billing",
+       "transition": "fade"
+      },
+      "tab:6": {
+       "to": "apikeys",
+       "transition": "fade"
+      },
+      "tab:7": {
+       "to": "redeem",
+       "transition": "fade"
+      },
+      "tab:8": {
+       "to": "invite",
+       "transition": "fade"
+      },
+      "tab:9": {
+       "to": "profile",
+       "transition": "fade"
+      },
+      "tab:10": {
+       "to": "settings",
+       "transition": "fade"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "g-billing-top",
+   "x": 8404,
+   "y": 0,
+   "axis": "x",
+   "items": [
+    {
+     "id": "top-billing",
+     "kind": "topAppBar",
+     "label": "套餐与账单",
+     "icon": null,
+     "variant": "filled",
+     "icon2": "notifications",
+     "size": 1012
+    }
+   ]
+  },
+  {
+   "id": "g-bill-plan",
+   "x": 8404,
+   "y": 104,
+   "axis": "x",
+   "items": [
+    {
+     "id": "bill-plan",
+     "kind": "card",
+     "label": "团队版",
+     "icon": "workspace_premium",
+     "variant": "filled",
+     "supporting": "到期 2027-01-31 · 本月已用 132 / 2,000 次问答",
+     "noImage": true,
+     "size": 640,
+     "size2": 130
+    }
+   ]
+  },
+  {
+   "id": "g-bill-btns",
+   "x": 8404,
+   "y": 248,
+   "axis": "x",
+   "items": [
+    {
+     "id": "bill-upgrade",
+     "kind": "button",
+     "label": "升级套餐",
+     "icon": "upgrade",
+     "variant": "filled"
+    },
+    {
+     "id": "bill-renew",
+     "kind": "button",
+     "label": "续费",
+     "icon": "autorenew",
+     "variant": "outlined"
+    }
+   ]
+  },
+  {
+   "id": "g-bill-usage-title",
+   "x": 8404,
+   "y": 324,
+   "axis": "x",
+   "items": [
+    {
+     "id": "bill-usage-title",
+     "kind": "text",
+     "label": "用量明细",
+     "icon": null,
+     "variant": "filled",
+     "size": 18,
+     "bold": true
+    }
+   ]
+  },
+  {
+   "id": "g-bill-usage",
+   "x": 8404,
+   "y": 360,
+   "axis": "y",
+   "items": [
+    {
+     "id": "bill-u1",
+     "kind": "listItem",
+     "label": "问答次数",
+     "icon": "forum",
+     "variant": "filled",
+     "supporting": "132 / 2,000 · 本月",
+     "size": 640
+    },
+    {
+     "id": "bill-u2",
+     "kind": "listItem",
+     "label": "数据源",
+     "icon": "database",
+     "variant": "filled",
+     "supporting": "12 / 20",
+     "size": 640
+    },
+    {
+     "id": "bill-u3",
+     "kind": "listItem",
+     "label": "成员",
+     "icon": "group",
+     "variant": "filled",
+     "supporting": "4 / 50",
+     "size": 640
+    },
+    {
+     "id": "bill-u4",
+     "kind": "listItem",
+     "label": "API 密钥",
+     "icon": "vpn_key",
+     "variant": "filled",
+     "supporting": "3 / 20",
+     "size": 640
+    },
+    {
+     "id": "bill-u5",
+     "kind": "listItem",
+     "label": "文档索引空间",
+     "icon": "inventory_2",
+     "variant": "filled",
+     "supporting": "已用尽 100 / 100 GB（升级或兑换释放上限）",
+     "size": 640,
+     "note": "用量用尽示例：该行标「已用尽」，主按钮变「升级套餐」"
+    }
+   ]
+  },
+  {
+   "id": "g-bill-tiers-title",
+   "x": 9064,
+   "y": 104,
+   "axis": "x",
+   "items": [
+    {
+     "id": "bill-tiers-title",
+     "kind": "text",
+     "label": "套餐档位",
+     "icon": null,
+     "variant": "filled",
+     "size": 18,
+     "bold": true
+    }
+   ]
+  },
+  {
+   "id": "g-bill-tiers",
+   "x": 9064,
+   "y": 140,
+   "axis": "y",
+   "items": [
+    {
+     "id": "bill-t1",
+     "kind": "listItem",
+     "label": "免费版",
+     "icon": "layers",
+     "variant": "filled",
+     "supporting": "¥0 / 月 · 50 次问答 · 2 个数据源",
+     "size": 340
+    },
+    {
+     "id": "bill-t2",
+     "kind": "listItem",
+     "label": "专业版",
+     "icon": "workspace_premium",
+     "variant": "filled",
+     "supporting": "¥99 / 月 · 500 次 · 10 个数据源",
+     "size": 340
+    },
+    {
+     "id": "bill-t3",
+     "kind": "listItem",
+     "label": "团队版",
+     "icon": "groups",
+     "variant": "filled",
+     "supporting": "¥399 / 月 · 2,000 次 · 20 个数据源 · 邀请返利",
+     "size": 340
+    },
+    {
+     "id": "bill-t4",
+     "kind": "listItem",
+     "label": "企业版",
+     "icon": "business",
+     "variant": "filled",
+     "supporting": "定制 · 不限量 · 私有化部署",
+     "size": 340
+    }
+   ]
+  },
+  {
+   "id": "g-bill-current",
+   "x": 9064,
+   "y": 440,
+   "axis": "x",
+   "items": [
+    {
+     "id": "bill-cur",
+     "kind": "chip",
+     "label": "当前：团队版",
+     "icon": "check_circle",
+     "variant": "filled",
+     "checked": true
+    }
+   ]
+  },
+  {
+   "id": "g-bill-redeem",
+   "x": 9064,
+   "y": 484,
+   "axis": "x",
+   "items": [
+    {
+     "id": "bill-redeem",
+     "kind": "button",
+     "label": "去兑换",
+     "icon": "redeem",
+     "variant": "text",
+     "action": {
+      "to": "redeem",
+      "transition": "slideLeft"
+     }
+    }
+   ]
+  },
+  {
+   "id": "g-apikeys-rail",
+   "x": 9520,
+   "y": 0,
+   "axis": "x",
+   "items": [
+    {
+     "id": "rail-apikeys",
+     "kind": "navRail",
+     "label": "",
+     "icon": null,
+     "variant": "filled",
+     "tabs": [
+      {
+       "icon": "space_dashboard",
+       "label": "首页"
+      },
+      {
+       "icon": "forum",
+       "label": "AI 问答"
+      },
+      {
+       "icon": "library_books",
+       "label": "知识库"
+      },
+      {
+       "icon": "database",
+       "label": "文档管理"
+      },
+      {
+       "icon": "history",
+       "label": "会话记录"
+      },
+      {
+       "icon": "receipt_long",
+       "label": "套餐与账单"
+      },
+      {
+       "icon": "vpn_key",
+       "label": "API 密钥"
+      },
+      {
+       "icon": "redeem",
+       "label": "兑换"
+      },
+      {
+       "icon": "card_giftcard",
+       "label": "邀请返利"
+      },
+      {
+       "icon": "account_circle",
+       "label": "用户信息"
+      },
+      {
+       "icon": "settings",
+       "label": "系统设置"
+      }
+     ],
+     "selected": 6,
+     "railExpanded": true,
+     "size2": 800,
+     "actions": {
+      "tab:0": {
+       "to": "home",
+       "transition": "fade"
+      },
+      "tab:1": {
+       "to": "ask",
+       "transition": "fade"
+      },
+      "tab:2": {
+       "to": "kb",
+       "transition": "fade"
+      },
+      "tab:3": {
+       "to": "docs",
+       "transition": "fade"
+      },
+      "tab:4": {
+       "to": "history",
+       "transition": "fade"
+      },
+      "tab:5": {
+       "to": "billing",
+       "transition": "fade"
+      },
+      "tab:6": {
+       "to": "apikeys",
+       "transition": "fade"
+      },
+      "tab:7": {
+       "to": "redeem",
+       "transition": "fade"
+      },
+      "tab:8": {
+       "to": "invite",
+       "transition": "fade"
+      },
+      "tab:9": {
+       "to": "profile",
+       "transition": "fade"
+      },
+      "tab:10": {
+       "to": "settings",
+       "transition": "fade"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "g-apikeys-top",
+   "x": 9764,
+   "y": 0,
+   "axis": "x",
+   "items": [
+    {
+     "id": "top-apikeys",
+     "kind": "topAppBar",
+     "label": "API 密钥",
+     "icon": null,
+     "variant": "filled",
+     "icon2": "notifications",
+     "size": 1012
+    }
+   ]
+  },
+  {
+   "id": "g-key-note",
+   "x": 9764,
+   "y": 104,
+   "axis": "x",
+   "items": [
+    {
+     "id": "key-note",
+     "kind": "card",
+     "label": "用 API 密钥接入企业自有系统",
+     "icon": "vpn_key",
+     "variant": "filled",
+     "supporting": "调用 /api/v1/qa/ask 等接口；密钥只在创建时完整显示一次，列表只显示前缀与掩码。",
+     "noImage": true,
+     "size": 1012,
+     "size2": 96
+    }
+   ]
+  },
+  {
+   "id": "g-key-title",
+   "x": 9764,
+   "y": 216,
+   "axis": "x",
+   "items": [
+    {
+     "id": "key-title",
+     "kind": "text",
+     "label": "我的密钥",
+     "icon": null,
+     "variant": "filled",
+     "size": 18,
+     "bold": true
+    }
+   ]
+  },
+  {
+   "id": "g-key-new",
+   "x": 10640,
+   "y": 208,
+   "axis": "x",
+   "items": [
+    {
+     "id": "key-new",
+     "kind": "button",
+     "label": "新建密钥",
+     "icon": "add",
+     "variant": "filled"
+    }
+   ]
+  },
+  {
+   "id": "g-key-list",
+   "x": 9764,
+   "y": 260,
+   "axis": "y",
+   "items": [
+    {
+     "id": "key-1",
+     "kind": "listItem",
+     "label": "em_live_••••7F3A",
+     "icon": "key",
+     "variant": "filled",
+     "supporting": "创建 12-20 · 最近使用 2 分钟前 · 可读知识库：产品手册、研发规范",
+     "size": 1012,
+     "icon2": "chevron_right"
+    },
+    {
+     "id": "key-2",
+     "kind": "listItem",
+     "label": "em_live_••••A19C",
+     "icon": "key",
+     "variant": "filled",
+     "supporting": "创建 11-02 · 最近使用 昨天 · 可读知识库：全部",
+     "size": 1012,
+     "icon2": "chevron_right"
+    },
+    {
+     "id": "key-3",
+     "kind": "listItem",
+     "label": "em_test_••••0B4E",
+     "icon": "key",
+     "variant": "filled",
+     "supporting": "已停用 · 创建 10-15 · 从未使用",
+     "size": 1012,
+     "icon2": "chevron_right"
+    }
+   ]
+  },
+  {
+   "id": "g-key-chips",
+   "x": 9764,
+   "y": 492,
+   "axis": "x",
+   "items": [
+    {
+     "id": "key-c1",
+     "kind": "chip",
+     "label": "本月 API 调用 1,204 次",
+     "icon": "bolt",
+     "variant": "filled"
+    },
+    {
+     "id": "key-c2",
+     "kind": "chip",
+     "label": "限流 60 次 / 分",
+     "icon": "speed",
+     "variant": "filled"
+    }
+   ]
+  },
+  {
+   "id": "g-redeem-rail",
+   "x": 10880,
+   "y": 0,
+   "axis": "x",
+   "items": [
+    {
+     "id": "rail-redeem",
+     "kind": "navRail",
+     "label": "",
+     "icon": null,
+     "variant": "filled",
+     "tabs": [
+      {
+       "icon": "space_dashboard",
+       "label": "首页"
+      },
+      {
+       "icon": "forum",
+       "label": "AI 问答"
+      },
+      {
+       "icon": "library_books",
+       "label": "知识库"
+      },
+      {
+       "icon": "database",
+       "label": "文档管理"
+      },
+      {
+       "icon": "history",
+       "label": "会话记录"
+      },
+      {
+       "icon": "receipt_long",
+       "label": "套餐与账单"
+      },
+      {
+       "icon": "vpn_key",
+       "label": "API 密钥"
+      },
+      {
+       "icon": "redeem",
+       "label": "兑换"
+      },
+      {
+       "icon": "card_giftcard",
+       "label": "邀请返利"
+      },
+      {
+       "icon": "account_circle",
+       "label": "用户信息"
+      },
+      {
+       "icon": "settings",
+       "label": "系统设置"
+      }
+     ],
+     "selected": 7,
+     "railExpanded": true,
+     "size2": 800,
+     "actions": {
+      "tab:0": {
+       "to": "home",
+       "transition": "fade"
+      },
+      "tab:1": {
+       "to": "ask",
+       "transition": "fade"
+      },
+      "tab:2": {
+       "to": "kb",
+       "transition": "fade"
+      },
+      "tab:3": {
+       "to": "docs",
+       "transition": "fade"
+      },
+      "tab:4": {
+       "to": "history",
+       "transition": "fade"
+      },
+      "tab:5": {
+       "to": "billing",
+       "transition": "fade"
+      },
+      "tab:6": {
+       "to": "apikeys",
+       "transition": "fade"
+      },
+      "tab:7": {
+       "to": "redeem",
+       "transition": "fade"
+      },
+      "tab:8": {
+       "to": "invite",
+       "transition": "fade"
+      },
+      "tab:9": {
+       "to": "profile",
+       "transition": "fade"
+      },
+      "tab:10": {
+       "to": "settings",
+       "transition": "fade"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "g-redeem-top",
+   "x": 11124,
+   "y": 0,
+   "axis": "x",
+   "items": [
+    {
+     "id": "top-redeem",
+     "kind": "topAppBar",
+     "label": "兑换",
+     "icon": null,
+     "variant": "filled",
+     "icon2": "notifications",
+     "size": 1012
+    }
+   ]
+  },
+  {
+   "id": "g-red-input",
+   "x": 11124,
+   "y": 104,
+   "axis": "x",
+   "items": [
+    {
+     "id": "red-input",
+     "kind": "textField",
+     "label": "输入兑换码",
+     "icon": "redeem",
+     "variant": "outlined",
+     "supporting": "兑换码不区分大小写；兑换成功后套餐或额度立即生效",
+     "size": 640
+    }
+   ]
+  },
+  {
+   "id": "g-red-btn",
+   "x": 11124,
+   "y": 188,
+   "axis": "x",
+   "items": [
+    {
+     "id": "red-btn",
+     "kind": "button",
+     "label": "立即兑换",
+     "icon": "redeem",
+     "variant": "filled"
+    }
+   ]
+  },
+  {
+   "id": "g-red-title",
+   "x": 11124,
+   "y": 264,
+   "axis": "x",
+   "items": [
+    {
+     "id": "red-title",
+     "kind": "text",
+     "label": "可兑换内容",
+     "icon": null,
+     "variant": "filled",
+     "size": 18,
+     "bold": true
+    }
+   ]
+  },
+  {
+   "id": "g-red-list",
+   "x": 11124,
+   "y": 300,
+   "axis": "y",
+   "items": [
+    {
+     "id": "red-1",
+     "kind": "listItem",
+     "label": "团队版 7 天体验",
+     "icon": "card_giftcard",
+     "variant": "filled",
+     "supporting": "到期日顺延 7 天，额度按日折算",
+     "size": 640
+    },
+    {
+     "id": "red-2",
+     "kind": "listItem",
+     "label": "问答额度 +200 次",
+     "icon": "bolt",
+     "variant": "filled",
+     "supporting": "本月额度立即增加 200 次",
+     "size": 640
+    },
+    {
+     "id": "red-3",
+     "kind": "listItem",
+     "label": "数据源 +2 个",
+     "icon": "database",
+     "variant": "filled",
+     "supporting": "团队版上限内增加 2 个数据源连接",
+     "size": 640
+    }
+   ]
+  },
+  {
+   "id": "g-red-hist-title",
+   "x": 11124,
+   "y": 540,
+   "axis": "x",
+   "items": [
+    {
+     "id": "red-hist-title",
+     "kind": "text",
+     "label": "最近兑换记录",
+     "icon": null,
+     "variant": "filled",
+     "size": 16,
+     "bold": true
+    }
+   ]
+  },
+  {
+   "id": "g-red-hist",
+   "x": 11124,
+   "y": 572,
+   "axis": "y",
+   "items": [
+    {
+     "id": "red-h1",
+     "kind": "listItem",
+     "label": "团队版 7 天体验",
+     "icon": "check_circle",
+     "variant": "filled",
+     "supporting": "11-18 兑换成功 · 到期日 → 2027-01-31",
+     "size": 640
+    },
+    {
+     "id": "red-h2",
+     "kind": "listItem",
+     "label": "问答额度 +200 次",
+     "icon": "check_circle",
+     "variant": "filled",
+     "supporting": "10-02 兑换成功 · 本月额度 +200",
+     "size": 640
+    }
+   ]
+  },
+  {
+   "id": "g-invite-rail",
+   "x": 12240,
+   "y": 0,
+   "axis": "x",
+   "items": [
+    {
+     "id": "rail-invite",
+     "kind": "navRail",
+     "label": "",
+     "icon": null,
+     "variant": "filled",
+     "tabs": [
+      {
+       "icon": "space_dashboard",
+       "label": "首页"
+      },
+      {
+       "icon": "forum",
+       "label": "AI 问答"
+      },
+      {
+       "icon": "library_books",
+       "label": "知识库"
+      },
+      {
+       "icon": "database",
+       "label": "文档管理"
+      },
+      {
+       "icon": "history",
+       "label": "会话记录"
+      },
+      {
+       "icon": "receipt_long",
+       "label": "套餐与账单"
+      },
+      {
+       "icon": "vpn_key",
+       "label": "API 密钥"
+      },
+      {
+       "icon": "redeem",
+       "label": "兑换"
+      },
+      {
+       "icon": "card_giftcard",
+       "label": "邀请返利"
+      },
+      {
+       "icon": "account_circle",
+       "label": "用户信息"
+      },
+      {
+       "icon": "settings",
+       "label": "系统设置"
+      }
+     ],
+     "selected": 8,
+     "railExpanded": true,
+     "size2": 800,
+     "actions": {
+      "tab:0": {
+       "to": "home",
+       "transition": "fade"
+      },
+      "tab:1": {
+       "to": "ask",
+       "transition": "fade"
+      },
+      "tab:2": {
+       "to": "kb",
+       "transition": "fade"
+      },
+      "tab:3": {
+       "to": "docs",
+       "transition": "fade"
+      },
+      "tab:4": {
+       "to": "history",
+       "transition": "fade"
+      },
+      "tab:5": {
+       "to": "billing",
+       "transition": "fade"
+      },
+      "tab:6": {
+       "to": "apikeys",
+       "transition": "fade"
+      },
+      "tab:7": {
+       "to": "redeem",
+       "transition": "fade"
+      },
+      "tab:8": {
+       "to": "invite",
+       "transition": "fade"
+      },
+      "tab:9": {
+       "to": "profile",
+       "transition": "fade"
+      },
+      "tab:10": {
+       "to": "settings",
+       "transition": "fade"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "g-invite-top",
+   "x": 12484,
+   "y": 0,
+   "axis": "x",
+   "items": [
+    {
+     "id": "top-invite",
+     "kind": "topAppBar",
+     "label": "邀请返利",
+     "icon": null,
+     "variant": "filled",
+     "icon2": "notifications",
+     "size": 1012
+    }
+   ]
+  },
+  {
+   "id": "g-inv-chips",
+   "x": 12484,
+   "y": 104,
+   "axis": "x",
+   "items": [
+    {
+     "id": "inv-c1",
+     "kind": "chip",
+     "label": "已邀请 3 人",
+     "icon": "group",
+     "variant": "filled"
+    },
+    {
+     "id": "inv-c2",
+     "kind": "chip",
+     "label": "累计返利 300 次问答",
+     "icon": "card_giftcard",
+     "variant": "filled"
+    },
+    {
+     "id": "inv-c3",
+     "kind": "chip",
+     "label": "待结算 50 次",
+     "icon": "pending",
+     "variant": "filled"
+    }
+   ]
+  },
+  {
+   "id": "g-inv-link",
+   "x": 12484,
+   "y": 152,
+   "axis": "x",
+   "items": [
+    {
+     "id": "inv-link",
+     "kind": "card",
+     "label": "我的邀请链接",
+     "icon": "link",
+     "variant": "filled",
+     "supporting": "https://enterprisemind.ai/r/EM7K2Q · 好友注册并升级套餐后，你获得 100 次问答返利",
+     "noImage": true,
+     "size": 640,
+     "size2": 130
+    }
+   ]
+  },
+  {
+   "id": "g-inv-copy",
+   "x": 12484,
+   "y": 296,
+   "axis": "x",
+   "items": [
+    {
+     "id": "inv-copy",
+     "kind": "button",
+     "label": "复制邀请链接",
+     "icon": "content_copy",
+     "variant": "filled"
+    }
+   ]
+  },
+  {
+   "id": "g-inv-title",
+   "x": 12484,
+   "y": 372,
+   "axis": "x",
+   "items": [
+    {
+     "id": "inv-title",
+     "kind": "text",
+     "label": "邀请记录",
+     "icon": null,
+     "variant": "filled",
+     "size": 18,
+     "bold": true
+    }
+   ]
+  },
+  {
+   "id": "g-inv-list",
+   "x": 12484,
+   "y": 408,
+   "axis": "y",
+   "items": [
+    {
+     "id": "inv-1",
+     "kind": "listItem",
+     "label": "陈工（chen@example.com）",
+     "icon": "person",
+     "variant": "filled",
+     "supporting": "已升级专业版 · 返利 100 次已到账",
+     "size": 640
+    },
+    {
+     "id": "inv-2",
+     "kind": "listItem",
+     "label": "李敏（limin@example.com）",
+     "icon": "person",
+     "variant": "filled",
+     "supporting": "未升级 · 待结算 50 次",
+     "size": 640
+    },
+    {
+     "id": "inv-3",
+     "kind": "listItem",
+     "label": "王磊（wanglei@example.com）",
+     "icon": "person",
+     "variant": "filled",
+     "supporting": "已升级团队版 · 返利 200 次已到账",
+     "size": 640
+    }
+   ]
+  },
+  {
+   "id": "g-profile-rail",
+   "x": 13600,
+   "y": 0,
+   "axis": "x",
+   "items": [
+    {
+     "id": "rail-profile",
+     "kind": "navRail",
+     "label": "",
+     "icon": null,
+     "variant": "filled",
+     "tabs": [
+      {
+       "icon": "space_dashboard",
+       "label": "首页"
+      },
+      {
+       "icon": "forum",
+       "label": "AI 问答"
+      },
+      {
+       "icon": "library_books",
+       "label": "知识库"
+      },
+      {
+       "icon": "database",
+       "label": "文档管理"
+      },
+      {
+       "icon": "history",
+       "label": "会话记录"
+      },
+      {
+       "icon": "receipt_long",
+       "label": "套餐与账单"
+      },
+      {
+       "icon": "vpn_key",
+       "label": "API 密钥"
+      },
+      {
+       "icon": "redeem",
+       "label": "兑换"
+      },
+      {
+       "icon": "card_giftcard",
+       "label": "邀请返利"
+      },
+      {
+       "icon": "account_circle",
+       "label": "用户信息"
+      },
+      {
+       "icon": "settings",
+       "label": "系统设置"
+      }
+     ],
+     "selected": 9,
+     "railExpanded": true,
+     "size2": 800,
+     "actions": {
+      "tab:0": {
+       "to": "home",
+       "transition": "fade"
+      },
+      "tab:1": {
+       "to": "ask",
+       "transition": "fade"
+      },
+      "tab:2": {
+       "to": "kb",
+       "transition": "fade"
+      },
+      "tab:3": {
+       "to": "docs",
+       "transition": "fade"
+      },
+      "tab:4": {
+       "to": "history",
+       "transition": "fade"
+      },
+      "tab:5": {
+       "to": "billing",
+       "transition": "fade"
+      },
+      "tab:6": {
+       "to": "apikeys",
+       "transition": "fade"
+      },
+      "tab:7": {
+       "to": "redeem",
+       "transition": "fade"
+      },
+      "tab:8": {
+       "to": "invite",
+       "transition": "fade"
+      },
+      "tab:9": {
+       "to": "profile",
+       "transition": "fade"
+      },
+      "tab:10": {
+       "to": "settings",
+       "transition": "fade"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "g-profile-top",
+   "x": 13844,
+   "y": 0,
+   "axis": "x",
+   "items": [
+    {
+     "id": "top-profile",
+     "kind": "topAppBar",
+     "label": "用户信息",
+     "icon": null,
+     "variant": "filled",
+     "icon2": "notifications",
+     "size": 1012
+    }
+   ]
+  },
+  {
+   "id": "g-prof-title",
+   "x": 13844,
+   "y": 104,
+   "axis": "x",
+   "items": [
+    {
+     "id": "prof-title",
+     "kind": "text",
+     "label": "账户信息",
+     "icon": null,
+     "variant": "filled",
+     "size": 18,
+     "bold": true
+    }
+   ]
+  },
+  {
+   "id": "g-prof-info",
+   "x": 13844,
+   "y": 140,
+   "axis": "y",
+   "items": [
+    {
+     "id": "prof-1",
+     "kind": "listItem",
+     "label": "张明",
+     "icon": "account_circle",
+     "variant": "filled",
+     "supporting": "zhangming@company.com · 组织：示例科技 · 角色：所有者",
+     "size": 640
+    },
+    {
+     "id": "prof-2",
+     "kind": "listItem",
+     "label": "昵称",
+     "icon": "badge",
+     "variant": "filled",
+     "supporting": "张明",
+     "size": 640
+    },
+    {
+     "id": "prof-3",
+     "kind": "listItem",
+     "label": "邮箱",
+     "icon": "mail",
+     "variant": "filled",
+     "supporting": "zhangming@company.com · 已验证",
+     "size": 640
+    }
+   ]
+  },
+  {
+   "id": "g-prof-sec-title",
+   "x": 13844,
+   "y": 372,
+   "axis": "x",
+   "items": [
+    {
+     "id": "prof-sec-title",
+     "kind": "text",
+     "label": "安全",
+     "icon": null,
+     "variant": "filled",
+     "size": 18,
+     "bold": true
+    }
+   ]
+  },
+  {
+   "id": "g-prof-sec",
+   "x": 13844,
+   "y": 408,
+   "axis": "y",
+   "items": [
+    {
+     "id": "prof-4",
+     "kind": "listItem",
+     "label": "修改密码",
+     "icon": "lock",
+     "variant": "filled",
+     "supporting": "上次修改：30 天前",
+     "size": 640,
+     "icon2": "chevron_right"
+    },
+    {
+     "id": "prof-5",
+     "kind": "listItem",
+     "label": "退出登录",
+     "icon": "logout",
+     "variant": "filled",
+     "supporting": "退出当前设备",
+     "size": 640
+    }
+   ]
+  },
+  {
+   "id": "g-prof-plan",
+   "x": 14504,
+   "y": 104,
+   "axis": "x",
+   "items": [
+    {
+     "id": "prof-plan",
+     "kind": "card",
+     "label": "团队版",
+     "icon": "workspace_premium",
+     "variant": "filled",
+     "supporting": "到期 2027-01-31 · 成员 4 / 50 · 本月问答 132 / 2,000",
+     "noImage": true,
+     "size": 340,
+     "size2": 140,
+     "note": "点击进入套餐与账单",
+     "action": {
+      "to": "billing",
+      "transition": "slideLeft"
+     }
+    }
+   ]
+  },
+  {
+   "id": "g-settings-rail",
+   "x": 14960,
+   "y": 0,
+   "axis": "x",
+   "items": [
+    {
+     "id": "rail-settings",
+     "kind": "navRail",
+     "label": "",
+     "icon": null,
+     "variant": "filled",
+     "tabs": [
+      {
+       "icon": "space_dashboard",
+       "label": "首页"
+      },
+      {
+       "icon": "forum",
+       "label": "AI 问答"
+      },
+      {
+       "icon": "library_books",
+       "label": "知识库"
+      },
+      {
+       "icon": "database",
+       "label": "文档管理"
+      },
+      {
+       "icon": "history",
+       "label": "会话记录"
+      },
+      {
+       "icon": "receipt_long",
+       "label": "套餐与账单"
+      },
+      {
+       "icon": "vpn_key",
+       "label": "API 密钥"
+      },
+      {
+       "icon": "redeem",
+       "label": "兑换"
+      },
+      {
+       "icon": "card_giftcard",
+       "label": "邀请返利"
+      },
+      {
+       "icon": "account_circle",
+       "label": "用户信息"
+      },
+      {
+       "icon": "settings",
+       "label": "系统设置"
+      }
+     ],
+     "selected": 10,
+     "railExpanded": true,
+     "size2": 800,
+     "actions": {
+      "tab:0": {
+       "to": "home",
+       "transition": "fade"
+      },
+      "tab:1": {
+       "to": "ask",
+       "transition": "fade"
+      },
+      "tab:2": {
+       "to": "kb",
+       "transition": "fade"
+      },
+      "tab:3": {
+       "to": "docs",
+       "transition": "fade"
+      },
+      "tab:4": {
+       "to": "history",
+       "transition": "fade"
+      },
+      "tab:5": {
+       "to": "billing",
+       "transition": "fade"
+      },
+      "tab:6": {
+       "to": "apikeys",
+       "transition": "fade"
+      },
+      "tab:7": {
+       "to": "redeem",
+       "transition": "fade"
+      },
+      "tab:8": {
+       "to": "invite",
+       "transition": "fade"
+      },
+      "tab:9": {
+       "to": "profile",
+       "transition": "fade"
+      },
+      "tab:10": {
+       "to": "settings",
+       "transition": "fade"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "g-settings-top",
+   "x": 15204,
+   "y": 0,
+   "axis": "x",
+   "items": [
+    {
+     "id": "top-settings",
+     "kind": "topAppBar",
+     "label": "系统设置",
+     "icon": null,
+     "variant": "filled",
+     "icon2": "notifications",
+     "size": 1012
+    }
+   ]
+  },
+  {
+   "id": "g-set-title",
+   "x": 15204,
+   "y": 104,
+   "axis": "x",
+   "items": [
+    {
+     "id": "set-title",
+     "kind": "text",
+     "label": "API 配置",
+     "icon": null,
+     "variant": "filled",
+     "size": 20,
+     "bold": true
+    }
+   ]
+  },
+  {
+   "id": "g-set-f1",
+   "x": 15204,
+   "y": 144,
+   "axis": "x",
+   "items": [
+    {
+     "id": "set-base-url",
+     "kind": "textField",
+     "label": "API 地址（Base URL）",
+     "icon": "link",
+     "variant": "outlined",
+     "supporting": "OpenAI 兼容接口，例如 https://api.example.com/v1",
+     "size": 640
+    }
+   ]
+  },
+  {
+   "id": "g-set-f2",
+   "x": 15204,
+   "y": 224,
+   "axis": "x",
+   "items": [
+    {
+     "id": "set-api-key",
+     "kind": "textField",
+     "label": "API Key",
+     "icon": "key",
+     "variant": "outlined",
+     "supporting": "已配置，留空表示不修改",
+     "size": 640
+    }
+   ]
+  },
+  {
+   "id": "g-set-f3",
+   "x": 15204,
+   "y": 304,
+   "axis": "x",
+   "items": [
+    {
+     "id": "set-model",
+     "kind": "textField",
+     "label": "对话模型名",
+     "icon": "smart_toy",
+     "variant": "outlined",
+     "supporting": "例如 deepseek-chat",
+     "size": 640
+    }
+   ]
+  },
+  {
+   "id": "g-set-f4",
+   "x": 15204,
+   "y": 384,
+   "axis": "x",
+   "items": [
+    {
+     "id": "set-embed-url",
+     "kind": "textField",
+     "label": "Embedding 地址（可选）",
+     "icon": "hub",
+     "variant": "outlined",
+     "supporting": "未填写时使用本地哈希向量",
+     "size": 640
+    }
+   ]
+  },
+  {
+   "id": "g-set-f5",
+   "x": 15204,
+   "y": 464,
+   "axis": "x",
+   "items": [
+    {
+     "id": "set-embed-model",
+     "kind": "textField",
+     "label": "Embedding 模型名",
+     "icon": "scatter_plot",
+     "variant": "outlined",
+     "supporting": "例如 text-embedding-3-small · 向量维度固定 1536",
+     "size": 640
+    }
+   ]
+  },
+  {
+   "id": "g-set-btns",
+   "x": 15204,
+   "y": 548,
+   "axis": "x",
+   "items": [
+    {
+     "id": "set-save",
+     "kind": "button",
+     "label": "保存配置",
+     "icon": "save",
+     "variant": "filled"
+    },
+    {
+     "id": "set-test",
+     "kind": "button",
+     "label": "测试连接",
+     "icon": "network_check",
+     "variant": "outlined"
+    }
+   ]
+  },
+  {
+   "id": "g-set-fallback",
+   "x": 15864,
+   "y": 144,
+   "axis": "x",
+   "items": [
+    {
+     "id": "set-fallback",
+     "kind": "card",
+     "label": "平台 Key 兜底",
+     "icon": "verified_user",
+     "variant": "filled",
+     "supporting": "组织未自配模型时，问答自动使用平台默认 Key（由平台管理员在管理后台「模型 Key 池」配置）；自配失败不会自动回退平台 Key。",
+     "noImage": true,
+     "size": 340,
+     "size2": 200
+    }
+   ]
+  },
+  {
+   "id": "g-set-usage",
+   "x": 15864,
+   "y": 364,
+   "axis": "x",
+   "items": [
+    {
+     "id": "set-usage",
+     "kind": "card",
+     "label": "团队用量",
+     "icon": "data_usage",
+     "variant": "filled",
+     "supporting": "累计问答 132 / 2,000 次 · 知识库 5 个 · 数据源 12 个",
+     "noImage": true,
+     "size": 340,
+     "size2": 160
+    }
+   ]
+  },
+  {
+   "id": "g-adov-rail",
+   "x": 16320,
+   "y": 0,
+   "axis": "x",
+   "items": [
+    {
+     "id": "rail-adov",
+     "kind": "navRail",
+     "label": "",
+     "icon": null,
+     "variant": "filled",
+     "tabs": [
+      {
+       "icon": "insights",
+       "label": "运营总览"
+      },
+      {
+       "icon": "business",
+       "label": "组织与套餐"
+      },
+      {
+       "icon": "tiers",
+       "label": "套餐档位"
+      },
+      {
+       "icon": "key",
+       "label": "模型 Key 池"
+      },
+      {
+       "icon": "confirmation_number",
+       "label": "邀请码与策略"
+      },
+      {
+       "icon": "redeem",
+       "label": "兑换码管理"
+      }
+     ],
+     "selected": 0,
+     "railExpanded": true,
+     "size2": 800,
+     "actions": {
+      "tab:0": {
+       "to": "ad-overview",
+       "transition": "fade"
+      },
+      "tab:1": {
+       "to": "ad-orgs",
+       "transition": "fade"
+      },
+      "tab:2": {
+       "to": "ad-tiers",
+       "transition": "fade"
+      },
+      "tab:3": {
+       "to": "ad-keys",
+       "transition": "fade"
+      },
+      "tab:4": {
+       "to": "ad-invites",
+       "transition": "fade"
+      },
+      "tab:5": {
+       "to": "ad-redeem",
+       "transition": "fade"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "g-adov-top",
+   "x": 16564,
+   "y": 0,
+   "axis": "x",
+   "items": [
+    {
+     "id": "top-adov",
+     "kind": "topAppBar",
+     "label": "运营总览",
+     "icon": null,
+     "variant": "filled",
+     "icon2": "account_circle",
+     "size": 1012
+    }
+   ]
+  },
+  {
+   "id": "g-adov-chips",
+   "x": 16564,
+   "y": 104,
+   "axis": "x",
+   "items": [
+    {
+     "id": "adov-c1",
+     "kind": "chip",
+     "label": "组织 14",
+     "icon": "business",
+     "variant": "filled"
+    },
+    {
+     "id": "adov-c2",
+     "kind": "chip",
+     "label": "用户 86",
+     "icon": "group",
+     "variant": "filled"
+    },
+    {
+     "id": "adov-c3",
+     "kind": "chip",
+     "label": "本月问答 4,280",
+     "icon": "forum",
+     "variant": "filled"
+    },
+    {
+     "id": "adov-c4",
+     "kind": "chip",
+     "label": "平台模型已就绪",
+     "icon": "check_circle",
+     "variant": "filled"
+    }
+   ]
+  },
+  {
+   "id": "g-adov-recent-title",
+   "x": 16564,
+   "y": 156,
+   "axis": "x",
+   "items": [
+    {
+     "id": "adov-recent-title",
+     "kind": "text",
+     "label": "最近组织",
+     "icon": null,
+     "variant": "filled",
+     "size": 18,
+     "bold": true
+    }
+   ]
+  },
+  {
+   "id": "g-adov-recent",
+   "x": 16564,
+   "y": 192,
+   "axis": "y",
+   "items": [
+    {
+     "id": "adov-r1",
+     "kind": "listItem",
+     "label": "示例科技（demo）",
+     "icon": "business",
+     "variant": "filled",
+     "supporting": "团队版 · 成员 4 / 50 · 本月问答 132 / 2,000",
+     "size": 640,
+     "action": {
+      "to": "ad-orgs",
+      "transition": "slideLeft"
+     },
+     "icon2": "chevron_right"
+    },
+    {
+     "id": "adov-r2",
+     "kind": "listItem",
+     "label": "星河数据（xinghe）",
+     "icon": "business",
+     "variant": "filled",
+     "supporting": "专业版 · 成员 6 / 10 · 本月问答 480 / 500",
+     "size": 640,
+     "action": {
+      "to": "ad-orgs",
+      "transition": "slideLeft"
+     },
+     "icon2": "chevron_right"
+    },
+    {
+     "id": "adov-r3",
+     "kind": "listItem",
+     "label": "蓝海咨询（lanhai）",
+     "icon": "business",
+     "variant": "filled",
+     "supporting": "免费版 · 成员 2 / 3 · 本月问答 12 / 50",
+     "size": 640,
+     "action": {
+      "to": "ad-orgs",
+      "transition": "slideLeft"
+     },
+     "icon2": "chevron_right"
+    },
+    {
+     "id": "adov-r4",
+     "kind": "listItem",
+     "label": "极光实验室（aurora）",
+     "icon": "business",
+     "variant": "filled",
+     "supporting": "团队版 · 已停用（到期未续）",
+     "size": 640,
+     "action": {
+      "to": "ad-orgs",
+      "transition": "slideLeft"
+     },
+     "icon2": "chevron_right"
+    }
+   ]
+  },
+  {
+   "id": "g-adov-warn-title",
+   "x": 17224,
+   "y": 104,
+   "axis": "x",
+   "items": [
+    {
+     "id": "adov-warn-title",
+     "kind": "text",
+     "label": "平台告警",
+     "icon": null,
+     "variant": "filled",
+     "size": 18,
+     "bold": true
+    }
+   ]
+  },
+  {
+   "id": "g-adov-warn",
+   "x": 17224,
+   "y": 140,
+   "axis": "y",
+   "items": [
+    {
+     "id": "adov-w1",
+     "kind": "listItem",
+     "label": "3 个数据源同步失败",
+     "icon": "error",
+     "variant": "filled",
+     "supporting": "WebDAV 凭据过期等 · 查看",
+     "size": 340,
+     "icon2": "chevron_right"
+    },
+    {
+     "id": "adov-w2",
+     "kind": "listItem",
+     "label": "2 个套餐 7 天内到期",
+     "icon": "schedule",
+     "variant": "filled",
+     "supporting": "星河数据、蓝海咨询",
+     "size": 340
+    },
+    {
+     "id": "adov-w3",
+     "kind": "listItem",
+     "label": "平台对话模型已就绪",
+     "icon": "check_circle",
+     "variant": "filled",
+     "supporting": "deepseek-chat · 已设为默认",
+     "size": 340
+    }
+   ]
+  },
+  {
+   "id": "g-adov-aff-title",
+   "x": 17224,
+   "y": 372,
+   "axis": "x",
+   "items": [
+    {
+     "id": "adov-aff-title",
+     "kind": "text",
+     "label": "邀请返利（本月）",
+     "icon": null,
+     "variant": "filled",
+     "size": 16,
+     "bold": true
+    }
+   ]
+  },
+  {
+   "id": "g-adov-aff",
+   "x": 17224,
+   "y": 404,
+   "axis": "y",
+   "items": [
+    {
+     "id": "adov-a1",
+     "kind": "listItem",
+     "label": "已发放返利 2,300 次问答",
+     "icon": "card_giftcard",
+     "variant": "filled",
+     "supporting": "覆盖 14 位邀请人",
+     "size": 340
+    },
+    {
+     "id": "adov-a2",
+     "kind": "listItem",
+     "label": "待结算 150 次",
+     "icon": "pending",
+     "variant": "filled",
+     "supporting": "3 位被邀请人未升级套餐",
+     "size": 340
+    }
+   ]
+  },
+  {
+   "id": "g-adorg-rail",
+   "x": 17680,
+   "y": 0,
+   "axis": "x",
+   "items": [
+    {
+     "id": "rail-adorg",
+     "kind": "navRail",
+     "label": "",
+     "icon": null,
+     "variant": "filled",
+     "tabs": [
+      {
+       "icon": "insights",
+       "label": "运营总览"
+      },
+      {
+       "icon": "business",
+       "label": "组织与套餐"
+      },
+      {
+       "icon": "tiers",
+       "label": "套餐档位"
+      },
+      {
+       "icon": "key",
+       "label": "模型 Key 池"
+      },
+      {
+       "icon": "confirmation_number",
+       "label": "邀请码与策略"
+      },
+      {
+       "icon": "redeem",
+       "label": "兑换码管理"
+      }
+     ],
+     "selected": 1,
+     "railExpanded": true,
+     "size2": 800,
+     "actions": {
+      "tab:0": {
+       "to": "ad-overview",
+       "transition": "fade"
+      },
+      "tab:1": {
+       "to": "ad-orgs",
+       "transition": "fade"
+      },
+      "tab:2": {
+       "to": "ad-tiers",
+       "transition": "fade"
+      },
+      "tab:3": {
+       "to": "ad-keys",
+       "transition": "fade"
+      },
+      "tab:4": {
+       "to": "ad-invites",
+       "transition": "fade"
+      },
+      "tab:5": {
+       "to": "ad-redeem",
+       "transition": "fade"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "g-adorg-top",
+   "x": 17924,
+   "y": 0,
+   "axis": "x",
+   "items": [
+    {
+     "id": "top-adorg",
+     "kind": "topAppBar",
+     "label": "组织与套餐",
+     "icon": null,
+     "variant": "filled",
+     "icon2": "account_circle",
+     "size": 1012
+    }
+   ]
+  },
+  {
+   "id": "g-adorg-search",
+   "x": 17924,
+   "y": 104,
+   "axis": "x",
+   "items": [
+    {
+     "id": "adorg-search",
+     "kind": "searchBar",
+     "label": "搜索组织名称或 slug",
+     "icon": "search",
+     "variant": "filled",
+     "icon2": null,
+     "size": 500
+    }
+   ]
+  },
+  {
+   "id": "g-adorg-chips",
+   "x": 17924,
+   "y": 172,
+   "axis": "x",
+   "items": [
+    {
+     "id": "adorg-c1",
+     "kind": "chip",
+     "label": "全部 14",
+     "icon": null,
+     "variant": "filled",
+     "checked": true
+    },
+    {
+     "id": "adorg-c2",
+     "kind": "chip",
+     "label": "试用",
+     "icon": null,
+     "variant": "filled"
+    },
+    {
+     "id": "adorg-c3",
+     "kind": "chip",
+     "label": "已付费",
+     "icon": null,
+     "variant": "filled"
+    },
+    {
+     "id": "adorg-c4",
+     "kind": "chip",
+     "label": "已停用",
+     "icon": null,
+     "variant": "filled"
+    }
+   ]
+  },
+  {
+   "id": "g-adorg-list",
+   "x": 17924,
+   "y": 216,
+   "axis": "y",
+   "items": [
+    {
+     "id": "adorg-1",
+     "kind": "listItem",
+     "label": "示例科技（demo）",
+     "icon": "business",
+     "variant": "filled",
+     "supporting": "团队版 · 成员 4 / 50 · 本月问答 132 / 2,000 · 到期 2027-01-31",
+     "size": 1012,
+     "icon2": "more_vert",
+     "note": "行操作（⋯）：编辑额度 · 停用 / 启用 · 续期"
+    },
+    {
+     "id": "adorg-2",
+     "kind": "listItem",
+     "label": "星河数据（xinghe）",
+     "icon": "business",
+     "variant": "filled",
+     "supporting": "专业版 · 成员 6 / 10 · 本月问答 480 / 500 · 到期 2027-01-07",
+     "size": 1012,
+     "icon2": "more_vert"
+    },
+    {
+     "id": "adorg-3",
+     "kind": "listItem",
+     "label": "蓝海咨询（lanhai）",
+     "icon": "business",
+     "variant": "filled",
+     "supporting": "免费版 · 成员 2 / 3 · 本月问答 12 / 50 · 试用",
+     "size": 1012,
+     "icon2": "more_vert"
+    },
+    {
+     "id": "adorg-4",
+     "kind": "listItem",
+     "label": "极光实验室（aurora）",
+     "icon": "business",
+     "variant": "filled",
+     "supporting": "团队版 · 成员 8 / 50 · 已停用（到期未续）",
+     "size": 1012,
+     "icon2": "more_vert"
+    },
+    {
+     "id": "adorg-5",
+     "kind": "listItem",
+     "label": "晨星教育（chenxing）",
+     "icon": "business",
+     "variant": "filled",
+     "supporting": "企业版 · 成员 30 / 不限 · 本月问答 1,820 / 不限 · 私有化部署",
+     "size": 1012,
+     "icon2": "more_vert"
+    }
+   ]
+  },
+  {
+   "id": "g-adorg-foot",
+   "x": 17924,
+   "y": 588,
+   "axis": "x",
+   "items": [
+    {
+     "id": "adorg-foot",
+     "kind": "text",
+     "label": "行操作：编辑额度 · 停用 / 启用 · 续期（套餐与价格统一在「套餐档位」页修改）",
+     "icon": null,
+     "variant": "filled",
+     "size": 12,
+     "bold": false
+    }
+   ]
+  },
+  {
+   "id": "g-adtier-rail",
+   "x": 19040,
+   "y": 0,
+   "axis": "x",
+   "items": [
+    {
+     "id": "rail-adtier",
+     "kind": "navRail",
+     "label": "",
+     "icon": null,
+     "variant": "filled",
+     "tabs": [
+      {
+       "icon": "insights",
+       "label": "运营总览"
+      },
+      {
+       "icon": "business",
+       "label": "组织与套餐"
+      },
+      {
+       "icon": "tiers",
+       "label": "套餐档位"
+      },
+      {
+       "icon": "key",
+       "label": "模型 Key 池"
+      },
+      {
+       "icon": "confirmation_number",
+       "label": "邀请码与策略"
+      },
+      {
+       "icon": "redeem",
+       "label": "兑换码管理"
+      }
+     ],
+     "selected": 2,
+     "railExpanded": true,
+     "size2": 800,
+     "actions": {
+      "tab:0": {
+       "to": "ad-overview",
+       "transition": "fade"
+      },
+      "tab:1": {
+       "to": "ad-orgs",
+       "transition": "fade"
+      },
+      "tab:2": {
+       "to": "ad-tiers",
+       "transition": "fade"
+      },
+      "tab:3": {
+       "to": "ad-keys",
+       "transition": "fade"
+      },
+      "tab:4": {
+       "to": "ad-invites",
+       "transition": "fade"
+      },
+      "tab:5": {
+       "to": "ad-redeem",
+       "transition": "fade"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "g-adtier-top",
+   "x": 19284,
+   "y": 0,
+   "axis": "x",
+   "items": [
+    {
+     "id": "top-adtier",
+     "kind": "topAppBar",
+     "label": "套餐档位",
+     "icon": null,
+     "variant": "filled",
+     "icon2": "account_circle",
+     "size": 1012
+    }
+   ]
+  },
+  {
+   "id": "g-adtier-note",
+   "x": 19284,
+   "y": 104,
+   "axis": "x",
+   "items": [
+    {
+     "id": "adtier-note",
+     "kind": "card",
+     "label": "套餐档位集中管理",
+     "icon": "tune",
+     "variant": "filled",
+     "supporting": "在这里随时修改各档价格与额度；保存后新购立即生效，已订阅组织按原价到期后生效。",
+     "noImage": true,
+     "size": 1012,
+     "size2": 88,
+     "note": "管理后台单独一页，四档套餐可随时改"
+    }
+   ]
+  },
+  {
+   "id": "g-adtier-list",
+   "x": 19284,
+   "y": 208,
+   "axis": "y",
+   "items": [
+    {
+     "id": "adtier-1",
+     "kind": "listItem",
+     "label": "免费版",
+     "icon": "layers",
+     "variant": "filled",
+     "supporting": "¥0 / 月 · 问答 50 次 · 数据源 2 个 · 成员 3 人 · 密钥 1 个 · 不含邀请返利",
+     "size": 1012,
+     "icon2": "edit",
+     "note": "行内编辑：价格 / 额度 / 是否含返利"
+    },
+    {
+     "id": "adtier-2",
+     "kind": "listItem",
+     "label": "专业版",
+     "icon": "workspace_premium",
+     "variant": "filled",
+     "supporting": "¥99 / 月 · 问答 500 次 · 数据源 10 个 · 成员 10 人 · 密钥 5 个 · 不含邀请返利",
+     "size": 1012,
+     "icon2": "edit"
+    },
+    {
+     "id": "adtier-3",
+     "kind": "listItem",
+     "label": "团队版",
+     "icon": "groups",
+     "variant": "filled",
+     "supporting": "¥399 / 月 · 问答 2,000 次 · 数据源 20 个 · 成员 50 人 · 密钥 20 个 · 含邀请返利",
+     "size": 1012,
+     "icon2": "edit"
+    },
+    {
+     "id": "adtier-4",
+     "kind": "listItem",
+     "label": "企业版",
+     "icon": "business",
+     "variant": "filled",
+     "supporting": "定制报价 · 问答不限 · 数据源不限 · 成员不限 · 私有化部署 · 专属 Key 池",
+     "size": 1012,
+     "icon2": "edit"
+    }
+   ]
+  },
+  {
+   "id": "g-adtier-btns",
+   "x": 19284,
+   "y": 512,
+   "axis": "x",
+   "items": [
+    {
+     "id": "adtier-save",
+     "kind": "button",
+     "label": "保存修改",
+     "icon": "save",
+     "variant": "filled"
+    },
+    {
+     "id": "adtier-add",
+     "kind": "button",
+     "label": "新增档位",
+     "icon": "add",
+     "variant": "outlined"
+    }
+   ]
+  },
+  {
+   "id": "g-adkey-rail",
+   "x": 20400,
+   "y": 0,
+   "axis": "x",
+   "items": [
+    {
+     "id": "rail-adkey",
+     "kind": "navRail",
+     "label": "",
+     "icon": null,
+     "variant": "filled",
+     "tabs": [
+      {
+       "icon": "insights",
+       "label": "运营总览"
+      },
+      {
+       "icon": "business",
+       "label": "组织与套餐"
+      },
+      {
+       "icon": "tiers",
+       "label": "套餐档位"
+      },
+      {
+       "icon": "key",
+       "label": "模型 Key 池"
+      },
+      {
+       "icon": "confirmation_number",
+       "label": "邀请码与策略"
+      },
+      {
+       "icon": "redeem",
+       "label": "兑换码管理"
+      }
+     ],
+     "selected": 3,
+     "railExpanded": true,
+     "size2": 800,
+     "actions": {
+      "tab:0": {
+       "to": "ad-overview",
+       "transition": "fade"
+      },
+      "tab:1": {
+       "to": "ad-orgs",
+       "transition": "fade"
+      },
+      "tab:2": {
+       "to": "ad-tiers",
+       "transition": "fade"
+      },
+      "tab:3": {
+       "to": "ad-keys",
+       "transition": "fade"
+      },
+      "tab:4": {
+       "to": "ad-invites",
+       "transition": "fade"
+      },
+      "tab:5": {
+       "to": "ad-redeem",
+       "transition": "fade"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "g-adkey-top",
+   "x": 20644,
+   "y": 0,
+   "axis": "x",
+   "items": [
+    {
+     "id": "top-adkey",
+     "kind": "topAppBar",
+     "label": "模型 Key 池",
+     "icon": null,
+     "variant": "filled",
+     "icon2": "account_circle",
+     "size": 1012
+    }
+   ]
+  },
+  {
+   "id": "g-adkey-t1",
+   "x": 20644,
+   "y": 104,
+   "axis": "x",
+   "items": [
+    {
+     "id": "adkey-t1",
+     "kind": "text",
+     "label": "平台对话模型",
+     "icon": null,
+     "variant": "filled",
+     "size": 18,
+     "bold": true
+    }
+   ]
+  },
+  {
+   "id": "g-adkey-new1",
+   "x": 21500,
+   "y": 96,
+   "axis": "x",
+   "items": [
+    {
+     "id": "adkey-new1",
+     "kind": "button",
+     "label": "新增模型",
+     "icon": "add",
+     "variant": "filled"
+    }
+   ]
+  },
+  {
+   "id": "g-adkey-l1",
+   "x": 20644,
+   "y": 140,
+   "axis": "y",
+   "items": [
+    {
+     "id": "adkey-1",
+     "kind": "listItem",
+     "label": "deepseek-chat",
+     "icon": "smart_toy",
+     "variant": "filled",
+     "supporting": "OpenAI 兼容 · api.deepseek.com · Key ****1234 · 默认",
+     "size": 1012,
+     "icon2": "chevron_right"
+    },
+    {
+     "id": "adkey-2",
+     "kind": "listItem",
+     "label": "qwen-plus（备用）",
+     "icon": "smart_toy",
+     "variant": "filled",
+     "supporting": "OpenAI 兼容 · dashscope.aliyuncs.com · Key ****9A2F · 已停用",
+     "size": 1012,
+     "icon2": "chevron_right"
+    }
+   ]
+  },
+  {
+   "id": "g-adkey-t2",
+   "x": 20644,
+   "y": 296,
+   "axis": "x",
+   "items": [
+    {
+     "id": "adkey-t2",
+     "kind": "text",
+     "label": "平台 Embedding",
+     "icon": null,
+     "variant": "filled",
+     "size": 18,
+     "bold": true
+    }
+   ]
+  },
+  {
+   "id": "g-adkey-new2",
+   "x": 21500,
+   "y": 288,
+   "axis": "x",
+   "items": [
+    {
+     "id": "adkey-new2",
+     "kind": "button",
+     "label": "新增 Embedding",
+     "icon": "add",
+     "variant": "outlined"
+    }
+   ]
+  },
+  {
+   "id": "g-adkey-l2",
+   "x": 20644,
+   "y": 332,
+   "axis": "y",
+   "items": [
+    {
+     "id": "adkey-3",
+     "kind": "listItem",
+     "label": "text-embedding-3-small",
+     "icon": "scatter_plot",
+     "variant": "filled",
+     "supporting": "OpenAI 兼容 · api.openai.com · Key ****B7E1 · 启用 · 1536 维",
+     "size": 1012,
+     "icon2": "chevron_right"
+    },
+    {
+     "id": "adkey-4",
+     "kind": "listItem",
+     "label": "bge-m3（本地 Ollama）",
+     "icon": "scatter_plot",
+     "variant": "filled",
+     "supporting": "Ollama · 127.0.0.1:11434 · 未启用",
+     "size": 1012,
+     "icon2": "chevron_right"
+    }
+   ]
+  },
+  {
+   "id": "g-adkey-chips",
+   "x": 20644,
+   "y": 500,
+   "axis": "x",
+   "items": [
+    {
+     "id": "adkey-c1",
+     "kind": "chip",
+     "label": "对话模型 2 个",
+     "icon": "smart_toy",
+     "variant": "filled"
+    },
+    {
+     "id": "adkey-c2",
+     "kind": "chip",
+     "label": "Embedding 2 个",
+     "icon": "scatter_plot",
+     "variant": "filled"
+    },
+    {
+     "id": "adkey-c3",
+     "kind": "chip",
+     "label": "默认：deepseek-chat",
+     "icon": "check_circle",
+     "variant": "filled"
+    }
+   ]
+  },
+  {
+   "id": "g-adinv-rail",
+   "x": 21760,
+   "y": 0,
+   "axis": "x",
+   "items": [
+    {
+     "id": "rail-adinv",
+     "kind": "navRail",
+     "label": "",
+     "icon": null,
+     "variant": "filled",
+     "tabs": [
+      {
+       "icon": "insights",
+       "label": "运营总览"
+      },
+      {
+       "icon": "business",
+       "label": "组织与套餐"
+      },
+      {
+       "icon": "tiers",
+       "label": "套餐档位"
+      },
+      {
+       "icon": "key",
+       "label": "模型 Key 池"
+      },
+      {
+       "icon": "confirmation_number",
+       "label": "邀请码与策略"
+      },
+      {
+       "icon": "redeem",
+       "label": "兑换码管理"
+      }
+     ],
+     "selected": 4,
+     "railExpanded": true,
+     "size2": 800,
+     "actions": {
+      "tab:0": {
+       "to": "ad-overview",
+       "transition": "fade"
+      },
+      "tab:1": {
+       "to": "ad-orgs",
+       "transition": "fade"
+      },
+      "tab:2": {
+       "to": "ad-tiers",
+       "transition": "fade"
+      },
+      "tab:3": {
+       "to": "ad-keys",
+       "transition": "fade"
+      },
+      "tab:4": {
+       "to": "ad-invites",
+       "transition": "fade"
+      },
+      "tab:5": {
+       "to": "ad-redeem",
+       "transition": "fade"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "g-adinv-top",
+   "x": 22004,
+   "y": 0,
+   "axis": "x",
+   "items": [
+    {
+     "id": "top-adinv",
+     "kind": "topAppBar",
+     "label": "邀请码与注册策略",
+     "icon": null,
+     "variant": "filled",
+     "icon2": "account_circle",
+     "size": 1012
+    }
+   ]
+  },
+  {
+   "id": "g-adinv-t1",
+   "x": 22004,
+   "y": 104,
+   "axis": "x",
+   "items": [
+    {
+     "id": "adinv-t1",
+     "kind": "text",
+     "label": "注册策略",
+     "icon": null,
+     "variant": "filled",
+     "size": 18,
+     "bold": true
+    }
+   ]
+  },
+  {
+   "id": "g-adinv-chips",
+   "x": 22004,
+   "y": 140,
+   "axis": "x",
+   "items": [
+    {
+     "id": "adinv-c1",
+     "kind": "chip",
+     "label": "开放注册",
+     "icon": "lock_open",
+     "variant": "filled"
+    },
+    {
+     "id": "adinv-c2",
+     "kind": "chip",
+     "label": "邀请码注册",
+     "icon": "confirmation_number",
+     "variant": "filled",
+     "checked": true
+    },
+    {
+     "id": "adinv-c3",
+     "kind": "chip",
+     "label": "关闭注册",
+     "icon": "lock",
+     "variant": "filled"
+    }
+   ]
+  },
+  {
+   "id": "g-adinv-t2",
+   "x": 22004,
+   "y": 192,
+   "axis": "x",
+   "items": [
+    {
+     "id": "adinv-t2",
+     "kind": "text",
+     "label": "新组织默认额度",
+     "icon": null,
+     "variant": "filled",
+     "size": 16,
+     "bold": true
+    }
+   ]
+  },
+  {
+   "id": "g-adinv-def",
+   "x": 22004,
+   "y": 224,
+   "axis": "y",
+   "items": [
+    {
+     "id": "adinv-d1",
+     "kind": "listItem",
+     "label": "新组织默认问答额度",
+     "icon": "tune",
+     "variant": "filled",
+     "supporting": "100 次 · 可在「组织与套餐」按组织调整",
+     "size": 640
+    },
+    {
+     "id": "adinv-d2",
+     "kind": "listItem",
+     "label": "新组织默认文档额度",
+     "icon": "description",
+     "variant": "filled",
+     "supporting": "20 篇",
+     "size": 640
+    }
+   ]
+  },
+  {
+   "id": "g-adinv-save",
+   "x": 22004,
+   "y": 388,
+   "axis": "x",
+   "items": [
+    {
+     "id": "adinv-save",
+     "kind": "button",
+     "label": "保存策略",
+     "icon": "save",
+     "variant": "filled"
+    }
+   ]
+  },
+  {
+   "id": "g-adinv-t3",
+   "x": 22664,
+   "y": 104,
+   "axis": "x",
+   "items": [
+    {
+     "id": "adinv-t3",
+     "kind": "text",
+     "label": "邀请码",
+     "icon": null,
+     "variant": "filled",
+     "size": 18,
+     "bold": true
+    }
+   ]
+  },
+  {
+   "id": "g-adinv-new",
+   "x": 22876,
+   "y": 96,
+   "axis": "x",
+   "items": [
+    {
+     "id": "adinv-new",
+     "kind": "button",
+     "label": "生成邀请码",
+     "icon": "add",
+     "variant": "filled"
+    }
+   ]
+  },
+  {
+   "id": "g-adinv-list",
+   "x": 22664,
+   "y": 140,
+   "axis": "y",
+   "items": [
+    {
+     "id": "adinv-1",
+     "kind": "listItem",
+     "label": "JJRHEMYM",
+     "icon": "confirmation_number",
+     "variant": "filled",
+     "supporting": "已用 1 / 5 · 附带 +20 次 · 有效",
+     "size": 340,
+     "icon2": "content_copy"
+    },
+    {
+     "id": "adinv-2",
+     "kind": "listItem",
+     "label": "K7M2QF4D",
+     "icon": "confirmation_number",
+     "variant": "filled",
+     "supporting": "已用 1 / 1 · 附带 +10 次 · 已用尽",
+     "size": 340,
+     "icon2": "content_copy"
+    },
+    {
+     "id": "adinv-3",
+     "kind": "listItem",
+     "label": "T8UI2XKA",
+     "icon": "confirmation_number",
+     "variant": "filled",
+     "supporting": "已用 0 / 1 · 已停用",
+     "size": 340,
+     "icon2": "content_copy"
+    },
+    {
+     "id": "adinv-4",
+     "kind": "listItem",
+     "label": "WELCOME26",
+     "icon": "confirmation_number",
+     "variant": "filled",
+     "supporting": "已用 12 / 50 · 2027-01-31 到期",
+     "size": 340,
+     "icon2": "content_copy"
+    }
+   ]
+  },
+  {
+   "id": "g-adred-rail",
+   "x": 23120,
+   "y": 0,
+   "axis": "x",
+   "items": [
+    {
+     "id": "rail-adred",
+     "kind": "navRail",
+     "label": "",
+     "icon": null,
+     "variant": "filled",
+     "tabs": [
+      {
+       "icon": "insights",
+       "label": "运营总览"
+      },
+      {
+       "icon": "business",
+       "label": "组织与套餐"
+      },
+      {
+       "icon": "tiers",
+       "label": "套餐档位"
+      },
+      {
+       "icon": "key",
+       "label": "模型 Key 池"
+      },
+      {
+       "icon": "confirmation_number",
+       "label": "邀请码与策略"
+      },
+      {
+       "icon": "redeem",
+       "label": "兑换码管理"
+      }
+     ],
+     "selected": 5,
+     "railExpanded": true,
+     "size2": 800,
+     "actions": {
+      "tab:0": {
+       "to": "ad-overview",
+       "transition": "fade"
+      },
+      "tab:1": {
+       "to": "ad-orgs",
+       "transition": "fade"
+      },
+      "tab:2": {
+       "to": "ad-tiers",
+       "transition": "fade"
+      },
+      "tab:3": {
+       "to": "ad-keys",
+       "transition": "fade"
+      },
+      "tab:4": {
+       "to": "ad-invites",
+       "transition": "fade"
+      },
+      "tab:5": {
+       "to": "ad-redeem",
+       "transition": "fade"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "g-adred-top",
+   "x": 23364,
+   "y": 0,
+   "axis": "x",
+   "items": [
+    {
+     "id": "top-adred",
+     "kind": "topAppBar",
+     "label": "兑换码管理",
+     "icon": null,
+     "variant": "filled",
+     "icon2": "account_circle",
+     "size": 1012
+    }
+   ]
+  },
+  {
+   "id": "g-adred-t1",
+   "x": 23364,
+   "y": 104,
+   "axis": "x",
+   "items": [
+    {
+     "id": "adred-t1",
+     "kind": "text",
+     "label": "生成兑换码",
+     "icon": null,
+     "variant": "filled",
+     "size": 18,
+     "bold": true
+    }
+   ]
+  },
+  {
+   "id": "g-adred-form",
+   "x": 23364,
+   "y": 140,
+   "axis": "y",
+   "items": [
+    {
+     "id": "adred-f1",
+     "kind": "listItem",
+     "label": "面额",
+     "icon": "card_giftcard",
+     "variant": "filled",
+     "supporting": "团队版 7 天体验",
+     "size": 640
+    },
+    {
+     "id": "adred-f2",
+     "kind": "listItem",
+     "label": "数量",
+     "icon": "tag",
+     "variant": "filled",
+     "supporting": "10 张",
+     "size": 640
+    },
+    {
+     "id": "adred-f3",
+     "kind": "listItem",
+     "label": "有效期",
+     "icon": "event",
+     "variant": "filled",
+     "supporting": "2027-01-31",
+     "size": 640
+    }
+   ]
+  },
+  {
+   "id": "g-adred-btn",
+   "x": 23364,
+   "y": 372,
+   "axis": "x",
+   "items": [
+    {
+     "id": "adred-btn",
+     "kind": "button",
+     "label": "生成并导出 CSV",
+     "icon": "download",
+     "variant": "filled"
+    }
+   ]
+  },
+  {
+   "id": "g-adred-t2",
+   "x": 24024,
+   "y": 104,
+   "axis": "x",
+   "items": [
+    {
+     "id": "adred-t2",
+     "kind": "text",
+     "label": "最近生成的兑换码",
+     "icon": null,
+     "variant": "filled",
+     "size": 18,
+     "bold": true
+    }
+   ]
+  },
+  {
+   "id": "g-adred-list",
+   "x": 24024,
+   "y": 140,
+   "axis": "y",
+   "items": [
+    {
+     "id": "adred-1",
+     "kind": "listItem",
+     "label": "EM7K-2QX9-A1B2",
+     "icon": "redeem",
+     "variant": "filled",
+     "supporting": "团队版 7 天 · 已用 0 / 1 · 2027-01-31 到期",
+     "size": 340
+    },
+    {
+     "id": "adred-2",
+     "kind": "listItem",
+     "label": "EM7K-8H3M-C4D5",
+     "icon": "redeem",
+     "variant": "filled",
+     "supporting": "问答 +200 次 · 已用 1 / 1 · 已核销",
+     "size": 340
+    },
+    {
+     "id": "adred-3",
+     "kind": "listItem",
+     "label": "EM7K-6T1R-E7F8",
+     "icon": "redeem",
+     "variant": "filled",
+     "supporting": "数据源 +2 个 · 已用 0 / 1 · 已停用",
+     "size": 340
+    },
+    {
+     "id": "adred-4",
+     "kind": "listItem",
+     "label": "EM7K-4W5Y-G9H0",
+     "icon": "redeem",
+     "variant": "filled",
+     "supporting": "团队版 7 天 · 已用 0 / 1 · 有效",
+     "size": 340
+    },
+    {
+     "id": "adred-5",
+     "kind": "listItem",
+     "label": "EM7K-1P6N-J2K3",
+     "icon": "redeem",
+     "variant": "filled",
+     "supporting": "问答 +200 次 · 已用 0 / 1 · 有效",
+     "size": 340
+    }
+   ]
+  }
+ ]
+}
