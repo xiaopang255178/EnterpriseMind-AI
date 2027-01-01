@@ -111,6 +111,7 @@ EnterpriseMind AI/
 
 - Web：`http://VPS_HOST:8080/admin/`（独立登录页与 6 屏后台，仅平台管理员可进入）
 - Windows 客户端：`release/EnterpriseMind-AI-Admin-Windows-v{VERSION}.zip`（解压运行 `EnterpriseMind-AI-Admin.exe`）
+- 工作区应用（主站 / Windows 桌面端 / Android）不再内嵌管理后台入口，平台管理员也需通过上述入口进入。
 
 ## 本地开发
 

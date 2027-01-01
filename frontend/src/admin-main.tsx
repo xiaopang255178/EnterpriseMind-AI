@@ -11,7 +11,7 @@ import { AdminApp } from './AdminApp'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <StoreProvider>
+    <StoreProvider scope="admin">
       <AdminApp />
     </StoreProvider>
   </StrictMode>,

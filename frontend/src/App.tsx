@@ -14,16 +14,10 @@ import { RedeemPage } from './pages/RedeemPage'
 import { ReferralPage } from './pages/ReferralPage'
 import { ProfilePage } from './pages/ProfilePage'
 import { SettingsPage } from './pages/SettingsPage'
-import { AdminOverviewPage } from './pages/admin/AdminOverviewPage'
-import { AdminOrgsPage } from './pages/admin/AdminOrgsPage'
-import { AdminTiersPage } from './pages/admin/AdminTiersPage'
-import { AdminModelsPage } from './pages/admin/AdminModelsPage'
-import { AdminInvitesPage } from './pages/admin/AdminInvitesPage'
-import { AdminCodesPage } from './pages/admin/AdminCodesPage'
 import { AuthPage } from './pages/AuthPage'
 
 interface Resolved {
-  rail: 'workspace' | 'admin' | null
+  rail: 'workspace' | null
   current: string
   title: string
   node: ReactNode
@@ -54,19 +48,6 @@ function resolveRoute(path: string): Resolved {
       return { rail: 'workspace', current: 'profile', title: '用户信息', node: <ProfilePage /> }
     case '/app/settings':
       return { rail: 'workspace', current: 'settings', title: '系统设置', node: <SettingsPage /> }
-    case '/admin':
-    case '/admin/overview':
-      return { rail: 'admin', current: 'overview', title: '运营总览 · 管理后台', node: <AdminOverviewPage /> }
-    case '/admin/orgs':
-      return { rail: 'admin', current: 'orgs', title: '组织与套餐 · 管理后台', node: <AdminOrgsPage /> }
-    case '/admin/tiers':
-      return { rail: 'admin', current: 'tiers', title: '套餐档位 · 管理后台', node: <AdminTiersPage /> }
-    case '/admin/models':
-      return { rail: 'admin', current: 'models', title: '模型 Key 池 · 管理后台', node: <AdminModelsPage /> }
-    case '/admin/invites':
-      return { rail: 'admin', current: 'invites', title: '邀请码与注册策略 · 管理后台', node: <AdminInvitesPage /> }
-    case '/admin/codes':
-      return { rail: 'admin', current: 'codes', title: '兑换码管理 · 管理后台', node: <AdminCodesPage /> }
     case '/login':
       return { rail: null, current: '', title: '登录 · EnterpriseMind AI', node: <AuthPage /> }
     case '/':
@@ -76,17 +57,22 @@ function resolveRoute(path: string): Resolved {
 }
 
 function AppContent() {
-  const { route, snack, user, isAdmin } = useStore()
+  const { route, snack, user, replace } = useStore()
   const [scrolled, setScrolled] = useState(false)
   const mainRef = useRef<HTMLElement>(null)
+  const adminPath = route.path === '/admin' || route.path.startsWith('/admin/')
   const resolvedRaw = resolveRoute(route.path)
   const needAuth = !user && resolvedRaw.rail !== null
-  const blockedAdmin = !!user && !isAdmin && resolvedRaw.rail === 'admin'
-  const resolved = needAuth
-    ? { ...resolvedRaw, rail: null, node: <AuthPage /> }
-    : blockedAdmin
-      ? { rail: 'workspace' as const, current: 'home', title: '首页', node: <DashboardPage /> }
+  const resolved = adminPath
+    ? { rail: null, current: '', title: 'EnterpriseMind AI', node: null }
+    : needAuth
+      ? { ...resolvedRaw, rail: null, node: <AuthPage /> }
       : resolvedRaw
+
+  // 管理后台使用独立入口（Web 端 /admin/ 或管理后台客户端），工作区应用不再承载 /admin 页面
+  useEffect(() => {
+    if (adminPath) replace(user ? '/app/home' : '/')
+  }, [adminPath, user, replace])
 
   useEffect(() => {
     document.title = resolved.title
@@ -104,7 +90,7 @@ function AppContent() {
   return (
     <ShellContext.Provider value={{ scrolled }}>
       <div className="shell">
-        {resolved.rail ? <NavRail variant={resolved.rail} current={resolved.current} /> : null}
+        {resolved.rail ? <NavRail current={resolved.current} /> : null}
         <main
           className="main-scroll"
           ref={mainRef}

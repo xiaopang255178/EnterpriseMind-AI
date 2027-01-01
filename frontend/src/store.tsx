@@ -356,7 +356,7 @@ function mergeConversations(prev: Conversation[], next: Conversation[]): Convers
   })
 }
 
-export function StoreProvider({ children }: { children: ReactNode }) {
+export function StoreProvider({ children, scope = 'workspace' }: { children: ReactNode; scope?: 'workspace' | 'admin' }) {
   const [state, setState] = useState<AppState | null>(null)
   const [hydrated, setHydrated] = useState(false)
   const [user, setUser] = useState<api.AuthUser | null>(null)
@@ -390,7 +390,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         platformSettings: AppState['platformSettings'] | null
         orgs: Org[] | null
       } | null = null
-      if (me.is_platform_admin) {
+      // 平台级数据（组织分页、模型 Key 池、邀请码、平台策略）只由独立管理后台（scope="admin"）加载，工作区应用不再拉取
+      if (me.is_platform_admin && scope === 'admin') {
         const [pm, pe, pinv, pset, orgsPage] = await Promise.all([
           api.platformModels().catch(() => [] as api.PlatformModel[]),
           api.platformEmbeddings().catch(() => [] as api.PlatformEmbedding[]),
@@ -445,7 +446,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     } finally {
       setRefreshing(false)
     }
-  }, [])
+  }, [scope])
 
   useEffect(() => {
     let alive = true
