@@ -3,7 +3,7 @@ import { useStore } from '../store'
 import { ApiError, getRegistrationPolicy, type RegisterMode } from '../api'
 import { Button, FilterChip, ChipGroup, TextField } from '../components/ui'
 
-export function AuthPage() {
+export function AuthPage({ afterLoginPath = '/app/home' }: { afterLoginPath?: string } = {}) {
   const { actions, notify, navigate, user } = useStore()
   const [mode, setMode] = useState<'login' | 'register'>('login')
   const [policy, setPolicy] = useState<RegisterMode>('open')
@@ -21,8 +21,8 @@ export function AuthPage() {
   }, [])
 
   useEffect(() => {
-    if (user) navigate('/app/home', 'fade')
-  }, [user, navigate])
+    if (user) navigate(afterLoginPath, 'fade')
+  }, [user, navigate, afterLoginPath])
 
   const submit = async () => {
     setError('')
@@ -67,7 +67,7 @@ export function AuthPage() {
         })
       }
       notify(mode === 'login' ? '登录成功' : '注册成功，已为你创建组织')
-      navigate('/app/home', 'fade')
+      navigate(afterLoginPath, 'fade')
     } catch (e) {
       setError(e instanceof ApiError ? e.message : '请求失败，请检查网络或稍后重试')
     } finally {

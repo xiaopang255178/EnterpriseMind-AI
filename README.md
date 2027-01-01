@@ -107,6 +107,11 @@ EnterpriseMind AI/
 - [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md)：设计规范（PC 与移动端深色知识库工作台、平台控制台、认证页 Apple 风格）
 - [PLAN_TRIAL.md](PLAN_TRIAL.md)：对外试用版升级设计（v1.6.0–v1.10.0 平台化改造路线图、决策日志与验收标准）
 
+## 独立管理后台
+
+- Web：`http://VPS_HOST:8080/admin/`（独立登录页与 6 屏后台，仅平台管理员可进入）
+- Windows 客户端：`release/EnterpriseMind-AI-Admin-Windows-v{VERSION}.zip`（解压运行 `EnterpriseMind-AI-Admin.exe`）
+
 ## 本地开发
 
 ```bash

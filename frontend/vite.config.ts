@@ -1,3 +1,4 @@
+import { resolve } from 'node:path'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
@@ -9,6 +10,12 @@ export default defineConfig({
   build: {
     // Material Web 组件与本地字体使主包略大于默认 500 kB 提示阈值，属预期体积
     chunkSizeWarningLimit: 800,
+    rollupOptions: {
+      input: {
+        main: resolve(__dirname, 'index.html'),
+        admin: resolve(__dirname, 'admin.html'),
+      },
+    },
   },
   server: {
     port: 5173,
