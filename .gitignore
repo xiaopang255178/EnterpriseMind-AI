@@ -18,6 +18,7 @@ venv/
 node_modules/
 dist/
 dist-ssr/
+dist-admin/
 .vite/
 *.local
 npm-debug.log*

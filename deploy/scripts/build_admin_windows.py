@@ -2,11 +2,16 @@
 """Package the standalone EnterpriseMind AI admin desktop app (Electron portable dir -> versioned zip).
 
 Run from the repo root with:  python deploy/scripts/build_admin_windows.py
-Uses the same Electron runtime as the PC client, but loads dist/admin.html (独立管理后台入口).
+
+独立管理后台客户端通过 file:// 加载本地 admin.html，必须使用绝对后端地址：构建时从
+desktop/.env.production（或环境变量 VITE_API_BASE_URL）读取后端地址注入 VITE_API_BASE_URL，
+输出到 frontend/dist-admin 再打包。Web 端 /admin/ 仍使用 frontend/dist（相对地址，同源调用）。
 Output: release/EnterpriseMind-AI-Admin-Windows-v{version}.zip
 """
 import json
+import os
 import shutil
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -16,9 +21,44 @@ ELECTRON_DIST = ROOT / "desktop" / "node_modules" / "electron" / "dist"
 BUILD = Path(r"D:\纯AI学习软件\.temp\em-electron-admin-build")
 APP_NAME = "EnterpriseMind-AI-Admin"
 OUT_ZIP = ROOT / "release" / f"EnterpriseMind-AI-Admin-Windows-v{VERSION}.zip"
+DIST = ROOT / "frontend" / "dist-admin"
+
+
+def api_base() -> str:
+    v = os.environ.get("VITE_API_BASE_URL", "").strip()
+    if v:
+        return v.rstrip("/")
+    for name in ("desktop/.env.production", "mobile/.env.production"):
+        p = ROOT / name
+        if p.exists():
+            for line in p.read_text(encoding="utf-8").splitlines():
+                if line.strip().startswith("VITE_API_BASE_URL="):
+                    base = line.split("=", 1)[1].strip().rstrip("/")
+                    if base:
+                        return base
+    raise SystemExit("未找到 VITE_API_BASE_URL：请在 desktop/.env.production 配置后端地址，或设置同名环境变量")
+
+
+def build_dist(base: str) -> None:
+    env = dict(os.environ)
+    env["VITE_API_BASE_URL"] = base
+    cmd = ["cmd", "/c", "npm", "run", "build", "--", "--outDir", "dist-admin", "--emptyOutDir"]
+    print(">", " ".join(cmd), "| VITE_API_BASE_URL=" + base)
+    r = subprocess.run(cmd, cwd=str(ROOT / "frontend"), env=env)
+    if r.returncode != 0:
+        raise SystemExit("frontend dist-admin build failed")
+    if not (DIST / "admin.html").exists() or not list((DIST / "assets").glob("admin-*.js")):
+        raise SystemExit("dist-admin missing admin.html / admin-*.js")
+    # file:// 下相对地址无法请求后端，确认 API 地址确实打进了产物
+    if not any(base in f.read_text(encoding="utf-8", errors="replace") for f in (DIST / "assets").glob("*.js")):
+        raise SystemExit("dist-admin bundle 未包含 API 地址: " + base)
+    print("dist-admin ok, API base embedded:", base)
 
 
 def main() -> None:
+    base = api_base()
+    build_dist(base)
+
     if BUILD.exists():
         shutil.rmtree(BUILD)
     BUILD.mkdir(parents=True)
@@ -38,9 +78,7 @@ def main() -> None:
     app = res / "app"
     (app / "electron").mkdir(parents=True)
     shutil.copy(ROOT / "deploy" / "admin-electron" / "main.cjs", app / "electron" / "main.cjs")
-    shutil.copytree(ROOT / "frontend" / "dist", app / "dist")
-    if not (app / "dist" / "admin.html").exists():
-        raise SystemExit("frontend/dist/admin.html missing: run frontend build first")
+    shutil.copytree(DIST, app / "dist")
     (app / "package.json").write_text(
         json.dumps(
             {
