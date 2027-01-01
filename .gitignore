@@ -23,6 +23,13 @@ dist-admin/
 *.local
 npm-debug.log*
 
+# Android / Gradle
+android/.gradle/
+android/.kotlin/
+android/build/
+android/app/build/
+android/local.properties
+
 # Storage / uploads
 storage/
 backend_data/
