@@ -254,7 +254,7 @@ export function AuthPage({ afterLoginPath = '/app/home' }: { afterLoginPath?: st
                     setServerUrl(v)
                     setServerMsg('')
                   }}
-                  placeholder="em.xiaopang.bond:13080"
+                  placeholder="em.xiaopang.bond:8080"
                   supportingText="填域名或 IP，可带端口；不写协议时默认 http://"
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' && !e.isComposing) {
