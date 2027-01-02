@@ -47,6 +47,7 @@ services:
     image: nginx:alpine
     ports:
       - "8080:80"
+      - "13080:80"
     volumes:
       - ../frontend/dist:/usr/share/nginx/html:ro
       - ../release:/usr/share/nginx/downloads:ro

@@ -51,14 +51,15 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import com.enterprisemind.app.DEFAULT_SERVER
 import com.enterprisemind.app.UiState
+import com.enterprisemind.app.normalizeServer
 
 @Composable
 fun LoginScreen(ui: UiState, onLogin: (String, String) -> Unit, onSaveServer: (String) -> Unit) {
     var email by rememberSaveable { mutableStateOf("") }
     var password by rememberSaveable { mutableStateOf("") }
     var showPassword by rememberSaveable { mutableStateOf(false) }
-    var showServer by rememberSaveable { mutableStateOf(false) }
     var server by rememberSaveable { mutableStateOf(ui.serverUrl) }
     val focus = LocalFocusManager.current
     val fieldShape = RoundedCornerShape(16.dp)
@@ -91,7 +92,22 @@ fun LoginScreen(ui: UiState, onLogin: (String, String) -> Unit, onSaveServer: (S
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Spacer(Modifier.height(40.dp))
+        Spacer(Modifier.height(28.dp))
+
+        OutlinedTextField(
+            value = server,
+            onValueChange = { server = it.trim() },
+            label = { Text("服务器地址（域名或 IP）") },
+            leadingIcon = { Icon(Icons.Rounded.Dns, contentDescription = null) },
+            supportingText = { Text("填域名或 IP，可带端口；不写 http:// 会自动补全") },
+            placeholder = { Text("em.xiaopang.bond:13080") },
+            singleLine = true,
+            shape = fieldShape,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Next),
+            keyboardActions = KeyboardActions(onNext = { focus.moveFocus(FocusDirection.Down) }),
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Spacer(Modifier.height(12.dp))
 
         OutlinedTextField(
             value = email,
@@ -119,23 +135,9 @@ fun LoginScreen(ui: UiState, onLogin: (String, String) -> Unit, onSaveServer: (S
             shape = fieldShape,
             visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
-            keyboardActions = KeyboardActions(onDone = { focus.clearFocus(); onSaveServer(server); onLogin(email, password) }),
+            keyboardActions = KeyboardActions(onDone = { focus.clearFocus(); server = normalizeServer(server); onSaveServer(server); onLogin(email, password) }),
             modifier = Modifier.fillMaxWidth(),
         )
-
-        if (showServer) {
-            Spacer(Modifier.height(12.dp))
-            OutlinedTextField(
-                value = server,
-                onValueChange = { server = it },
-                label = { Text("服务器地址") },
-                leadingIcon = { Icon(Icons.Rounded.Dns, contentDescription = null) },
-                supportingText = { Text("企业私有化部署地址，例如 http://192.168.1.10:8080") },
-                singleLine = true,
-                shape = fieldShape,
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
 
         if (!ui.loginError.isNullOrBlank()) {
             Spacer(Modifier.height(12.dp))
@@ -146,6 +148,7 @@ fun LoginScreen(ui: UiState, onLogin: (String, String) -> Unit, onSaveServer: (S
         Button(
             onClick = {
                 focus.clearFocus()
+                server = normalizeServer(server)
                 onSaveServer(server)
                 onLogin(email, password)
             },
@@ -166,10 +169,10 @@ fun LoginScreen(ui: UiState, onLogin: (String, String) -> Unit, onSaveServer: (S
             }
         }
         Spacer(Modifier.height(8.dp))
-        TextButton(onClick = { showServer = !showServer }) {
-            Text(if (showServer) "收起服务器地址" else "服务器地址：${ui.serverUrl}", style = MaterialTheme.typography.labelLarge)
+        TextButton(onClick = { server = DEFAULT_SERVER }) {
+            Text("恢复默认地址（em.xiaopang.bond:13080）", style = MaterialTheme.typography.labelLarge)
         }
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(8.dp))
         Text(
             "账号由组织管理员创建。如果没有账号，请联系所在组织的管理员在「成员管理」中添加。",
             style = MaterialTheme.typography.bodyMedium,

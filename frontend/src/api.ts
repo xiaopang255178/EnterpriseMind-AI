@@ -8,8 +8,62 @@ export class ApiError extends Error {
   }
 }
 
-const API_BASE = ((import.meta.env.VITE_API_BASE_URL as string | undefined) ?? '').replace(/\/$/, '')
+const ENV_API_BASE = ((import.meta.env.VITE_API_BASE_URL as string | undefined) ?? '').trim().replace(/\/+$/, '')
 const TOKEN_KEY = 'em.token'
+const API_BASE_KEY = 'em.api_base'
+
+/** 把用户填写的域名 / IP / 地址规范化为 origin 形式（缺协议时补 http://，去掉末尾斜杠）。 */
+export function normalizeServerUrl(raw: string): string {
+  let s = (raw || '').trim()
+  if (!s) return ''
+  if (!/^https?:\/\//i.test(s)) s = `http://${s}`
+  try {
+    const u = new URL(s)
+    if (!u.hostname) return ''
+    return `${u.protocol}//${u.host}${u.pathname.replace(/\/+$/, '')}`
+  } catch {
+    return ''
+  }
+}
+
+/** 是否为可自定义服务器地址的客户端（桌面端 / 管理后台客户端以 file:// 加载，API 地址不跟随页面源）。Web 端同源访问，无需设置。 */
+export function isServerConfigurable(): boolean {
+  return !!ENV_API_BASE
+}
+
+export function getDefaultApiBase(): string {
+  return ENV_API_BASE
+}
+
+/** 运行时生效的 API 根地址：优先本机保存的服务器地址，否则用构建时注入的默认地址；Web 端为空串（同源相对路径）。 */
+export function getApiBase(): string {
+  if (!ENV_API_BASE) return ''
+  try {
+    const saved = localStorage.getItem(API_BASE_KEY)
+    if (saved) {
+      const norm = normalizeServerUrl(saved)
+      if (norm) return norm
+    }
+  } catch {
+    /* localStorage 不可用时回退默认地址 */
+  }
+  return ENV_API_BASE
+}
+
+/** 保存服务器地址；与默认地址相同时清除覆盖。地址变化会作废旧登录态。 */
+export function setApiBase(raw: string): string {
+  const norm = normalizeServerUrl(raw)
+  if (!norm) return getApiBase()
+  const prev = getApiBase()
+  try {
+    if (norm === ENV_API_BASE) localStorage.removeItem(API_BASE_KEY)
+    else localStorage.setItem(API_BASE_KEY, norm)
+  } catch {
+    /* 忽略存储失败 */
+  }
+  if (prev && prev !== norm) setTokens(null)
+  return norm
+}
 
 export type TokenPair = { access_token: string; refresh_token: string; token_type: string; expires_in: number }
 
@@ -47,7 +101,7 @@ export function onUnauthorized(fn: () => void) {
 
 async function refreshTokens(refresh: string): Promise<boolean> {
   try {
-    const res = await fetch(`${API_BASE}/api/v1/auth/refresh`, {
+    const res = await fetch(`${getApiBase()}/api/v1/auth/refresh`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ refresh_token: refresh }),
@@ -73,7 +127,7 @@ async function request<T>(path: string, init: RequestInit = {}, opts: { auth?: b
 
   let res: Response
   try {
-    res = await fetch(`${API_BASE}/api/v1${path}`, { ...init, headers })
+    res = await fetch(`${getApiBase()}/api/v1${path}`, { ...init, headers })
   } catch {
     throw new ApiError(0, '无法连接服务器，请检查网络或服务器地址')
   }
@@ -435,6 +489,25 @@ export type UpdateInfo = {
 }
 
 export const health = () => request<HealthInfo>('/health', {}, { auth: false })
+
+export type ServerProbe = { ok: boolean; message: string }
+
+/** 探测某个服务器地址是否可用（不改变当前生效地址），用于登录页「测试连接」。 */
+export async function probeServer(raw: string): Promise<ServerProbe> {
+  const base = normalizeServerUrl(raw)
+  if (!base) return { ok: false, message: '请输入有效的服务器地址' }
+  try {
+    const res = await fetch(`${base}/api/v1/health`)
+    const body = await res.json().catch(() => null)
+    if (res.ok && body && body.code === 0) {
+      const info = (body.data ?? {}) as Partial<HealthInfo>
+      return { ok: true, message: `连接成功：${info.service || 'EnterpriseMind AI'}${info.version ? ` v${info.version}` : ''}` }
+    }
+    return { ok: false, message: `连接失败：服务器返回 HTTP ${res.status}` }
+  } catch {
+    return { ok: false, message: '无法连接该地址，请检查域名、端口或网络' }
+  }
+}
 
 export type RegisterMode = 'open' | 'invite' | 'closed'
 export const getRegistrationPolicy = () => request<{ mode: RegisterMode }>('/auth/registration-policy', {}, { auth: false })

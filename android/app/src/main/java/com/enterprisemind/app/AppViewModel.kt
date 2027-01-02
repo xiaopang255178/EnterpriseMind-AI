@@ -25,7 +25,15 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.UUID
 
-const val DEFAULT_SERVER = "http://160.202.46.207:8080"
+const val DEFAULT_SERVER = "http://em.xiaopang.bond:13080"
+
+/** 把用户填写的域名 / IP / 地址规范化为可作为 API 根地址的形式（缺协议时补 http://，去掉末尾斜杠）。 */
+fun normalizeServer(raw: String): String {
+    var s = raw.trim()
+    if (s.isEmpty()) return DEFAULT_SERVER
+    if (!s.startsWith("http://", ignoreCase = true) && !s.startsWith("https://", ignoreCase = true)) s = "http://$s"
+    return s.trimEnd('/')
+}
 
 data class UiState(
     val ready: Boolean = false,
@@ -91,7 +99,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun setServerUrl(raw: String) {
-        val url = raw.trim().trimEnd('/').ifBlank { DEFAULT_SERVER }
+        val url = normalizeServer(raw)
         _ui.update { it.copy(serverUrl = url) }
         viewModelScope.launch { prefs.saveServerUrl(url) }
     }

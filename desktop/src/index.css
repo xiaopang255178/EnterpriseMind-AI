@@ -2953,3 +2953,15 @@ md-text-button.btn-danger-text {
 .auth-error { margin: 0; padding: 10px 14px; border-radius: 12px; background: var(--md-sys-color-error-container); color: var(--md-sys-color-on-error-container); font-size: 13px; line-height: 18px; }
 .auth-actions { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
 .auth-foot { margin: 0; font-size: 12px; line-height: 17px; color: var(--md-sys-color-on-surface-variant); }
+.auth-server { border: 1px solid var(--md-sys-color-outline-variant); border-radius: 16px; overflow: hidden; }
+.auth-server-toggle { width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: transparent; border: 0; color: var(--md-sys-color-on-surface); cursor: pointer; text-align: left; font: inherit; }
+.auth-server-toggle:hover { background: var(--md-sys-color-surface-container-high); }
+.auth-server-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.auth-server-label { font-size: 12px; line-height: 16px; color: var(--md-sys-color-on-surface-variant); }
+.auth-server-value { font-size: 14px; line-height: 20px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.auth-server-panel { display: flex; flex-direction: column; gap: 10px; padding: 4px 14px 14px; }
+.auth-server-msg { margin: 0; font-size: 12px; line-height: 17px; }
+.auth-server-msg.is-ok { color: var(--md-sys-color-primary); }
+.auth-server-msg.is-error { color: var(--md-sys-color-error); }
+.auth-server-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.auth-server-reset { align-self: flex-start; padding: 0; border: 0; background: transparent; color: var(--md-sys-color-primary); font-size: 12px; line-height: 17px; cursor: pointer; text-decoration: underline; }
