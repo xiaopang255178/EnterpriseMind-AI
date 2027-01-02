@@ -56,5 +56,14 @@ services:
       - backend
     restart: unless-stopped
 
+  # Cloudflare 隧道：公网 https://em.xiaopang.bond（443）→ nginx:80，无需开放端口
+  # token 只写入服务器上的 deploy/.env（CF_TUNNEL_TOKEN=...），不提交到仓库
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate run --token ${CF_TUNNEL_TOKEN}
+    depends_on:
+      - nginx
+    restart: unless-stopped
+
 volumes:
   pgdata:

@@ -25,7 +25,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.UUID
 
-const val DEFAULT_SERVER = "http://em.xiaopang.bond:8080"
+const val DEFAULT_SERVER = "https://em.xiaopang.bond"
 
 /** 把用户填写的域名 / IP / 地址规范化为可作为 API 根地址的形式（缺协议时补 http://，去掉末尾斜杠）。 */
 fun normalizeServer(raw: String): String {

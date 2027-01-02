@@ -100,7 +100,7 @@ fun LoginScreen(ui: UiState, onLogin: (String, String) -> Unit, onSaveServer: (S
             label = { Text("服务器地址（域名或 IP）") },
             leadingIcon = { Icon(Icons.Rounded.Dns, contentDescription = null) },
             supportingText = { Text("填域名或 IP，可带端口；不写 http:// 会自动补全") },
-            placeholder = { Text("em.xiaopang.bond:8080") },
+            placeholder = { Text("https://em.xiaopang.bond") },
             singleLine = true,
             shape = fieldShape,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Next),
@@ -170,7 +170,7 @@ fun LoginScreen(ui: UiState, onLogin: (String, String) -> Unit, onSaveServer: (S
         }
         Spacer(Modifier.height(8.dp))
         TextButton(onClick = { server = DEFAULT_SERVER }) {
-            Text("恢复默认地址（em.xiaopang.bond:8080）", style = MaterialTheme.typography.labelLarge)
+            Text("恢复默认地址（em.xiaopang.bond）", style = MaterialTheme.typography.labelLarge)
         }
         Spacer(Modifier.height(8.dp))
         Text(
