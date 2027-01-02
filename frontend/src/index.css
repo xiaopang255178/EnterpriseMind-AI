@@ -2262,13 +2262,23 @@ md-text-button.btn-danger-text {
 
 .ask-top-row {
   display: flex;
-  align-items: center;
-  gap: 16px;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 12px;
 }
 
 .ask-top-row .ask-input {
-  flex: 1 1 0;
+  flex: 0 1 720px;
   min-width: 0;
+}
+
+.ask-send {
+  flex: 0 0 auto;
+}
+
+.ask-metrics-row {
+  display: flex;
+  justify-content: center;
 }
 
 .ask-metrics {

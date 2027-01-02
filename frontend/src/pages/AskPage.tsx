@@ -5,6 +5,7 @@ import { renderAnswerWithCites } from '../rag'
 import { copyText, fmtInt, qaLimitOf, tierById, currentOrg } from '../lib'
 import type { SourceRef, Turn } from '../types'
 import { WorkspaceBell } from '../components/Notifications'
+import FoldSend from '../components/FoldSend'
 import {
   Button,
   ButtonGroup,
@@ -23,6 +24,17 @@ import {
 
 type TimeFilter = '全部' | '近 7 天' | '近 30 天'
 const TIME_FILTERS: TimeFilter[] = ['全部', '近 7 天', '近 30 天']
+
+// 输入框提示词（需求描述文本）
+const ASK_HINT =
+  'Add the "Command button" animated component to my project.\n' +
+  'How it should look and move: https://designbookmark.com/motion#db-command-button\n' +
+  'Code: https://designbookmark.com/motion-src/react/command-button.tsx (one React file, Tailwind v4 classes, `motion` for the springs, MIT).\n' +
+  '1. Read that file first, then look at my project.\n' +
+  '2. If it uses React, save it in my components folder and install `motion` if it is missing. Otherwise rebuild it with what my project uses and keep the same spring values.\n' +
+  '3. Use my colors, fonts and corner radius, and write real text for my product in place of the demo text.\n' +
+  '4. If I did not say where it goes, ask me before you add it to a page.\n' +
+  '5. Run the project, check that it works, then tell me in simple words where to see it.'
 
 export function AskPage() {
   const { state, mutate, notify, navigate, actions } = useStore()
@@ -106,17 +118,17 @@ export function AskPage() {
     return qaLimitOf(org, tier)
   }, [state])
 
-  const ask = async () => {
+  const ask = async (): Promise<boolean> => {
     const q = question.trim()
     if (!q) {
       notify('请先输入一个关于企业知识的问题')
-      return
+      return false
     }
-    if (asking) return
+    if (asking) return false
     const kbIds = scopeAll ? state.kbs.map((k) => k.id) : activeKb ? [activeKb.id] : []
     if (kbIds.length === 0) {
       notify('请先选择至少一个知识库')
-      return
+      return false
     }
     const org = currentOrg(state)
     if (monthly !== null && org.qaUsed >= monthly && !state.settings.apiKey) {
@@ -125,7 +137,7 @@ export function AskPage() {
         onAction: () => navigate('/app/redeem', 'slide'),
         tone: 'error',
       })
-      return
+      return false
     }
     if (state.due.dailyUsed >= state.due.dailyLimit) {
       notify('今日额度已用完：可兑换 / 升级套餐，或在系统设置填自己的 API Key', {
@@ -133,7 +145,7 @@ export function AskPage() {
         onAction: () => navigate('/app/redeem', 'slide'),
         tone: 'error',
       })
-      return
+      return false
     }
 
     setAsking(true)
@@ -150,11 +162,19 @@ export function AskPage() {
       } else {
         notify(res.refused ? '未在所选知识库找到足够依据，请尝试更换知识库范围或换一种问法' : '已回答，但未匹配到可引用的来源')
       }
+      return true
     } catch (e) {
       notify(e instanceof Error ? e.message : '提问失败，请稍后重试', { tone: 'error' })
+      return false
     } finally {
       setAsking(false)
     }
+  }
+
+  // 纸飞机发送按钮：发送失败时进入「重试」状态
+  const sendByButton = async () => {
+    const ok = await ask()
+    if (!ok) throw new Error('发送未完成')
   }
 
   const startNewConversation = () => {
@@ -164,7 +184,7 @@ export function AskPage() {
     setQuestion('')
     setTimeFilter('全部')
     setSourceFilter('全部数据源')
-    notify('已开始新对话，输入问题后点击 Ask AI')
+    notify('已开始新对话，输入问题后点击「发送」')
   }
 
   const toggleFeedback = async (kind: 'up' | 'down') => {
@@ -221,14 +241,30 @@ export function AskPage() {
 
   return (
     <Page title="AI 问答" actions={<WorkspaceBell />}>
-      {/* 提问行：输入框 + 响应指标 */}
+      {/* 提问行：居中输入框 + 发送按钮（纸飞机） */}
       <div className="ask-top-row">
         <TextFieldAsk
           value={question}
           onValueChange={setQuestion}
-          onSubmit={ask}
+          onSubmit={() => {
+            void ask()
+          }}
         />
-        <ChipGroup className="ask-metrics" style={{ flex: '1 1 0' }}>
+        <FoldSend
+          className="ask-send"
+          label="发送"
+          pendingLabel="发送中"
+          successLabel="已发送"
+          retryLabel="重试"
+          width={116}
+          height={56}
+          onSend={sendByButton}
+        />
+      </div>
+
+      {/* 响应指标 */}
+      <div className="ask-metrics-row">
+        <ChipGroup className="ask-metrics">
           <Chip>响应 {metricsLatency}</Chip>
           <Chip>来源 {metricsSources}</Chip>
           <Chip>置信度 {metricsConfidence}</Chip>
@@ -300,9 +336,6 @@ export function AskPage() {
           <Button variant="text" onClick={startNewConversation}>
             新对话
           </Button>
-            <Button variant="filled" icon="auto_awesome" onClick={ask}>
-              {asking ? '回答中…' : 'Ask AI'}
-            </Button>
         </ButtonGroup>
       </div>
 
@@ -366,7 +399,7 @@ export function AskPage() {
             </div>
             <p className="answer-body muted">
               {activeKb
-                ? `当前检索范围：${scopeAll ? '全部知识库' : activeKb.name}。在上方输入问题后按 Enter 或点击 Ask AI，回答会附带来源引用、置信度与响应耗时。`
+                ? `当前检索范围：${scopeAll ? '全部知识库' : activeKb.name}。在上方输入问题后按 Enter 或点击「发送」，回答会附带来源引用、置信度与响应耗时。`
                 : '请先在「知识库」中创建知识库，再回来提问。'}
             </p>
             <div className="answer-foot">
@@ -530,7 +563,7 @@ function TextFieldAsk({
     <TextField
       variant="filled"
       className="ask-input"
-      label="输入关于企业知识的问题…"
+      label={ASK_HINT}
       leadingIcon="edit"
       supportingText="按 Enter 发送，Shift+Enter 换行"
       textarea
